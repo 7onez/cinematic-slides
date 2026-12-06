@@ -500,7 +500,7 @@
      "name": "d2",
      "shape": "circle",
      "box": [
-      800,
+      700,
       300,
       70,
       70
@@ -512,7 +512,7 @@
      "name": "l2",
      "text": "circle_path",
      "box": [
-      740,
+      640,
       390,
       360,
       80
@@ -526,7 +526,7 @@
      "name": "d3",
      "shape": "circle",
      "box": [
-      1200,
+      1100,
       300,
       70,
       70
@@ -538,7 +538,7 @@
      "name": "l3",
      "text": "zigzag",
      "box": [
-      1140,
+      1040,
       390,
       360,
       80
@@ -638,7 +638,7 @@
     {
      "target": "d3",
      "effect": "zigzag",
-     "dx": 480,
+     "dx": 260,
      "height": 70,
      "count": 4,
      "start": "with",

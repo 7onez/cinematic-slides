@@ -8,7 +8,8 @@
   changed (it is opened read-only).
   1. Opens the deck without a window. If PowerPoint refuses it (the file would
      need "Repair"), the script stops with exit code 2.
-  2. Lists every slide's transition (PowerPoint's EntryEffect code; 0 = none),
+  2. Lists every slide's transition (named where the code is known, e.g. Morph
+     3954 and Fade 3849 in PowerPoint 365; 0 = none),
      its duration and auto-advance, and the effects PowerPoint loaded in the
      main and the click-triggered sequences. With -Manifest (check/manifest.json
      from check_deck.py) it compares each slide with what the builder wrote and
@@ -37,6 +38,13 @@ $ErrorActionPreference = 'Stop'
 
 function Get-FullPath([string]$p) {
   return $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($p)
+}
+
+# PpEntryEffect codes seen in PowerPoint 365 (16.0); others are printed as numbers
+$TransitionNames = @{ 0 = 'none'; 3849 = 'Fade'; 3954 = 'Morph' }
+function Get-TransitionName([int]$code) {
+  if ($TransitionNames.ContainsKey($code)) { return "{0} ({1})" -f $TransitionNames[$code], $code }
+  return "code $code"
 }
 
 $deckPath = (Resolve-Path -LiteralPath $Deck).Path
@@ -81,8 +89,8 @@ try {
         $inter += $s.TimeLine.InteractiveSequences.Item($k).Count
       }
       if ($t.AdvanceOnTime -eq -1) { $adv = "{0:N1} s" -f $t.AdvanceTime } else { $adv = "on click" }
-      Write-Host ("  slide {0}: transition {1} ({2:N1} s), advance {3}, {4} effect(s) + {5} click-triggered" -f `
-          $i, $t.EntryEffect, $t.Duration, $adv, $main, $inter)
+      Write-Host ("  slide {0}: transition {1}, {2:N1} s, advance {3}, {4} effect(s) + {5} click-triggered" -f `
+          $i, (Get-TransitionName $t.EntryEffect), $t.Duration, $adv, $main, $inter)
       if ($expected -and $i -le $expected.Count) {
         $e = $expected[$i - 1]
         if ($e.transition -and $e.transition -ne 'none' -and $t.EntryEffect -eq 0) {
