@@ -128,7 +128,7 @@ The skill follows the open Agent Skills format (`SKILL.md` + `scripts/` +
   Responses API shell tool. `agents/openai.yaml` sets its name in the ChatGPT app.
 - Everywhere: the scripts need a shell with Python; `fonts.py` and `pip` need
   internet (allow it in the sandbox or install beforehand). The schema check in
-  `check_deck.py` is optional: set `PML_XSD` to an ECMA-376 `pml.xsd` to turn it on.
+  `check_deck.py` is optional: pass `--xsd` with the path of an ECMA-376 `pml.xsd` to turn it on.
 - `scripts/powerpoint_check.ps1` runs on the person's own Windows PC with
   PowerPoint installed, not in the agent's sandbox: give them the command.
 

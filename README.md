@@ -14,7 +14,7 @@ with Morph transitions, motion and video clips, in Vietnamese, English or both.
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-5A5A5A)](https://agentskills.io)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-<a href="https://github.com/7onez/cinematic-slides/raw/media/intro.mp4"><img src="docs/intro.webp" alt="A 29-slide cinematic deck made with Cinematic Slides, playing in PowerPoint" width="100%"></a>
+[![A 29-slide cinematic deck made with Cinematic Slides, playing in PowerPoint](docs/intro.webp)](https://github.com/7onez/cinematic-slides/raw/media/intro.mp4)
 
 <sub>A real deck made with this skill, playing in PowerPoint. <a href="https://github.com/7onez/cinematic-slides/raw/media/intro.mp4">Watch the full-quality video</a>.</sub>
 
@@ -100,7 +100,7 @@ Just ask, in either language:
 
 The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick reels do and how each effect is built here, is in [`references/technique-catalog.md`](references/technique-catalog.md).
 
-<p align="center"><img src="docs/preview.png" alt="Nine slides from a deck built with Cinematic Slides" width="100%"></p>
+![Nine slides from a deck built with Cinematic Slides](docs/preview.png)
 
 ## Good to know
 

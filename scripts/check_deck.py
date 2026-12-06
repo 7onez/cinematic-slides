@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check a built deck before delivery.
 
-    python check_deck.py deck.pptx [--out check/] [--no-render] [--dpi 60]
+    python check_deck.py deck.pptx [--out check/] [--no-render] [--dpi 60] [--xsd pml.xsd]
                          [--morph-map] [--strict]
 
 1. Structure: every animation target exists on its slide, timing ids are unique,
@@ -58,10 +58,9 @@ SCHEMA_GLOBS = [
 ]
 
 
-def find_schema():
-    env = os.environ.get("PML_XSD")
-    if env and os.path.exists(env):
-        return env
+def find_schema(xsd=None):
+    if xsd and os.path.exists(xsd):
+        return xsd
     for g in SCHEMA_GLOBS:
         hits = sorted(glob.glob(g))
         if hits:
@@ -253,17 +252,17 @@ def write_map(records, out, deck):
         f.write("\n".join(lines))
 
 
-def check(path, out, render=True, dpi=60, show_map=False):
+def check(path, out, render=True, dpi=60, show_map=False, xsd=None):
     errors, notes, warnings, records = [], [], [], []
     schema = None
-    xsd = find_schema()
+    xsd = find_schema(xsd)
     if xsd:
         try:
             schema = etree.XMLSchema(etree.parse(xsd))
         except Exception as e:  # noqa: BLE001
             notes.append("schema could not be loaded (%s); skipped" % e)
     else:
-        notes.append("ECMA schema not found; schema check skipped (set PML_XSD to pml.xsd)")
+        notes.append("ECMA schema not found; schema check skipped (pass --xsd path/to/pml.xsd)")
     z = zipfile.ZipFile(path)
     for n, part in enumerate(slide_order(z), 1):
         root = etree.fromstring(z.read(part))
@@ -348,9 +347,10 @@ def main():
     ap.add_argument("--dpi", type=int, default=60)
     ap.add_argument("--morph-map", action="store_true", help="print which objects move, fade out and fade in")
     ap.add_argument("--strict", action="store_true", help="fail on warnings too")
+    ap.add_argument("--xsd", help="path to an ECMA-376 pml.xsd for the schema check (searched for if omitted)")
     a = ap.parse_args()
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.deck)), "check")
-    errors, notes, warnings = check(a.deck, out, not a.no_render, a.dpi, a.morph_map)
+    errors, notes, warnings = check(a.deck, out, not a.no_render, a.dpi, a.morph_map, a.xsd)
     for n in notes:
         print("  ", n)
     if warnings:
@@ -364,7 +364,7 @@ def main():
         for e in errors:
             print("  -", e)
         sys.exit(1)
-    print("\nOK: structure%s fine" % (" and schema" if find_schema() else ""))
+    print("\nOK: structure%s fine" % (" and schema" if find_schema(a.xsd) else ""))
 
 
 if __name__ == "__main__":
