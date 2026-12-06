@@ -345,7 +345,7 @@ def qr(el, ctx):
     try:
         import qrcode
     except ImportError:
-        raise SystemExit("qr element needs the qrcode package: pip install qrcode")
+        raise SystemExit("qr element needs the qrcode Python package")
     q = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=20,
                       border=int(el.get("border", 2)))
     q.add_data(el["data"])

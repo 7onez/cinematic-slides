@@ -57,7 +57,7 @@ Pick the app you use. Every option uses the same folder.
 - **OpenAI Responses API:**
   ```bash
   curl -X POST https://api.openai.com/v1/skills \
-    -H "Authorization: Bearer $OPENAI_API_KEY" \
+    -H "Authorization: Bearer YOUR_API_KEY" \
     -F files=@cinematic-slides.zip
   ```
   Then attach the returned skill id under `tools[].environment.skills` of the shell tool.
