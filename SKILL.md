@@ -14,9 +14,9 @@ editable. Morph needs PowerPoint 2019, 2021 or 365 (Windows or Mac); older
 versions and Google Slides show a fade instead.
 
 `SKILL_DIR` below means this skill's base directory; `S="$SKILL_DIR/scripts"`.
-Needs Python 3 with python-pptx, lxml, pillow, numpy (`pip install python-pptx lxml
-pillow numpy`; `qrcode` for QR codes), plus ffmpeg and LibreOffice for checks
-and the promo clip.
+Needs Python 3 with the python-pptx, lxml, Pillow and numpy packages (and
+`qrcode` for QR codes), plus ffmpeg and LibreOffice for checks and the promo
+clip. Add any missing package with the environment's own package manager.
 
 ## Workflow
 
