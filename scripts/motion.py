@@ -13,18 +13,28 @@ Public API
     tl.apply(slide, is_sp={spid: bool})
 
 Effects (entrance): appear, fade, fly_in, float_up, float_down, wipe, split,
-zoom, rise (fade + small rise, same as float_up but shorter travel)
-Effects (exit): fade_out, fly_out, zoom_out
-Effects (emphasis): grow, spin, pulse
+zoom, rise (fade + small rise, same as float_up but shorter travel), bounce
+(drops in and bounces), swivel (turns in like a card), grow_turn (grows while
+turning a quarter), spinner (grows while spinning)
+Effects (exit): fade_out, fly_out, zoom_out, swivel_out, shrink_turn
+Effects (emphasis): grow, spin, pulse, teeter (rocks side to side), blink,
+flash_color (fill colour flashes to `color` and back; shapes, not pictures)
 Motion: drift (straight relative path, dx/dy in design px), path (through
-points=[[dx, dy], ...] relative to the start, smooth when curve=True)
+points=[[dx, dy], ...] relative to the start, smooth when curve=True), arc
+(dx/dy with a bulge of `height`), circle_path (round trip, `radius`), zigzag
+and wave (along dx/dy, `height`, `count`), figure8 (`width`, `height`)
 Aliases: typewriter (appear by letter), word_by_word (fade by word),
-pop (zoom with a short ease), sweep (wipe from the left)
-Options: direction (left|right|up|down), scale (grow), dx/dy (drift),
-loop (repeat until end of slide), autorev, ease (out|in_out|none),
-by ("letter"|"word" for text, with step = seconds between letters/words),
-trigger (spid of a shape; the effect plays when that shape is clicked).
+pop (zoom with a short ease), sweep (wipe from the left), letter_rise (rise by
+letter), letter_drop (float_down by letter), word_pop (zoom by word),
+drop_in (bounce), heartbeat (pulse, looping)
+Options: direction (left|right|up|down), scale (grow), dx/dy (drift and
+paths), loop (repeat until end of slide), repeat (play n times), autorev,
+ease (out|in_out|none), by ("letter"|"word" for text, with step = seconds
+between letters/words), trigger (spid of a shape; the effect plays when that
+shape is clicked). Paths are custom motion paths (presetID 0), so PowerPoint
+lists them as "Custom Path" and they stay editable there.
 """
+import math
 from lxml import etree
 
 NS = {
@@ -176,6 +186,114 @@ def _filter(ids, spid, transition, flt, dur):
             '</p:cBhvr></p:animEffect>' % (transition, flt, ids(), dur, _tgt(spid)))
 
 
+def _val(v):
+    if isinstance(v, (int, float)):
+        return '<p:fltVal val="%s"/>' % ("%.5f" % v).rstrip("0").rstrip(".")
+    return '<p:strVal val="%s"/>' % v
+
+
+def _anim_keys(ids, spid, attr, keys, dur, fmla=None):
+    """p:anim through keyframes [(t in 0..1, value)]; numbers are written as fltVal."""
+    tavs = []
+    for i, (t, v) in enumerate(keys):
+        f = ' fmla="%s"' % fmla if (fmla and i == 0) else ""
+        tavs.append('<p:tav tm="%d"%s><p:val>%s</p:val></p:tav>' % (int(round(t * 100000)), f, _val(v)))
+    return ('<p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="%d" dur="%d" fill="hold"/>%s'
+            '<p:attrNameLst><p:attrName>%s</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst>%s'
+            '</p:tavLst></p:anim>' % (ids(), dur, _tgt(spid), attr, "".join(tavs)))
+
+
+def _rot(ids, spid, by_deg, dur, delay=0):
+    return ('<p:animRot by="%d"><p:cBhvr><p:cTn id="%d" dur="%d" fill="hold"><p:stCondLst>'
+            '<p:cond delay="%d"/></p:stCondLst></p:cTn>%s<p:attrNameLst><p:attrName>r</p:attrName>'
+            '</p:attrNameLst></p:cBhvr></p:animRot>' % (int(round(by_deg * 60000)), ids(), max(1, dur),
+                                                        delay, _tgt(spid)))
+
+
+def _motion(ids, spid, path, end, dur):
+    ex, ey = end
+    return ('<p:animMotion origin="layout" path="%s" pathEditMode="relative">'
+            '<p:cBhvr><p:cTn id="%d" dur="%d" fill="hold"/>%s<p:attrNameLst>'
+            '<p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst>'
+            '</p:cBhvr><p:rCtr x="%d" y="%d"/></p:animMotion>'
+            % (path, ids(), dur, _tgt(spid), int(ex * 50000), int(ey * 50000)))
+
+
+def _bounce_keys(drop=0.3, bounces=3, keep=0.4):
+    """ppt_y keyframes for a ball dropped from `drop` (fraction of slide) above its place."""
+    heights = [drop] + [drop * keep ** (i + 1) for i in range(bounces)]
+    spans = [math.sqrt(heights[0])] + [2 * math.sqrt(h) for h in heights[1:]]
+    total = sum(spans)
+    keys, t0 = [], 0.0
+    for i, (h, sp) in enumerate(zip(heights, spans)):
+        steps = 6
+        for k in range(steps + (1 if i == len(heights) - 1 else 0)):
+            u = k / float(steps)
+            if i == 0:                       # fall: height h*(1-u^2)
+                off = h * (1 - u * u)
+            else:                            # bounce: parabola 0 -> h -> 0
+                off = h * (1 - (2 * u - 1) ** 2)
+            keys.append((min(1.0, (t0 + u * sp) / total), off))
+        t0 += sp
+    out = []
+    for t, off in keys:
+        v = "#ppt_y" if off < 1e-4 else "#ppt_y-%.4f" % off
+        if not out or t > out[-1][0]:
+            out.append((t, v))
+    out[-1] = (1.0, "#ppt_y")
+    return out
+
+
+def _px(dx, dy):
+    return float(dx) / GRID_W, float(dy) / GRID_H
+
+
+def _path_shape(effect, o):
+    """(path string, end point) for the preset motion paths; sizes in design px."""
+    if effect == "arc":
+        ex, ey = _px(o.get("dx", 480), o.get("dy", 0))
+        h = o.get("height", 180) / GRID_H * (1 if o.get("direction", "up") == "down" else -1)
+        k = 4.0 / 3.0 * h
+        path = "M 0 0 C %.5f %.5f %.5f %.5f %.5f %.5f E" % (ex / 4, ey / 4 + k, 3 * ex / 4, 3 * ey / 4 + k, ex, ey)
+        return path, (ex, ey)
+    if effect == "circle_path":
+        r = o.get("radius", 140)
+        rx, ry = r / GRID_W, r / GRID_H
+        s = -1 if o.get("clockwise", True) else 1   # y grows downwards on screen
+        k = 0.5523
+        segs = [((0, s * k * ry), (rx - k * rx, s * ry), (rx, s * ry)),
+                ((rx + k * rx, s * ry), (2 * rx, s * k * ry), (2 * rx, 0)),
+                ((2 * rx, -s * k * ry), (rx + k * rx, -s * ry), (rx, -s * ry)),
+                ((rx - k * rx, -s * ry), (0, -s * k * ry), (0, 0))]
+        path = "M 0 0 " + " ".join("C %.5f %.5f %.5f %.5f %.5f %.5f" % (a + b + c) for a, b, c in segs) + " E"
+        return path, (0.0, 0.0)
+    if effect == "zigzag":
+        ex, ey = _px(o.get("dx", 600), o.get("dy", 0))
+        n = max(1, int(o.get("count", 4)))
+        h = o.get("height", 80) / GRID_H
+        pts = []
+        for i in range(1, 2 * n + 1):
+            f = i / (2.0 * n)
+            pts.append((ex * f, ey * f - (h if i % 2 else 0)))
+        return "M 0 0 " + " ".join("L %.5f %.5f" % p for p in pts) + " E", (ex, ey)
+    if effect == "wave":
+        ex, ey = _px(o.get("dx", 600), o.get("dy", 0))
+        n = max(1, int(o.get("count", 2)))
+        h = o.get("height", 60) / GRID_H
+        steps = 8 * n
+        pts = [(ex * i / steps, ey * i / steps - h * math.sin(2 * math.pi * n * i / steps))
+               for i in range(1, steps + 1)]
+        return _smooth_path(pts), (ex, ey)
+    if effect == "figure8":
+        w, h = _px(o.get("width", 320), o.get("height", 160))
+        steps = 24
+        pts = [(w / 2 * math.sin(2 * math.pi * i / steps), h / 2 * math.sin(4 * math.pi * i / steps))
+               for i in range(1, steps + 1)]
+        pts[-1] = (0.0, 0.0)
+        return _smooth_path(pts), (0.0, 0.0)
+    raise ValueError(effect)
+
+
 _FLY = {  # direction -> (subtype, x_from, y_from) for entrance; exit reverses
     "down": (4, "#ppt_x", "1+#ppt_h/2"),     # from bottom
     "up": (1, "#ppt_x", "0-#ppt_h/2"),       # from top
@@ -187,10 +305,11 @@ _WIPE = {"left": (8, "wipe(left)"), "right": (2, "wipe(right)"),
 _SPLIT = {"horizontal": (37, "barn(outVertical)"),   # opens left/right from a centre line
           "vertical": (42, "barn(outHorizontal)")}   # opens up/down from a centre line
 
-ENTRANCE = {"appear", "fade", "fly_in", "float_up", "float_down", "rise", "wipe", "split", "zoom"}
-EXIT = {"fade_out", "fly_out", "zoom_out"}
-EMPHASIS = {"grow", "spin", "pulse"}
-PATH = {"drift", "path"}
+ENTRANCE = {"appear", "fade", "fly_in", "float_up", "float_down", "rise", "wipe", "split", "zoom",
+            "bounce", "swivel", "grow_turn", "spinner"}
+EXIT = {"fade_out", "fly_out", "zoom_out", "swivel_out", "shrink_turn"}
+EMPHASIS = {"grow", "spin", "pulse", "teeter", "blink", "flash_color"}
+PATH = {"drift", "path", "arc", "circle_path", "zigzag", "wave", "figure8"}
 ALL_EFFECTS = ENTRANCE | EXIT | EMPHASIS | PATH
 # friendly names -> (effect, default options)
 ALIASES = {
@@ -198,7 +317,17 @@ ALIASES = {
     "word_by_word": ("fade", {"by": "word", "step": 0.16}),
     "pop": ("zoom", {}),
     "sweep": ("wipe", {"direction": "left"}),
+    "letter_rise": ("rise", {"by": "letter", "step": 0.04}),
+    "letter_drop": ("float_down", {"by": "letter", "step": 0.04, "distance": 0.06}),
+    "word_pop": ("zoom", {"by": "word", "step": 0.12}),
+    "drop_in": ("bounce", {}),
+    "heartbeat": ("pulse", {"loop": True, "autorev": True, "scale": 1.08}),
 }
+# effect -> default ease when the storyboard gives none
+EASE = {"drift": "in_out", "path": "in_out", "grow": "in_out", "pulse": "in_out", "arc": "in_out",
+        "circle_path": "in_out", "zigzag": "none", "wave": "in_out", "figure8": "in_out",
+        "fly_in": "out", "float_up": "out", "float_down": "out", "rise": "out", "zoom": "out",
+        "grow_turn": "out", "spinner": "out", "shrink_turn": "in"}
 
 
 def _smooth_path(pts):
@@ -288,6 +417,62 @@ def _effect(ids, spid, effect, dur, o):
                               '<p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst>'
                               '</p:cBhvr><p:rCtr x="%d" y="%d"/></p:animMotion>'
                               % (path, ids(), dur, _tgt(spid), int(ex * 50000), int(ey * 50000)))
+    if effect == "bounce":
+        keys = _bounce_keys(o.get("drop", 0.3), int(o.get("bounces", 3)))
+        return 26, "entr", 0, (_set_vis(ids, spid) + _anim_keys(ids, spid, "ppt_y", keys, dur)
+                               + _anim_keys(ids, spid, "ppt_x", [(0, "#ppt_x"), (1, "#ppt_x")], dur))
+    if effect in ("swivel", "swivel_out"):
+        w = _anim_keys(ids, spid, "ppt_w", [(0, 0), (1, 1)] if effect == "swivel" else [(0, 1), (1, 0)],
+                       dur, fmla="#ppt_w*sin(2.5*pi*$)")
+        if effect == "swivel":
+            return 19, "entr", 0, _set_vis(ids, spid) + w + _filter(ids, spid, "in", "fade", dur)
+        return 19, "exit", 0, (w + _filter(ids, spid, "out", "fade", dur)
+                               + _set_vis(ids, spid, "hidden", max(dur - 1, 0)))
+    if effect in ("grow_turn", "spinner", "shrink_turn"):
+        deg = o.get("degrees", 90 if effect != "spinner" else 360)
+        if effect == "shrink_turn":
+            return 31, "exit", 0, (_anim_keys(ids, spid, "ppt_w", [(0, "#ppt_w"), (1, "0")], dur)
+                                   + _anim_keys(ids, spid, "ppt_h", [(0, "#ppt_h"), (1, "0")], dur)
+                                   + _anim_keys(ids, spid, "style.rotation", [(0, 0), (1, deg)], dur)
+                                   + _filter(ids, spid, "out", "fade", dur)
+                                   + _set_vis(ids, spid, "hidden", max(dur - 1, 0)))
+        return (31 if effect == "grow_turn" else 49), "entr", 0, (
+            _set_vis(ids, spid) + _anim_keys(ids, spid, "ppt_w", [(0, "0"), (1, "#ppt_w")], dur)
+            + _anim_keys(ids, spid, "ppt_h", [(0, "0"), (1, "#ppt_h")], dur)
+            + _anim_keys(ids, spid, "style.rotation", [(0, -deg), (1, 0)], dur)
+            + _filter(ids, spid, "in", "fade", dur))
+    if effect == "teeter":
+        a = o.get("degrees", 4)
+        parts, t = [], 0
+        for by, w in ((a, 1), (-2 * a, 2), (2 * a, 2), (-2 * a, 2), (a, 1)):
+            d = int(round(dur * w / 8.0))
+            parts.append(_rot(ids, spid, by, d, t))
+            t += d
+        return 32, "emph", 0, "".join(parts)
+    if effect == "blink":
+        half = max(1, dur // 2)
+        return 35, "emph", 0, (
+            '<p:set><p:cBhvr><p:cTn id="%d" dur="%d"><p:stCondLst><p:cond delay="0"/></p:stCondLst>'
+            '</p:cTn>%s<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst>'
+            '</p:cBhvr><p:to><p:strVal val="hidden"/></p:to></p:set>' % (ids(), half, _tgt(spid))
+            + '<p:set><p:cBhvr><p:cTn id="%d" dur="%d"><p:stCondLst><p:cond delay="%d"/></p:stCondLst>'
+            '</p:cTn>%s<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst>'
+            '</p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>' % (ids(), dur - half, half, _tgt(spid)))
+    if effect == "flash_color":
+        col = str(o.get("color", "FFD400")).lstrip("#").upper()
+        return 1, "emph", 0, (
+            '<p:animClr clrSpc="rgb" dir="cw"><p:cBhvr><p:cTn id="%d" dur="%d" fill="hold"/>%s'
+            '<p:attrNameLst><p:attrName>fillcolor</p:attrName></p:attrNameLst></p:cBhvr>'
+            '<p:to><a:srgbClr val="%s"/></p:to></p:animClr>' % (ids(), dur, _tgt(spid), col)
+            + '<p:set><p:cBhvr><p:cTn id="%d" dur="%d" fill="hold"/>%s<p:attrNameLst><p:attrName>fill.type'
+            '</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="solid"/></p:to></p:set>'
+            % (ids(), dur, _tgt(spid))
+            + '<p:set><p:cBhvr><p:cTn id="%d" dur="%d" fill="hold"/>%s<p:attrNameLst><p:attrName>fill.on'
+            '</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="true"/></p:to></p:set>'
+            % (ids(), dur, _tgt(spid)))
+    if effect in ("arc", "circle_path", "zigzag", "wave", "figure8"):
+        path, end = _path_shape(effect, o)
+        return 0, "path", 0, _motion(ids, spid, path, end, dur)
     raise ValueError("unknown effect %r (known: %s)" % (effect, ", ".join(sorted(ALL_EFFECTS | set(ALIASES)))))
 
 
@@ -341,7 +526,9 @@ class Timeline:
             slots[-1][1].append(it)
             o = it["opts"]
             # looping (ambient) effects never hold up the next "after" effect
-            span = 0 if o.get("loop") else it["delay"] + it["dur"] * (2 if o.get("autorev") else 1)
+            reps = float(o.get("repeat") or 1)
+            rev = 2 if (o.get("autorev") or it["effect"] == "flash_color") else 1
+            span = 0 if o.get("loop") else it["delay"] + int(it["dur"] * rev * reps)
             end = max(end, offset + span)
         out = ['<p:par><p:cTn id="%d" fill="hold"><p:stCondLst>%s</p:stCondLst><p:childTnLst>'
                % (outer_id, outer_conds)]
@@ -374,12 +561,15 @@ class Timeline:
         attrs = ('presetID="%d" presetClass="%s" presetSubtype="%d"' % (pid, pcls, psub))
         if o.get("loop"):
             attrs += ' repeatCount="indefinite"'
-        if o.get("autorev"):
+        elif o.get("repeat"):
+            attrs += ' repeatCount="%d"' % int(round(float(o["repeat"]) * 1000))
+        if o.get("autorev") or (it["effect"] == "flash_color" and o.get("autorev", True)):
             attrs += ' autoRev="1"'
-        ease = o.get("ease", "in_out" if it["effect"] in ("drift", "path", "grow", "pulse") else
-                     "out" if it["effect"] in ("fly_in", "float_up", "float_down", "rise", "zoom") else None)
+        ease = o.get("ease", EASE.get(it["effect"]))
         if ease == "out":
             attrs += ' decel="100000"'
+        elif ease == "in":
+            attrs += ' accel="100000"'
         elif ease == "in_out":
             attrs += ' accel="50000" decel="50000"'
         iterate = ""
@@ -409,8 +599,8 @@ class Timeline:
             if t:
                 triggered.setdefault(t, []).append(it)
 
-        parts = ['<p:timing xmlns:p="%s"><p:tnLst><p:par><p:cTn id="%d" dur="indefinite" '
-                 'restart="never" nodeType="tmRoot"><p:childTnLst>' % (NS["p"], root_id)]
+        parts = ['<p:timing xmlns:p="%s" xmlns:a="%s"><p:tnLst><p:par><p:cTn id="%d" dur="indefinite" '
+                 'restart="never" nodeType="tmRoot"><p:childTnLst>' % (NS["p"], NS["a"], root_id)]
         if main:
             seq_id = ids()
             parts.append('<p:seq concurrent="1" nextAc="seek"><p:cTn id="%d" dur="indefinite" '

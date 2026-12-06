@@ -243,15 +243,34 @@ effect), `after` (when the previous one ends). The first effect with `with` or
 | `spin` | emphasis | `degrees` (360) |
 | `drift` | motion path | `dx`, `dy` (px) |
 | `path` | motion path through points | `points` [[dx, dy], ...] px from the start, `curve` (true = smooth) |
+| `bounce` | entrance: drops in from above and bounces to rest | `drop` (fraction of slide, 0.3), `bounces` (3); about 1-1.2 s |
+| `swivel` | entrance: turns in like a card on its vertical axis | |
+| `grow_turn` | entrance: grows from nothing while turning a quarter | `degrees` (90) |
+| `spinner` | entrance: grows while spinning | `degrees` (360) |
+| `swivel_out`, `shrink_turn` | exit (reverse of swivel, grow_turn) | `degrees` (90) for shrink_turn |
+| `teeter` | emphasis: rocks side to side and settles | `degrees` (4) |
+| `blink` | emphasis: disappears for half the duration | `repeat` for several blinks |
+| `flash_color` | emphasis: fill colour goes to `color` and back (shapes, not pictures or plain text boxes) | `color` (`$accent` or hex) |
+| `arc` | motion path: travels `dx`/`dy` px along a curve | `height` (180 px bulge), `direction` `up`/`down` |
+| `circle_path` | motion path: one loop and back to the start | `radius` (140 px), `clockwise` (true) |
+| `zigzag`, `wave` | motion path along `dx`/`dy` px | `height` (80 / 60 px), `count` (teeth 4 / waves 2) |
+| `figure8` | motion path: a sideways 8, back to the start | `width` (320 px), `height` (160 px) |
 | `typewriter` | `appear` letter by letter | `step` (0.045) |
 | `word_by_word` | `fade` word by word | `step` (0.16) |
+| `letter_rise`, `letter_drop` | `rise` / `float_down` letter by letter | `step` (0.04) |
+| `word_pop` | `zoom` word by word | `step` (0.12) |
+| `drop_in` | `bounce` | |
+| `heartbeat` | looping `pulse` (scale 1.08); click-advanced slides only | `scale` |
 | `pop`, `sweep` | `zoom`; `wipe` from the left | |
 
-More options: `loop` (repeat until the slide ends), `autorev` (play forward then
-back), `ease` (`out`, `in_out`, `none`), `by` (`letter` or `word`, text only) with
-`step` (seconds between letters or words), `trigger` (name of a shape: the effect
-plays when that shape is clicked; build quizzes and hotspots with it). Looping
-effects never hold up the next `after` effect.
+More options: `loop` (repeat until the slide ends), `repeat` (play this many
+times), `autorev` (play forward then back), `ease` (`out`, `in`, `in_out`,
+`none`), `by` (`letter` or `word`, text only) with `step` (seconds between
+letters or words), `trigger` (name of a shape: the effect plays when that shape
+is clicked; build quizzes and hotspots with it). Looping effects never hold up
+the next `after` effect. The motion-path presets are written as PowerPoint
+custom paths, so the presenter can still drag their points in the Animation
+Pane. Morph moves objects between slides; these effects move them within one.
 
 ## Transitions
 
