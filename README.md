@@ -14,9 +14,9 @@ with Morph transitions, motion and video clips, in Vietnamese, English or both.
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-5A5A5A)](https://agentskills.io)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
-<a href="docs/intro.mp4"><img src="docs/intro.gif" alt="A 29-slide cinematic deck made with Cinematic Slides, playing in PowerPoint" width="100%"></a>
+<a href="https://github.com/7onez/cinematic-slides/raw/media/intro.mp4"><img src="docs/intro.webp" alt="A 29-slide cinematic deck made with Cinematic Slides, playing in PowerPoint" width="100%"></a>
 
-<sub>A real deck made with this skill, playing in PowerPoint. <a href="docs/intro.mp4">Watch the full-quality video</a>.</sub>
+<sub>A real deck made with this skill, playing in PowerPoint. <a href="https://github.com/7onez/cinematic-slides/raw/media/intro.mp4">Watch the full-quality video</a>.</sub>
 
 </div>
 
@@ -45,7 +45,8 @@ Pick the app you use. Every option uses the same folder.
 | App | How to install |
 |---|---|
 | **Claude** (claude.ai, desktop, mobile) | Download [`cinematic-slides.zip`](#make-the-zip), then go to **Customize › Skills**, click **+ › Create skill › Upload a skill**. Code execution must be turned on. |
-| **Claude Code** | `git clone https://github.com/7onez/cinematic-slides ~/.claude/skills/cinematic-slides` |
+| **Claude Code** (plugin) | `/plugin install cinematic-slides --marketplace 7onez/cinematic-slides` (one step on Claude Code 2.1.275 or later). On older versions: `/plugin marketplace add 7onez/cinematic-slides`, then `/plugin install cinematic-slides@cinematic-slides`. |
+| **Claude Code** (plain skill) | `git clone https://github.com/7onez/cinematic-slides ~/.claude/skills/cinematic-slides` |
 | **OpenAI Codex** (CLI, IDE extension) | `git clone https://github.com/7onez/cinematic-slides ~/.agents/skills/cinematic-slides`, then type `$cinematic-slides` or run `/skills` |
 | **ChatGPT desktop app** | Standalone skills are supported in the desktop app; see OpenAI's [Build skills guide](https://developers.openai.com/codex/skills). `agents/openai.yaml` gives the skill its name and colour there. |
 
@@ -61,7 +62,7 @@ Pick the app you use. Every option uses the same folder.
   ```
   Then attach the returned skill id under `tools[].environment.skills` of the shell tool.
 
-ChatGPT on the web and phone loads skills only inside plugins; this repo is not packaged as a plugin yet.
+ChatGPT on the web and phone loads skills only inside ChatGPT plugins, which this repo doesn't ship yet. (The `.claude-plugin/` folder makes it a Claude Code plugin and marketplace.)
 </details>
 
 ### Make the zip
@@ -71,7 +72,7 @@ The zip must have the `cinematic-slides/` folder at its root:
 ```bash
 git clone https://github.com/7onez/cinematic-slides
 cd cinematic-slides
-git archive --prefix=cinematic-slides/ -o ../cinematic-slides.zip HEAD
+git archive --prefix=cinematic-slides/ -o ../cinematic-slides.zip HEAD SKILL.md LICENSE scripts references examples agents
 ```
 
 ## Try it
@@ -113,6 +114,13 @@ The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick 
   powershell -ExecutionPolicy Bypass -File scripts\powerpoint_check.ps1 -Deck Deck.pptx -Manifest check\manifest.json -Video Deck.mp4
   ```
 
+## What it runs and what it reaches
+
+- **Python scripts in your agent's sandbox.** They need `python-pptx`, `lxml`, `Pillow` and `numpy` (`qrcode` only for QR slides), and write the deck and its check files into your work folder.
+- **Local tools when they're installed.** LibreOffice (`soffice`) and `pdftoppm` render the preview pictures; `ffmpeg` and `ffprobe` make video posters and the promo clip; `fc-cache` refreshes fonts after they're installed.
+- **One network download.** `scripts/fonts.py` fetches open-licence (OFL) fonts from Google Fonts' GitHub repository (`raw.githubusercontent.com/google/fonts`). Nothing else is downloaded, nothing is uploaded, and there's no telemetry.
+- **Your own PowerPoint, only when you run it.** `scripts/powerpoint_check.ps1` runs on your Windows PC when you start it, opens the deck read-only in your installed PowerPoint, and writes the video and PDF next to it.
+
 ## FAQ
 
 **Is the result a video?** No. It is a PowerPoint file you can open, edit and present. A separate step can turn PowerPoint's own video export (made for you by `powerpoint_check.ps1 -Video` on Windows) into a 9:16 promo clip.
@@ -131,6 +139,7 @@ The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick 
 cinematic-slides/
 ├── SKILL.md            what the AI follows
 ├── agents/openai.yaml  name and colour in ChatGPT / Codex
+├── .claude-plugin/     plugin.json, marketplace.json and the listing icon (Claude Code plugin)
 ├── scripts/            build_deck, check_deck, retrofit, brand, art, fonts, promo_clip,
 │                       powerpoint_check.ps1 (Windows read-back and video export)
 ├── references/         storyboard spec, technique catalogue, motion recipes, styles

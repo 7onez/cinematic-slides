@@ -1,0 +1,15 @@
+{
+  "name": "cinematic-slides",
+  "description": "Cinematic Slides by Hieu Minh Ngo (Hieupc): animated PowerPoint decks with native Morph and animations.",
+  "owner": {
+    "name": "Hieu Minh Ngo (Hieupc)",
+    "url": "https://github.com/7onez"
+  },
+  "plugins": [
+    {
+      "name": "cinematic-slides",
+      "source": "./",
+      "description": "Cinematic, animated PowerPoint decks with native Morph and animations, plus retrofitting motion onto existing decks."
+    }
+  ]
+}
