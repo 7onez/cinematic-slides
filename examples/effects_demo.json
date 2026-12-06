@@ -1,0 +1,805 @@
+{
+ "title": "Hiệu ứng mới",
+ "author": "ChongLuaDao",
+ "preset": "edu",
+ "scenes": {
+  "hills": {
+   "kit": "art/edu/kit.json"
+  }
+ },
+ "slides": [
+  {
+   "id": "cover",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.0,
+    "x": 960,
+    "y": 540
+   },
+   "transition": {
+    "type": "fade",
+    "duration": 0.8
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "orb",
+     "shape": "circle",
+     "box": [
+      130,
+      40,
+      220,
+      220
+     ],
+     "fill": "$orange",
+     "text": "MỚI",
+     "bold": true,
+     "color": "$on_accent",
+     "align": "center",
+     "font": "display",
+     "size": 34,
+     "inset": 0
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": "Hiệu ứng mới",
+     "box": [
+      160,
+      280,
+      1600,
+      270
+     ],
+     "font": "display",
+     "size": 104,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": "Nảy, xoay, lắc, nháy và các đường bay có sẵn",
+     "box": [
+      160,
+      560,
+      1600,
+      100
+     ],
+     "size": 32,
+     "color": "$muted",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "orb",
+     "effect": "spinner",
+     "start": "after",
+     "duration": 1.0
+    },
+    {
+     "target": "title",
+     "effect": "letter_rise",
+     "start": "with",
+     "duration": 0.5
+    },
+    {
+     "target": "sub",
+     "effect": "word_pop",
+     "start": "after",
+     "duration": 0.35
+    }
+   ],
+   "notes": "Tiêu đề hiện từng chữ cái (letter_rise), phụ đề bật từng từ (word_pop), quả cầu vàng xoay vào (spinner)."
+  },
+  {
+   "id": "entrances",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.12,
+    "x": 960,
+    "y": 420
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "orb",
+     "shape": "circle",
+     "box": [
+      60,
+      50,
+      150,
+      150
+     ],
+     "fill": "$orange",
+     "text": "MỚI",
+     "bold": true,
+     "color": "$on_accent",
+     "align": "center",
+     "font": "display",
+     "size": 20,
+     "inset": 0
+    },
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Vào cảnh",
+     "box": [
+      128,
+      50,
+      1664,
+      150
+     ],
+     "font": "display",
+     "size": 54,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "e1",
+     "shape": "round",
+     "radius": 0.12,
+     "box": [
+      150,
+      330,
+      360,
+      300
+     ],
+     "fill": "$card",
+     "line": "$orange",
+     "line_width": 4,
+     "paragraphs": [
+      {
+       "text": "bounce",
+       "font": "heading",
+       "size": 28,
+       "bold": true,
+       "color": "$orange"
+      },
+      {
+       "text": "rơi xuống và nảy",
+       "size": 22,
+       "color": "$muted"
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "e2",
+     "shape": "round",
+     "radius": 0.12,
+     "box": [
+      580,
+      330,
+      360,
+      300
+     ],
+     "fill": "$card",
+     "line": "$blue",
+     "line_width": 4,
+     "paragraphs": [
+      {
+       "text": "swivel",
+       "font": "heading",
+       "size": 28,
+       "bold": true,
+       "color": "$blue"
+      },
+      {
+       "text": "lật vào như lá bài",
+       "size": 22,
+       "color": "$muted"
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "e3",
+     "shape": "round",
+     "radius": 0.12,
+     "box": [
+      1010,
+      330,
+      360,
+      300
+     ],
+     "fill": "$card",
+     "line": "$pink",
+     "line_width": 4,
+     "paragraphs": [
+      {
+       "text": "grow_turn",
+       "font": "heading",
+       "size": 28,
+       "bold": true,
+       "color": "$pink"
+      },
+      {
+       "text": "lớn dần, xoay nhẹ",
+       "size": 22,
+       "color": "$muted"
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "e4",
+     "shape": "round",
+     "radius": 0.12,
+     "box": [
+      1440,
+      330,
+      360,
+      300
+     ],
+     "fill": "$card",
+     "line": "$purple",
+     "line_width": 4,
+     "paragraphs": [
+      {
+       "text": "spinner",
+       "font": "heading",
+       "size": 28,
+       "bold": true,
+       "color": "$purple"
+      },
+      {
+       "text": "xoay tròn mà vào",
+       "size": 22,
+       "color": "$muted"
+      }
+     ]
+    }
+   ],
+   "animations": [
+    {
+     "target": "heading",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "e1",
+     "effect": "bounce",
+     "start": "after",
+     "duration": 1.2
+    },
+    {
+     "target": "e2",
+     "effect": "swivel",
+     "start": "after",
+     "duration": 0.9
+    },
+    {
+     "target": "e3",
+     "effect": "grow_turn",
+     "start": "after",
+     "duration": 0.8
+    },
+    {
+     "target": "e4",
+     "effect": "spinner",
+     "start": "after",
+     "duration": 0.9
+    }
+   ]
+  },
+  {
+   "id": "emphasis",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.2,
+    "x": 900,
+    "y": 400
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.5
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "orb",
+     "shape": "circle",
+     "box": [
+      60,
+      50,
+      150,
+      150
+     ],
+     "fill": "$orange",
+     "text": "MỚI",
+     "bold": true,
+     "color": "$on_accent",
+     "align": "center",
+     "font": "display",
+     "size": 20,
+     "inset": 0
+    },
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Nhấn mạnh",
+     "box": [
+      128,
+      50,
+      1664,
+      150
+     ],
+     "font": "display",
+     "size": 54,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "b1",
+     "shape": "pill",
+     "box": [
+      200,
+      420,
+      460,
+      140
+     ],
+     "fill": "$card",
+     "line": "$orange",
+     "line_width": 4,
+     "text": "teeter: lắc",
+     "size": 30,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "b2",
+     "shape": "pill",
+     "box": [
+      730,
+      420,
+      460,
+      140
+     ],
+     "fill": "$card",
+     "line": "$blue",
+     "line_width": 4,
+     "text": "blink: nháy",
+     "size": 30,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "b3",
+     "shape": "pill",
+     "box": [
+      1260,
+      420,
+      460,
+      140
+     ],
+     "fill": "$card",
+     "line": "$pink",
+     "line_width": 4,
+     "text": "flash_color",
+     "size": 30,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "hint",
+     "text": "Bấm để xem từng hiệu ứng",
+     "box": [
+      460,
+      690,
+      1000,
+      80
+     ],
+     "size": 26,
+     "color": "$muted",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "heading",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "b1",
+     "effect": "teeter",
+     "degrees": 5,
+     "duration": 0.8
+    },
+    {
+     "target": "b2",
+     "effect": "blink",
+     "repeat": 3,
+     "duration": 0.4
+    },
+    {
+     "target": "b3",
+     "effect": "flash_color",
+     "color": "$yellow",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "paths",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.1,
+    "x": 960,
+    "y": 480
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Đường bay có sẵn",
+     "box": [
+      128,
+      50,
+      1664,
+      150
+     ],
+     "font": "display",
+     "size": 54,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "d1",
+     "shape": "circle",
+     "box": [
+      180,
+      300,
+      70,
+      70
+     ],
+     "fill": "$orange"
+    },
+    {
+     "type": "text",
+     "name": "l1",
+     "text": "arc",
+     "box": [
+      120,
+      390,
+      360,
+      80
+     ],
+     "size": 26,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "d2",
+     "shape": "circle",
+     "box": [
+      800,
+      300,
+      70,
+      70
+     ],
+     "fill": "$blue"
+    },
+    {
+     "type": "text",
+     "name": "l2",
+     "text": "circle_path",
+     "box": [
+      740,
+      390,
+      360,
+      80
+     ],
+     "size": 26,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "d3",
+     "shape": "circle",
+     "box": [
+      1200,
+      300,
+      70,
+      70
+     ],
+     "fill": "$pink"
+    },
+    {
+     "type": "text",
+     "name": "l3",
+     "text": "zigzag",
+     "box": [
+      1140,
+      390,
+      360,
+      80
+     ],
+     "size": 26,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "d4",
+     "shape": "circle",
+     "box": [
+      180,
+      640,
+      70,
+      70
+     ],
+     "fill": "$purple"
+    },
+    {
+     "type": "text",
+     "name": "l4",
+     "text": "wave",
+     "box": [
+      120,
+      730,
+      360,
+      80
+     ],
+     "size": 26,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "d5",
+     "shape": "circle",
+     "box": [
+      1320,
+      680,
+      70,
+      70
+     ],
+     "fill": "$green_dark"
+    },
+    {
+     "type": "text",
+     "name": "l5",
+     "text": "figure8",
+     "box": [
+      1260,
+      770,
+      360,
+      80
+     ],
+     "size": 26,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "orb",
+     "shape": "circle",
+     "box": [
+      60,
+      50,
+      150,
+      150
+     ],
+     "fill": "$orange",
+     "text": "MỚI",
+     "bold": true,
+     "color": "$on_accent",
+     "align": "center",
+     "font": "display",
+     "size": 20,
+     "inset": 0
+    }
+   ],
+   "animations": [
+    {
+     "target": "d1",
+     "effect": "arc",
+     "dx": 420,
+     "height": 160,
+     "start": "after",
+     "duration": 1.4
+    },
+    {
+     "target": "d2",
+     "effect": "circle_path",
+     "radius": 110,
+     "start": "with",
+     "duration": 1.6
+    },
+    {
+     "target": "d3",
+     "effect": "zigzag",
+     "dx": 480,
+     "height": 70,
+     "count": 4,
+     "start": "with",
+     "duration": 1.4
+    },
+    {
+     "target": "d4",
+     "effect": "wave",
+     "dx": 800,
+     "height": 60,
+     "count": 2,
+     "start": "with",
+     "duration": 1.8
+    },
+    {
+     "target": "d5",
+     "effect": "figure8",
+     "width": 300,
+     "height": 140,
+     "start": "with",
+     "duration": 2.0
+    },
+    {
+     "target": "orb",
+     "effect": "heartbeat",
+     "start": "with",
+     "duration": 0.7
+    }
+   ],
+   "notes": "Các đường bay là Custom Path: mở Animation Pane trong PowerPoint để sửa điểm."
+  },
+  {
+   "id": "exits",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.0,
+    "x": 960,
+    "y": 540
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "orb",
+     "shape": "circle",
+     "box": [
+      60,
+      50,
+      150,
+      150
+     ],
+     "fill": "$orange",
+     "text": "MỚI",
+     "bold": true,
+     "color": "$on_accent",
+     "align": "center",
+     "font": "display",
+     "size": 20,
+     "inset": 0
+    },
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Ra khỏi cảnh",
+     "box": [
+      128,
+      50,
+      1664,
+      150
+     ],
+     "font": "display",
+     "size": 54,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "x1",
+     "shape": "round",
+     "radius": 0.12,
+     "box": [
+      360,
+      360,
+      520,
+      240
+     ],
+     "fill": "$card",
+     "line": "$blue",
+     "line_width": 4,
+     "text": "swivel_out",
+     "size": 40,
+     "bold": true,
+     "color": "$blue",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "x2",
+     "shape": "round",
+     "radius": 0.12,
+     "box": [
+      1040,
+      360,
+      520,
+      240
+     ],
+     "fill": "$card",
+     "line": "$pink",
+     "line_width": 4,
+     "text": "shrink_turn",
+     "size": 40,
+     "bold": true,
+     "color": "$pink",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "bye",
+     "text": "Hết phần demo",
+     "box": [
+      460,
+      740,
+      1000,
+      140
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "heading",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "x1",
+     "effect": "swivel_out",
+     "duration": 0.8
+    },
+    {
+     "target": "x2",
+     "effect": "shrink_turn",
+     "duration": 0.8
+    },
+    {
+     "target": "bye",
+     "effect": "drop_in",
+     "start": "after",
+     "duration": 1.1
+    }
+   ]
+  }
+ ]
+}

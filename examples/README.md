@@ -1,6 +1,6 @@
 # Examples
 
-Five working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
+Six working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
 
 ```bash
 S="$SKILL_DIR/scripts"; mkdir -p work && cd work
@@ -21,6 +21,8 @@ python "$S/build_deck.py" showcase_demo.json --lang all     # -> showcase_demo_V
 for l in VI EN; do python "$S/check_deck.py" showcase_demo_$l.pptx --out check_show_$l; done
 # trick-reel techniques (cyber preset, props pack)
 python "$S/build_deck.py" tricks_demo.json && python "$S/check_deck.py" tricks_demo.pptx --out check_tricks
+# the newer native effects (edu preset)
+python "$S/build_deck.py" effects_demo.json && python "$S/check_deck.py" effects_demo.pptx --out check_fx --morph-map
 ```
 
 - `ink_demo.json` (8 slides): auto fly-through intro, scroll unroll with a
@@ -51,3 +53,17 @@ python "$S/build_deck.py" tricks_demo.json && python "$S/check_deck.py" tricks_d
   background tint, tabs sliding out from behind a sidebar, a journey timeline
   with a moving mascot, a dot grid made of text rows (`comb` transition), and
   corner wheels turning on the closing slide.
+- `effects_demo.json` (5 slides, Vietnamese, edu preset): the newer native
+  effects in one place: letter-by-letter and word-by-word titles
+  (`letter_rise`, `word_pop`), entrances that bounce, swivel, grow while
+  turning and spin in, click-to-play emphasis (`teeter`, `blink` three times,
+  `flash_color`), the five motion-path presets (`arc`, `circle_path`, `zigzag`,
+  `wave`, `figure8`) playing together, and exits (`swivel_out`, `shrink_turn`).
+  A "MỚI" badge morphs between corners across all five slides.
+
+## Retrofit a deck that already exists
+
+```bash
+python "$S/retrofit.py" their_deck.pptx -o their_deck_motion.pptx --report retrofit.md
+python "$S/check_deck.py" their_deck_motion.pptx --out check_retro --morph-map
+```

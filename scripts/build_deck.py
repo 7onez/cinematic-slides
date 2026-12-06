@@ -968,9 +968,13 @@ def build(sb_path, out_path, lang=None):
             is_sp[tgt.shape_id] = tgt._element.tag == qn("p:sp")
             opts = {k: v for k, v in a.items() if k in ("direction", "scale", "dx", "dy", "loop", "autorev",
                                                         "ease", "by", "step", "distance", "orient", "degrees",
-                                                        "points", "curve")}
+                                                        "points", "curve", "repeat", "height", "width",
+                                                        "radius", "count", "clockwise", "color", "drop",
+                                                        "bounces")}
             if a.get("effect") == "pulse":
                 opts.setdefault("autorev", True)
+            if "color" in opts:
+                opts["color"] = pcolor(opts["color"], preset)
             if a.get("trigger"):
                 trg = names.get(a["trigger"])
                 if trg is None:

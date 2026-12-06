@@ -1259,7 +1259,7 @@
      "type": "particles",
      "name": "petal",
      "src": "art/props/petal.png",
-     "count": 12,
+     "count": 6,
      "area": [
       0,
       -140,

@@ -1,6 +1,6 @@
 ---
 name: cinematic-slides
-description: Builds cinematic, animated PowerPoint (.pptx) decks with Morph transitions - fly-through intros, gate/door openings, ink and cloud wipes, rotating photo wheels, curved dial timelines, rolling odometer numbers, photos cut into windows, slats and masks, soft-edge photos melting into black, spotlight and searchlight focus, hub-and-branch infographics, team spotlights, drawers and journey timelines, 3-D tilts, polaroid collages, falling petals, kinetic quotes, staggered reveals, click-to-reveal quizzes, clickable menus and embedded video clips - in ink-painting, heritage, editorial, cyber, education or the user's own brand style, in Vietnamese, English or both from one storyboard, plus a 9:16 promo clip. Use when someone asks for an animated, cinematic, Morph or interactive PowerPoint, "slide hiệu ứng", slides like Bí Kíp Slide, Tricks land or John Rey Bastida reels, a deck in their brand kit, or a TikTok/Reels clip of a deck.
+description: Builds cinematic, animated PowerPoint (.pptx) decks with Morph transitions - fly-through intros, gate/door openings, ink and cloud wipes, rotating photo wheels, curved dial timelines, rolling odometer numbers, photos cut into windows, slats and masks, soft-edge photos melting into black, spotlight and searchlight focus, hub-and-branch infographics, team spotlights, drawers and journey timelines, 3-D tilts, polaroid collages, falling petals, kinetic quotes, staggered reveals, click-to-reveal quizzes, clickable menus and embedded video clips - in ink-painting, heritage, editorial, cyber, education or the user's own brand style, in Vietnamese, English or both from one storyboard, plus a 9:16 promo clip. Use when someone asks for an animated, cinematic, Morph or interactive PowerPoint, "slide hiệu ứng", slides like Bí Kíp Slide, Tricks land or John Rey Bastida reels, a deck in their brand kit, a TikTok/Reels clip of a deck, or to animate an existing deck.
 license: MIT
 compatibility: Needs a shell with Python 3.9+ (python-pptx, lxml, Pillow, numpy); LibreOffice and ffmpeg for checks and promo clips. Works in Claude (claude.ai, Claude Code, API) and OpenAI Codex / ChatGPT. Morph plays in PowerPoint 2019, 2021 and 365.
 ---
@@ -25,6 +25,8 @@ and the promo clip.
    bilingual storyboard, two decks), the person's own images or logos,
    interactive parts (quiz, menu) and whether a promo clip is wanted. Ask once,
    only for what is missing; otherwise pick sensible defaults and say which.
+   If the person brings a finished .pptx to animate rather than a new deck,
+   follow "Animating a deck they already have" below instead.
 2. **Storyboard.** One line per slide: what it says and how it moves. Read
    `references/technique-catalog.md` (what top decks do, and which macro or
    recipe builds it) and `references/motion-recipes.md`. Give the deck a story
@@ -66,12 +68,20 @@ and the promo clip.
    (macros: `photo_strips`, `wheel`, `orbit`, `counter`, `particles`, `polaroid`,
    `split`, `qr`, `spotlight`, `searchlight`, `branches`; `path` shapes;
    `soft_edge` on photos; arrowheads with `line_end`; `chrome` for page numbers;
-   `languages` for two languages), then `python $S/build_deck.py work/storyboard.json -o work/deck/<Name>.pptx`
+   `languages` for two languages; effects such as `bounce`, `swivel`,
+   `grow_turn`, `letter_rise`, `teeter`, `blink`, `flash_color` and the motion
+   paths `arc`, `circle_path`, `zigzag`, `wave`, `figure8` are in the spec's
+   Animations table), then `python $S/build_deck.py work/storyboard.json -o work/deck/<Name>.pptx`
    (`--lang all` for every language). Fix every text-fit warning (shorten,
    shrink or enlarge the box; boxes need about size × 2.4 px per line plus 15)
    and rebuild.
 6. **Check.** `python $S/check_deck.py work/deck/<Name>.pptx --out work/check`
-   for each language. It must print OK. Then open `work/check/contact.png` with
+   for each language. It must print OK. Fix every WARNING too, or say why it is
+   meant: read `work/check/morph_map.md`, which lists for each Morph slide what
+   moves, what fades out and what fades in, and flags entrances on objects that
+   should glide, loops on auto-advancing slides, macro pieces whose count changes
+   between keyframes, duplicate `!!` names and slides over ~25 objects. Then
+   open `work/check/contact.png` with
    your image-viewing tool and go through the QA list below. Renders show each slide's end state (all animated
    objects visible, Morph not played); LibreOffice draws `tilt3d` flat and text
    outlines filled, so judge those from the XML settings, not the render.
@@ -86,9 +96,18 @@ and the promo clip.
 7. **Deliver.** Zip the .pptx with its `fonts/` folder and send it. Tell the person:
    install the fonts first (or, on Windows, File › Options › Save › Embed fonts
    before sharing the file); start the slideshow from slide 1 because the intro
-   auto-advances; Morph needs PowerPoint 2019 or later.
-8. **Promo clip** (when asked). Real motion needs PowerPoint's own export: ask the
-   person for File › Export › Create a Video › Full HD (3-5 s per slide), then
+   auto-advances; Morph needs PowerPoint 2019 or later. For a deck that matters
+   (a keynote, a client) and a person on Windows, also send
+   `scripts/powerpoint_check.ps1` and `work/check/manifest.json` and ask them to
+   run, in that folder: `powershell -ExecutionPolicy Bypass -File
+   powerpoint_check.ps1 -Deck <Name>.pptx -Manifest manifest.json`. It opens the
+   deck in their own PowerPoint, fails if PowerPoint would ask to repair it, and
+   confirms every transition, auto-advance and effect loaded.
+8. **Promo clip** (when asked). Real motion needs PowerPoint's own export. On
+   Windows the same script makes it: add `-Video <Name>.mp4` to that command
+   (1080p, 30 fps, 4 s for slides without their own timing; `-SecondsPerSlide`
+   changes that). On a Mac, ask for File › Export › Create a Video › Full HD
+   (3-5 s per slide). Then
    `python $S/promo_clip.py --video deck.mp4 --hook "<hook>" --handle "<your-site-or-handle>" -o promo.mp4`.
    The reels that travel open with 1-2 s of the plain "before" slide (red ✕,
    "Đừng làm thế này"), cut to the cinematic version, and end on a call to
@@ -110,6 +129,29 @@ The skill follows the open Agent Skills format (`SKILL.md` + `scripts/` +
 - Everywhere: the scripts need a shell with Python; `fonts.py` and `pip` need
   internet (allow it in the sandbox or install beforehand). The schema check in
   `check_deck.py` is optional: set `PML_XSD` to an ECMA-376 `pml.xsd` to turn it on.
+- `scripts/powerpoint_check.ps1` runs on the person's own Windows PC with
+  PowerPoint installed, not in the agent's sandbox: give them the command.
+
+## Animating a deck they already have
+
+1. Work on a copy: `python $S/retrofit.py in.pptx -o work/deck/<Name>_motion.pptx --report work/retrofit.md`.
+   It pairs the same picture, title, text or shape (or same-named shapes from
+   Duplicate Slide) across neighbouring slides and names them `!!` so Morph moves
+   them, puts Morph on slides that share something, and gives objects that
+   arrive fresh a staggered entrance (title wipe, text rise, photo fade) that
+   plays by itself after the slide arrives. Slides that already have animations
+   keep them, objects already named `!!` stay as designed, and backgrounds,
+   footers and slide numbers stay still. Options: `--on-click` (the presenter
+   clicks each entrance in), `--effect rise` (one entrance for everything),
+   `--morph all|none`, `--keep-transitions`, `--replace-animations`.
+2. Run check_deck with `--morph-map`, open the contact sheet and the morph map,
+   and tell the person in plain words what now glides and which slides got
+   entrances.
+3. Where Morph should do more than the pairing can see (a photo that should grow
+   into the background, a title that should fly to a corner), change that
+   object's position or size on the later slide with python-pptx, keeping its
+   `!!` name, or rebuild that stretch from a storyboard.
+Keep their wording, layout and brand; the deck stays theirs.
 
 ## QA list (every deck, every language)
 
@@ -117,9 +159,9 @@ The skill follows the open Agent Skills format (`SKILL.md` + `scripts/` +
   not wrapping where the Vietnamese did not (use per-language sizes or boxes).
 - Contrast: body text 4.5:1 on its background; no text on a busy photo without a
   shade (`rect` black at alpha 0.3-0.45) or a card.
-- Morph pairs: check_deck's "named objects shared" count is above 0 on every
-  Morph slide; macros keep the same `name` and the same counts on both keyframes
-  (`count`, `segments`, `pad`), or pieces fade instead of moving.
+- Morph pairs: the morph map shows objects moving on every Morph slide and no
+  WARNING is left unexplained; macros keep the same `name` and the same counts on
+  both keyframes (`count`, `segments`, `pad`), or pieces fade instead of moving.
 - Variety and pacing: one hero visual per slide, intro under 10 s, no slide with
   more than ~25 objects (particles count).
 - Covers: `spotlight` and `searchlight` reach past every slide edge on every
@@ -156,15 +198,22 @@ The skill follows the open Agent Skills format (`SKILL.md` + `scripts/` +
 - `scripts/macros.py`: photo_strips, wheel, orbit, counter, particles, polaroid,
   split, qr, spotlight, searchlight, branches and path presets (expanded by the
   builder)
-- `scripts/motion.py`: Morph/transition and animation XML (used by the builder)
+- `scripts/motion.py`: Morph/transition and animation XML: 31 native effects
+  (entrance, exit, emphasis, motion paths) plus aliases (used by the builder)
+- `scripts/retrofit.py`: adds Morph pairs and staggered entrances to an
+  existing .pptx
 - `scripts/art.py`: procedural kits (ink, heritage, editorial, cyber, edu), props,
   camera preview and cut-outs
 - `scripts/brand.py`: brand preset, clean logos and an icon from a logo or colours
 - `scripts/fonts.py`: fetches and installs preset or storyboard fonts
-- `scripts/check_deck.py`: structure, schema and render check
+- `scripts/check_deck.py`: structure, schema, Morph-map audit and render check;
+  writes `morph_map.md` and `manifest.json`
+- `scripts/powerpoint_check.ps1`: Windows + PowerPoint: opens the deck in real
+  PowerPoint, compares what loaded with `manifest.json`, exports the MP4 and PDF
 - `scripts/promo_clip.py`: 9:16 promo from a PowerPoint export or from renders
 - `scripts/presets.py`: palettes and fonts per style
 - `references/`: storyboard spec, technique catalogue (188 reference reels),
   motion recipes, style presets, art prompts
-- `examples/`: five working storyboards (ink, cyber, edu, a bilingual showcase,
-  and `tricks_demo` with the trick-reel techniques); see `examples/README.md`
+- `examples/`: six working storyboards (ink, cyber, edu, a bilingual showcase,
+  `tricks_demo` with the trick-reel techniques and `effects_demo` with the newer
+  native effects); see `examples/README.md`

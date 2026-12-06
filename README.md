@@ -27,7 +27,8 @@ with Morph transitions, motion and video clips, in Vietnamese, English or both.
 - **You describe the talk** (topic, audience, length, style) in Claude or ChatGPT.
 - **It plans the story**: one line per slide, saying what the slide shows and how it moves.
 - **It builds a real PowerPoint file**: every word stays editable, and the animation plays in PowerPoint itself (no video export, no plug-ins).
-- **It checks its own work**: every slide is rendered and inspected before you get the file.
+- **It checks its own work**: every slide is rendered and inspected, and a Morph map lists what glides, what fades and which mistakes would quietly break the motion.
+- **Already have a deck?** It can add Morph and staggered entrances to your existing `.pptx` without touching your wording or layout.
 
 > **Tiếng Việt:** Tạo slide hiệu ứng bằng AI: Morph, mở cửa, số chạy, bánh xe ảnh, dòng thời gian vòng cung, lật trang… ra file PowerPoint thật, sửa được, tiếng Việt và tiếng Anh từ một kịch bản.
 
@@ -92,6 +93,7 @@ Just ask, in either language:
 | Ink, cloud, petal and torn-paper wipes | Rotating wheel and half-dial | Lens and portal that grow to full screen | Click-to-reveal quiz |
 | Kinetic quotes, word by word | Hub-and-branch infographic | 3-D tilt walls, polaroid collage | Logo, page numbers, progress bar |
 | Searchlight and spotlight focus | Scrolling ticker band | Embedded video loops | QR code, credits roll |
+| Letter-by-letter and word-pop titles | Bounce, swivel, grow-and-turn, spinner | Teeter, blink, colour flash | Arc, circle, zigzag, wave, figure-8 paths |
 
 **Styles:** `ink` (Vietnamese ink-wash), `heritage` (lacquer, silk, bronze drum), `editorial` (clean magazine), `cyber` (dark threat-intel), `edu` (bright, for schools), or **your own brand** from a logo or hex codes.
 
@@ -106,10 +108,16 @@ The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick 
 - **What the AI needs:** a shell with Python 3.9+ (`python-pptx`, `lxml`, `pillow`, `numpy`), plus LibreOffice and ffmpeg for the checks and promo clips. Claude and Codex already have this; `pip` and the font download need internet.
 - **Facts stay honest:** the skill never invents statistics; numbers come from your sources or are marked as placeholders.
 - **Video clips are optional:** silent 1080p loops can sit on any slide. Make them with a video skill if you have one, or with ffmpeg.
+- **Check it in your own PowerPoint (Windows):** `scripts/powerpoint_check.ps1` opens the deck in PowerPoint, confirms every transition and effect loaded with no Repair prompt, and can export the MP4 for the promo clip:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File scripts\powerpoint_check.ps1 -Deck Deck.pptx -Manifest check\manifest.json -Video Deck.mp4
+  ```
 
 ## FAQ
 
-**Is the result a video?** No. It is a PowerPoint file you can open, edit and present. A separate step can turn PowerPoint's own video export into a 9:16 promo clip.
+**Is the result a video?** No. It is a PowerPoint file you can open, edit and present. A separate step can turn PowerPoint's own video export (made for you by `powerpoint_check.ps1 -Video` on Windows) into a 9:16 promo clip.
+
+**Can it animate a deck I already made?** Yes. `scripts/retrofit.py` finds the same picture, title or shape on neighbouring slides and links them so Morph moves them, then gives new objects a staggered entrance. Slides you already animated are left alone.
 
 **Can I use my own photos and logo?** Yes. Photos go into masks, windows, wheels and collages; your logo sets the colour palette.
 
@@ -123,9 +131,10 @@ The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick 
 cinematic-slides/
 ├── SKILL.md            what the AI follows
 ├── agents/openai.yaml  name and colour in ChatGPT / Codex
-├── scripts/            build_deck, check_deck, brand, art, fonts, promo_clip
+├── scripts/            build_deck, check_deck, retrofit, brand, art, fonts, promo_clip,
+│                       powerpoint_check.ps1 (Windows read-back and video export)
 ├── references/         storyboard spec, technique catalogue, motion recipes, styles
-└── examples/           five working storyboards
+└── examples/           six working storyboards
 ```
 
 Build a deck by hand from a storyboard (each example needs its art kit first, and the cyber demo a short stand-in video; the steps are in [`examples/README.md`](examples/README.md)):
@@ -134,7 +143,8 @@ Build a deck by hand from a storyboard (each example needs its art kit first, an
 python scripts/art.py kit --preset cyber --out art/cyber      # scene art for the cyber style
 python scripts/fonts.py --preset cyber --out fonts            # Vietnamese-ready fonts
 python scripts/build_deck.py examples/cyber_demo.json -o Deck.pptx
-python scripts/check_deck.py Deck.pptx --out check            # must print OK
+python scripts/check_deck.py Deck.pptx --out check            # must print OK; see check/morph_map.md
+python scripts/retrofit.py Existing.pptx -o Existing_motion.pptx   # animate a deck you already have
 ```
 
 The storyboard format is in [`references/storyboard-spec.md`](references/storyboard-spec.md).

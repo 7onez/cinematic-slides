@@ -2,21 +2,34 @@
 """Check a built deck before delivery.
 
     python check_deck.py deck.pptx [--out check/] [--no-render] [--dpi 60]
+                         [--morph-map] [--strict]
 
 1. Structure: every animation target exists on its slide, timing ids are unique,
    build entries point at shapes, and each Morph slide shares '!!' names with
    the slide before it (otherwise Morph has nothing to match and just fades).
+1b. Morph map: for every Morph slide, which named objects move (paired with the
+   slide before), which fade out and which fade in, plus warnings for the
+   mistakes that quietly break the motion: an entrance effect on an object that
+   also morphs (it starts hidden, so it vanishes and re-enters instead of
+   moving), a looping effect on an auto-advancing slide, macro pieces whose
+   count changes between keyframes (extra pieces fade), duplicate '!!' names,
+   and slides over ~25 objects. Writes check/morph_map.md and check/manifest.json
+   (expected transitions and effect counts, read back by powerpoint_check.ps1).
+   --morph-map also prints the per-slide lists; --strict makes warnings fail.
 2. Schema: each slide's XML (Office extensions reduced to their ISO fallback)
    is validated against the ECMA-376 PresentationML schema when a copy of the
    schema is found (the built-in pptx skill ships one).
 3. Render: LibreOffice renders every slide (end state: entrance animations
    shown, Morph not played) into check/slide-N.png plus check/contact.png.
    Look at contact.png: overlaps, clipped Vietnamese text, contrast.
-Exit code 1 when a structural or schema error is found.
+Exit code 1 when a structural or schema error is found (or any warning, with
+--strict).
 """
 import argparse
 import glob
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,8 +42,10 @@ NS = {
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006",
+    "p14": "http://schemas.microsoft.com/office/powerpoint/2010/main",
     "p159": "http://schemas.microsoft.com/office/powerpoint/2015/09/main",
 }
+MAX_OBJECTS = 25
 ISO_PREFIX = "http://schemas.openxmlformats.org/"
 SCHEMA_GLOBS = [
     "/mnt/skills/public/pptx/scripts/office/schemas/ISO-IEC29500-4_2016/pml.xsd",
@@ -96,8 +111,150 @@ def slide_order(z):
     return out
 
 
-def check(path, out, render=True, dpi=60):
-    errors, notes = [], []
+def slide_transition(root):
+    """dict(kind, option, duration, advance, click) for a slide, or None."""
+    tr = root.find("mc:AlternateContent/mc:Choice/p:transition", NS)
+    if tr is None:
+        tr = root.find("p:transition", NS)
+    if tr is None:
+        return None
+    kids = [c for c in tr if isinstance(c.tag, str)]
+    kind = etree.QName(kids[0]).localname if kids else "none"
+    dur = tr.get("{%s}dur" % NS["p14"])
+    adv = tr.get("advTm")
+    return {"kind": kind,
+            "option": kids[0].get("option") if kids and kind == "morph" else None,
+            "duration": int(dur) / 1000.0 if dur else None,
+            "advance": int(adv) / 1000.0 if adv else None,
+            "click": tr.get("advClick") != "0"}
+
+
+def slide_effects(root):
+    """List of dict(spid, cls, seq, loop) for every effect on a slide."""
+    out = []
+    for ctn in root.iterfind(".//p:timing//p:cTn[@presetClass]", NS):
+        tgt = ctn.find(".//p:spTgt", NS)
+        seq = "main"
+        for anc in ctn.iterancestors("{%s}cTn" % NS["p"]):
+            if anc.get("nodeType") == "interactiveSeq":
+                seq = "interactive"
+                break
+            if anc.get("nodeType") == "mainSeq":
+                break
+        out.append({"spid": int(tgt.get("spid")) if tgt is not None else None,
+                    "cls": ctn.get("presetClass"), "seq": seq,
+                    "loop": ctn.get("repeatCount") == "indefinite"})
+    return out
+
+
+def family(name):
+    """'!!wheel_seg_3' -> '!!wheel_seg' (macro pieces share a family)."""
+    return re.sub(r"[_-]?\d+$", "", name)
+
+
+def morph_audit(n, root, prev, tr, effects):
+    """Morph map + warnings for one slide. prev = previous slide's record or None."""
+    tree_root = root.find("p:cSld/p:spTree/p:nvGrpSpPr/p:cNvPr", NS)
+    cnv = [e for e in root.iterfind(".//p:cSld//p:cNvPr", NS) if e is not tree_root]
+    objs = [(int(e.get("id")), e.get("name") or "") for e in cnv]
+    texts = {}
+    for e in cnv:
+        nm = e.get("name") or ""
+        if nm.startswith("!!"):
+            shape = e.getparent().getparent()
+            texts[nm] = "".join(t.text or "" for t in shape.iterfind(".//a:t", NS)).strip()
+    top = root.findall("p:cSld/p:spTree/*", NS)
+    top = [t for t in top if etree.QName(t).localname not in ("nvGrpSpPr", "grpSpPr")]
+    named = [nm for _, nm in objs if nm.startswith("!!")]
+    by_id = dict(objs)
+    rec = {"slide": n, "transition": tr["kind"] if tr else None,
+           "morph_option": tr["option"] if tr else None,
+           "duration": tr["duration"] if tr else None,
+           "advance": tr["advance"] if tr else None,
+           "click": tr["click"] if tr else True,
+           "objects": len(objs), "top_level": len(top), "named": sorted(set(named)),
+           "main_effects": sum(1 for e in effects if e["seq"] == "main"),
+           "interactive_effects": sum(1 for e in effects if e["seq"] == "interactive"),
+           "paired": [], "moves": [], "fade_out": [], "fade_in": [], "reenter": [], "unnamed": 0,
+           "warnings": [], "_texts": texts}
+    w = rec["warnings"]
+    dups = sorted({nm for nm in named if named.count(nm) > 1})
+    if dups:
+        w.append("duplicate '!!' names (Morph pairs only one of each): %s" % ", ".join(dups[:6]))
+    if len(objs) > MAX_OBJECTS:
+        w.append("%d objects (keep under ~%d; particles count)" % (len(objs), MAX_OBJECTS))
+    if tr and tr["advance"] is not None and any(e["loop"] for e in effects):
+        w.append("looping effect on a slide that advances by itself after %.1f s "
+                 "(loops belong on click-advanced slides)" % tr["advance"])
+    if tr and tr["kind"] == "morph" and prev is not None:
+        here, before = set(named), set(prev["named"])
+        rec["paired"] = sorted(here & before)
+        rec["fade_out"] = sorted(before - here)
+        rec["fade_in"] = sorted(here - before)
+        rec["unnamed"] = sum(1 for _, nm in objs if not nm.startswith("!!"))
+        if not rec["paired"]:
+            w.append("Morph but no '!!' names shared with slide %d: it will only fade" % (n - 1))
+        entr = sorted({by_id.get(e["spid"], "") for e in effects
+                       if e["cls"] == "entr" and e["seq"] == "main"} & set(rec["paired"]))
+        # new text in the same box (a heading that wipes in again) is a deliberate
+        # re-entry; the same content with an entrance is a lost Morph move
+        rec["reenter"] = [nm for nm in entr if texts.get(nm) and prev["_texts"].get(nm)
+                          and texts[nm] != prev["_texts"][nm]]
+        lost = [nm for nm in entr if nm not in rec["reenter"]]
+        rec["moves"] = [nm for nm in rec["paired"] if nm not in entr]
+        if lost:
+            w.append("entrance effect on object(s) that also morph from slide %d: %s. Objects with "
+                     "an entrance start hidden, so these fade out and re-enter instead of gliding; "
+                     "drop the entrance if they should move" % (n - 1, ", ".join(lost[:6])))
+        fam_here, fam_before = {}, {}
+        for nm in here:
+            fam_here[family(nm)] = fam_here.get(family(nm), 0) + 1
+        for nm in before:
+            fam_before[family(nm)] = fam_before.get(family(nm), 0) + 1
+        for f in sorted(set(fam_here) & set(fam_before)):
+            a, b = fam_before[f], fam_here[f]
+            if a != b and (a > 1 or b > 1):
+                w.append("%s pieces: %d on slide %d, %d here, so %d fade instead of moving "
+                         "(keep count/segments/pad the same on both keyframes)"
+                         % (f.lstrip("!"), a, n - 1, b, abs(a - b)))
+    return rec
+
+
+def write_map(records, out, deck):
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "manifest.json"), "w", encoding="utf-8") as f:
+        json.dump({"deck": os.path.basename(deck),
+                   "slides": [{k: v for k, v in r.items() if not k.startswith("_")} for r in records]},
+                  f, ensure_ascii=False, indent=1)
+    lines = ["# Morph map: %s" % os.path.basename(deck), ""]
+    for r in records:
+        t = r["transition"] or "none"
+        if t == "morph":
+            t += " %s, %.1f s" % (r["morph_option"] or "byObject", r["duration"] or 0)
+        if r["advance"] is not None:
+            t += ", auto-advance %.1f s" % r["advance"]
+        lines.append("## Slide %d: %s" % (r["slide"], t))
+        lines.append("%d objects, %d main + %d click-triggered effects"
+                     % (r["objects"], r["main_effects"], r["interactive_effects"]))
+        if r["transition"] == "morph":
+            lines.append("- moves (%d): %s" % (len(r["moves"]), ", ".join(x[2:] for x in r["moves"]) or "-"))
+            lines.append("- fades out (%d): %s" % (len(r["fade_out"]), ", ".join(x[2:] for x in r["fade_out"]) or "-"))
+            lines.append("- fades in (%d): %s" % (len(r["fade_in"]), ", ".join(x[2:] for x in r["fade_in"]) or "-"))
+            if r["reenter"]:
+                lines.append("- re-enters with new text (entrance after the Morph): %s"
+                             % ", ".join(x[2:] for x in r["reenter"]))
+            if r["unnamed"]:
+                lines.append("- unnamed (%d): PowerPoint matches these by content if it can, else fades them"
+                             % r["unnamed"])
+        for x in r["warnings"]:
+            lines.append("- WARNING: " + x)
+        lines.append("")
+    with open(os.path.join(out, "morph_map.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+def check(path, out, render=True, dpi=60, show_map=False):
+    errors, notes, warnings, records = [], [], [], []
     schema = None
     xsd = find_schema()
     if xsd:
@@ -108,13 +265,10 @@ def check(path, out, render=True, dpi=60):
     else:
         notes.append("ECMA schema not found; schema check skipped (set PML_XSD to pml.xsd)")
     z = zipfile.ZipFile(path)
-    prev_names = None
     for n, part in enumerate(slide_order(z), 1):
         root = etree.fromstring(z.read(part))
         ids = {int(e.get("id")) for e in root.iterfind(".//p:cSld//p:cNvPr", NS)}
         sp_ids = {int(e.get("id")) for e in root.iterfind(".//p:cSld//p:sp/p:nvSpPr/p:cNvPr", NS)}
-        names = {e.get("name") for e in root.iterfind(".//p:cSld//p:cNvPr", NS)
-                 if (e.get("name") or "").startswith("!!")}
         for t in root.iterfind(".//p:timing//p:spTgt", NS):
             if int(t.get("spid")) not in ids:
                 errors.append("slide %d: animation targets missing shape id %s" % (n, t.get("spid")))
@@ -124,22 +278,28 @@ def check(path, out, render=True, dpi=60):
         for b in root.iterfind(".//p:bldLst/p:bldP", NS):
             if int(b.get("spid")) not in sp_ids:
                 errors.append("slide %d: build entry for non-shape id %s" % (n, b.get("spid")))
-        morph = root.find(".//p159:morph", NS) is not None
-        effects = len(root.findall(".//p:timing//p:cTn[@presetClass]", NS))
-        line = "slide %d: %d animation(s)" % (n, effects)
-        if morph:
-            shared = len(names & (prev_names or set()))
-            line += ", Morph (%d named object(s) shared with previous slide)" % shared
-            if prev_names is not None and shared == 0:
-                notes.append("slide %d uses Morph but shares no '!!' names with slide %d: it will only fade"
-                             % (n, n - 1))
+        tr = slide_transition(root)
+        effects = slide_effects(root)
+        rec = morph_audit(n, root, records[-1] if records else None, tr, effects)
+        records.append(rec)
+        line = "slide %d: %d animation(s)" % (n, len(effects))
+        if rec["transition"] == "morph":
+            line += ", Morph (%d named object(s) shared with previous slide" % len(rec["paired"])
+            line += ", %d fade out, %d fade in)" % (len(rec["fade_out"]), len(rec["fade_in"]))
         notes.append(line)
-        prev_names = names
+        if show_map and rec["transition"] == "morph":
+            notes.append("    moves: %s" % (", ".join(x[2:] for x in rec["moves"]) or "-"))
+            notes.append("    fades out: %s" % (", ".join(x[2:] for x in rec["fade_out"]) or "-"))
+            notes.append("    fades in: %s" % (", ".join(x[2:] for x in rec["fade_in"]) or "-"))
+        warnings.extend("slide %d: %s" % (n, x) for x in rec["warnings"])
         if schema is not None:
             iso = iso_only(root)
             if not schema.validate(iso):
                 for e in list(schema.error_log)[:5]:
                     errors.append("slide %d schema: %s" % (n, e.message))
+    write_map(records, out, path)
+    notes.append("morph map -> %s, manifest -> %s" % (os.path.join(out, "morph_map.md"),
+                                                       os.path.join(out, "manifest.json")))
     if render:
         os.makedirs(out, exist_ok=True)
         tmp = tempfile.mkdtemp(prefix="ccheck_")
@@ -159,7 +319,7 @@ def check(path, out, render=True, dpi=60):
                 notes.append("rendered %d slide(s) -> %s" % (len(pngs), os.path.join(out, "contact.png")))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-    return errors, notes
+    return errors, notes, warnings
 
 
 def contact(pngs, dest, cols=3, width=640):
@@ -186,11 +346,19 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--dpi", type=int, default=60)
+    ap.add_argument("--morph-map", action="store_true", help="print which objects move, fade out and fade in")
+    ap.add_argument("--strict", action="store_true", help="fail on warnings too")
     a = ap.parse_args()
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.deck)), "check")
-    errors, notes = check(a.deck, out, not a.no_render, a.dpi)
+    errors, notes, warnings = check(a.deck, out, not a.no_render, a.dpi, a.morph_map)
     for n in notes:
         print("  ", n)
+    if warnings:
+        print("\nWARNINGS (%d):" % len(warnings))
+        for w in warnings:
+            print("  -", w)
+    if a.strict and warnings:
+        errors = errors + ["%d warning(s) with --strict" % len(warnings)]
     if errors:
         print("\nERRORS (%d):" % len(errors))
         for e in errors:
