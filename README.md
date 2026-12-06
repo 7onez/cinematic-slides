@@ -1,1 +1,146 @@
-# cinematic-slides
+<div align="center">
+
+# Cinematic Slides
+
+**Describe your talk. Get a cinematic, animated PowerPoint.**
+
+An open-source AI skill for **Claude** and **ChatGPT / Codex** that builds real, editable `.pptx` decks
+with Morph transitions, motion and video clips, in Vietnamese, English or both.
+
+[![Works in Claude](https://img.shields.io/badge/works%20in-Claude-D97757)](#install)
+[![Works in ChatGPT / Codex](https://img.shields.io/badge/works%20in-ChatGPT%20%2F%20Codex-10A37F)](#install)
+[![PowerPoint Morph](https://img.shields.io/badge/PowerPoint-Morph-B7472A)](#good-to-know)
+[![Vietnamese + English](https://img.shields.io/badge/Ti%E1%BA%BFng%20Vi%E1%BB%87t%20%2B%20English-bilingual-22B36C)](#try-it)
+[![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-5A5A5A)](https://agentskills.io)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
+<a href="docs/intro.mp4"><img src="docs/intro.gif" alt="A 29-slide cinematic deck made with Cinematic Slides, playing in PowerPoint" width="100%"></a>
+
+<sub>A real deck made with this skill, playing in PowerPoint. <a href="docs/intro.mp4">Watch the full-quality video</a>.</sub>
+
+</div>
+
+---
+
+## What it does
+
+- **You describe the talk** (topic, audience, length, style) in Claude or ChatGPT.
+- **It plans the story**: one line per slide, saying what the slide shows and how it moves.
+- **It builds a real PowerPoint file**: every word stays editable, and the animation plays in PowerPoint itself (no video export, no plug-ins).
+- **It checks its own work**: every slide is rendered and inspected before you get the file.
+
+> **Tiếng Việt:** Tạo slide hiệu ứng bằng AI: Morph, mở cửa, số chạy, bánh xe ảnh, dòng thời gian vòng cung, lật trang… ra file PowerPoint thật, sửa được, tiếng Việt và tiếng Anh từ một kịch bản.
+
+## How it works
+
+| 1. Ask | 2. Approve the storyboard | 3. Present |
+|---|---|---|
+| *"Make a 15-minute cinematic deck about our organisation, in our brand colours, Vietnamese and English."* | The skill shows a slide-by-slide plan: the opening, chapters, the moving hero visual on each slide, and the closing. Say yes or ask for changes. | You get `Deck_VI.pptx`, `Deck_EN.pptx` and a `fonts/` folder. Install the fonts, open the deck in PowerPoint and press **F5**. |
+
+## Install
+
+Pick the app you use. Every option uses the same folder.
+
+| App | How to install |
+|---|---|
+| **Claude** (claude.ai, desktop, mobile) | Download [`cinematic-slides.zip`](#make-the-zip), then go to **Customize › Skills**, click **+ › Create skill › Upload a skill**. Code execution must be turned on. |
+| **Claude Code** | `git clone https://github.com/7onez/cinematic-slides ~/.claude/skills/cinematic-slides` |
+| **OpenAI Codex** (CLI, IDE extension) | `git clone https://github.com/7onez/cinematic-slides ~/.agents/skills/cinematic-slides`, then type `$cinematic-slides` or run `/skills` |
+| **ChatGPT desktop app** | Standalone skills are supported in the desktop app; see OpenAI's [Build skills guide](https://developers.openai.com/codex/skills). `agents/openai.yaml` gives the skill its name and colour there. |
+
+<details>
+<summary><b>Using the API (Claude or OpenAI)</b></summary>
+
+- **Claude API:** upload the zip through the Skills API (`/v1/skills`) and use it with the code execution tool.
+- **OpenAI Responses API:**
+  ```bash
+  curl -X POST https://api.openai.com/v1/skills \
+    -H "Authorization: Bearer $OPENAI_API_KEY" \
+    -F files=@cinematic-slides.zip
+  ```
+  Then attach the returned skill id under `tools[].environment.skills` of the shell tool.
+
+ChatGPT on the web and phone loads skills only inside plugins; this repo is not packaged as a plugin yet.
+</details>
+
+### Make the zip
+
+The zip must have the `cinematic-slides/` folder at its root:
+
+```bash
+git clone https://github.com/7onez/cinematic-slides
+cd cinematic-slides
+git archive --prefix=cinematic-slides/ -o ../cinematic-slides.zip HEAD
+```
+
+## Try it
+
+Just ask, in either language:
+
+> Make a 10-minute cinematic deck about phishing for high-school students, education style, in Vietnamese and English, with a quiz at the end.
+
+> Làm slide hiệu ứng Morph 15 phút giới thiệu tổ chức của tôi theo brand kit (logo đính kèm), có cửa mở đầu, số chạy và dòng thời gian.
+
+> Turn my report (attached) into a 12-slide editorial deck with rolling numbers and a timeline. Add a 9:16 promo clip for TikTok.
+
+## What's in the toolbox
+
+| Openings | Numbers and time | Photos and depth | Structure |
+|---|---|---|---|
+| Fly-through camera over a layered scene | Rolling odometer numbers | Photos cut into strips, slats, windows | Page-flip chapter dividers |
+| Gate / doors that open and close the deck | Curved dial timeline | Soft-edge photo melting into black | Clickable menu and back buttons |
+| Ink, cloud, petal and torn-paper wipes | Rotating wheel and half-dial | Lens and portal that grow to full screen | Click-to-reveal quiz |
+| Kinetic quotes, word by word | Hub-and-branch infographic | 3-D tilt walls, polaroid collage | Logo, page numbers, progress bar |
+| Searchlight and spotlight focus | Scrolling ticker band | Embedded video loops | QR code, credits roll |
+
+**Styles:** `ink` (Vietnamese ink-wash), `heritage` (lacquer, silk, bronze drum), `editorial` (clean magazine), `cyber` (dark threat-intel), `edu` (bright, for schools), or **your own brand** from a logo or hex codes.
+
+The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick reels do and how each effect is built here, is in [`references/technique-catalog.md`](references/technique-catalog.md).
+
+<p align="center"><img src="docs/preview.png" alt="Nine slides from a deck built with Cinematic Slides" width="100%"></p>
+
+## Good to know
+
+- **PowerPoint 2019, 2021 or 365** (Windows or Mac) plays Morph. Keynote, Google Slides and older versions show a simple fade.
+- **Fonts:** decks use free SIL OFL fonts with full Vietnamese support. Install the `fonts/` folder before presenting, or embed fonts when you save.
+- **What the AI needs:** a shell with Python 3.9+ (`python-pptx`, `lxml`, `pillow`, `numpy`), plus LibreOffice and ffmpeg for the checks and promo clips. Claude and Codex already have this; `pip` and the font download need internet.
+- **Facts stay honest:** the skill never invents statistics; numbers come from your sources or are marked as placeholders.
+- **Video clips are optional:** silent 1080p loops can sit on any slide. Make them with a video skill if you have one, or with ffmpeg.
+
+## FAQ
+
+**Is the result a video?** No. It is a PowerPoint file you can open, edit and present. A separate step can turn PowerPoint's own video export into a 9:16 promo clip.
+
+**Can I use my own photos and logo?** Yes. Photos go into masks, windows, wheels and collages; your logo sets the colour palette.
+
+**Can I edit the deck afterwards?** Yes. Text, shapes, photos and timings are normal PowerPoint objects.
+
+**How does it decide the layout?** It plans a story first: an opening that returns at the end, one moving hero visual per slide, short text beside it, and a different technique every slide or two.
+
+## For developers
+
+```
+cinematic-slides/
+├── SKILL.md            what the AI follows
+├── agents/openai.yaml  name and colour in ChatGPT / Codex
+├── scripts/            build_deck, check_deck, brand, art, fonts, promo_clip
+├── references/         storyboard spec, technique catalogue, motion recipes, styles
+└── examples/           five working storyboards
+```
+
+Build a deck by hand from a storyboard (each example needs its art kit first, and the cyber demo a short stand-in video; the steps are in [`examples/README.md`](examples/README.md)):
+
+```bash
+python scripts/art.py kit --preset cyber --out art/cyber      # scene art for the cyber style
+python scripts/fonts.py --preset cyber --out fonts            # Vietnamese-ready fonts
+python scripts/build_deck.py examples/cyber_demo.json -o Deck.pptx
+python scripts/check_deck.py Deck.pptx --out check            # must print OK
+```
+
+The storyboard format is in [`references/storyboard-spec.md`](references/storyboard-spec.md).
+
+## Credits and licence
+
+Made by **Hieu Minh Ngo (Hieupc)** and the [ChongLuaDao](https://chongluadao.vn) team. The techniques were learned from public PowerPoint-trick reels; no reel's templates or artwork are copied.
+
+Released under the [MIT licence](LICENSE). If it helps you, a star helps others find it.

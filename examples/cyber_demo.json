@@ -1,0 +1,601 @@
+{
+ "title": "Lừa đảo đầu tư tiền số",
+ "author": "ChongLuaDao",
+ "preset": "cyber",
+ "scenes": {
+  "net": {
+   "kit": "art/cyber/kit.json"
+  }
+ },
+ "slides": [
+  {
+   "id": "boot",
+   "scene": "net",
+   "camera": {
+    "zoom": 1.7,
+    "x": 960,
+    "y": 700
+   },
+   "transition": {
+    "type": "fade_black",
+    "duration": 1.0,
+    "advance": 0.3
+   }
+  },
+  {
+   "id": "reveal",
+   "scene": "net",
+   "camera": {
+    "zoom": 1.0
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 2.6
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "ring",
+     "src": "art/cyber/hud_ring.png",
+     "box": [
+      610,
+      190,
+      700,
+      700
+     ],
+     "opacity": 0.55
+    },
+    {
+     "type": "text",
+     "name": "kicker",
+     "text": "CẢNH BÁO AN NINH MẠNG",
+     "box": [
+      260,
+      330,
+      1400,
+      60
+     ],
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "tracking": 8,
+     "color": "$cyan",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": "Lừa đảo đầu tư tiền số",
+     "box": [
+      110,
+      390,
+      1700,
+      170
+     ],
+     "font": "display",
+     "size": 60,
+     "bold": true,
+     "color": "$text",
+     "align": "center",
+     "glow": {
+      "color": "$cyan",
+      "radius": 14,
+      "alpha": 0.45
+     }
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": "Ba kịch bản thường gặp và cách tự bảo vệ",
+     "box": [
+      260,
+      560,
+      1400,
+      70
+     ],
+     "font": "body",
+     "size": 26,
+     "color": "$muted",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "ring",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.8
+    },
+    {
+     "target": "kicker",
+     "effect": "fade",
+     "start": "with",
+     "delay": 0.3,
+     "duration": 0.6,
+     "by": "letter",
+     "step": 0.03
+    },
+    {
+     "target": "title",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.6,
+     "by": "letter",
+     "step": 0.05
+    },
+    {
+     "target": "sub",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "ring",
+     "effect": "spin",
+     "start": "with",
+     "duration": 24,
+     "loop": true,
+     "ease": "none"
+    },
+    {
+     "target": "particles",
+     "effect": "drift",
+     "start": "with",
+     "dx": 0,
+     "dy": -60,
+     "duration": 9,
+     "loop": true,
+     "autorev": true
+    }
+   ],
+   "notes": "Máy quay lùi ra khỏi lưới, tiêu đề hiện từng chữ, vòng HUD xoay chậm."
+  },
+  {
+   "id": "scenarios",
+   "scene": "net",
+   "camera": {
+    "zoom": 1.0,
+    "x": 960,
+    "y": 360
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.8
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Ba kịch bản thường gặp",
+     "box": [
+      128,
+      84,
+      1300,
+      120
+     ],
+     "font": "heading",
+     "size": 44,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "rule",
+     "shape": "rect",
+     "box": [
+      132,
+      196,
+      140,
+      5
+     ],
+     "fill": "$cyan",
+     "glow": {
+      "color": "$cyan",
+      "radius": 8,
+      "alpha": 0.6
+     }
+    },
+    {
+     "type": "text",
+     "name": "loading",
+     "text": "ĐANG PHÂN TÍCH…",
+     "box": [
+      660,
+      500,
+      600,
+      60
+     ],
+     "font": "label",
+     "size": 20,
+     "bold": true,
+     "tracking": 6,
+     "color": "$cyan",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "k1",
+     "shape": "round",
+     "radius": 0.06,
+     "box": [
+      128,
+      280,
+      528,
+      520
+     ],
+     "fill": "$card",
+     "alpha": 0.86,
+     "line": "$cyan",
+     "line_alpha": 0.5,
+     "line_width": 2,
+     "glow": {
+      "color": "$cyan",
+      "radius": 10,
+      "alpha": 0.18
+     },
+     "valign": "top",
+     "align": "left",
+     "inset": 34,
+     "paragraphs": [
+      {
+       "text": "01 / KỊCH BẢN",
+       "font": "label",
+       "size": 16,
+       "bold": true,
+       "color": "$cyan",
+       "tracking": 3,
+       "space_after": 10
+      },
+      {
+       "text": "Nhóm “chuyên gia” lãi cao",
+       "font": "heading",
+       "size": 30,
+       "bold": true,
+       "color": "$text",
+       "space_after": 10
+      },
+      {
+       "text": "Mời vào nhóm kín, khoe lợi nhuận, hứa lãi mỗi ngày.",
+       "size": 21,
+       "color": "$muted",
+       "line_spacing": 1.15
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "k2",
+     "shape": "round",
+     "radius": 0.06,
+     "box": [
+      696,
+      280,
+      528,
+      520
+     ],
+     "fill": "$card",
+     "alpha": 0.86,
+     "line": "$magenta",
+     "line_alpha": 0.5,
+     "line_width": 2,
+     "glow": {
+      "color": "$magenta",
+      "radius": 10,
+      "alpha": 0.18
+     },
+     "valign": "top",
+     "align": "left",
+     "inset": 34,
+     "paragraphs": [
+      {
+       "text": "02 / KỊCH BẢN",
+       "font": "label",
+       "size": 16,
+       "bold": true,
+       "color": "$magenta",
+       "tracking": 3,
+       "space_after": 10
+      },
+      {
+       "text": "Sàn giao dịch giả",
+       "font": "heading",
+       "size": 30,
+       "bold": true,
+       "color": "$text",
+       "space_after": 10
+      },
+      {
+       "text": "Số dư tăng đẹp trên màn hình nhưng ==không rút được tiền==.",
+       "accent_color": "$magenta",
+       "size": 21,
+       "color": "$muted",
+       "line_spacing": 1.15
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "k3",
+     "shape": "round",
+     "radius": 0.06,
+     "box": [
+      1264,
+      280,
+      528,
+      520
+     ],
+     "fill": "$card",
+     "alpha": 0.86,
+     "line": "$lime",
+     "line_alpha": 0.5,
+     "line_width": 2,
+     "glow": {
+      "color": "$lime",
+      "radius": 10,
+      "alpha": 0.18
+     },
+     "valign": "top",
+     "align": "left",
+     "inset": 34,
+     "paragraphs": [
+      {
+       "text": "03 / KỊCH BẢN",
+       "font": "label",
+       "size": 16,
+       "bold": true,
+       "color": "$lime",
+       "tracking": 3,
+       "space_after": 10
+      },
+      {
+       "text": "Phí rút tiền",
+       "font": "heading",
+       "size": 30,
+       "bold": true,
+       "color": "$text",
+       "space_after": 10
+      },
+      {
+       "text": "Muốn rút phải nộp thêm “thuế”, “phí xác minh” liên tục.",
+       "size": 21,
+       "color": "$muted",
+       "line_spacing": 1.15
+      }
+     ]
+    }
+   ],
+   "animations": [
+    {
+     "target": "heading",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "rule",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "with",
+     "delay": 0.2,
+     "duration": 0.4
+    },
+    {
+     "target": "loading",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.4
+    },
+    {
+     "target": "loading",
+     "effect": "fade_out",
+     "start": "after",
+     "delay": 0.6,
+     "duration": 0.3
+    },
+    {
+     "targets": [
+      "k1",
+      "k2",
+      "k3"
+     ],
+     "effect": "fly_in",
+     "direction": "down",
+     "start": "after",
+     "duration": 0.7,
+     "stagger": 0.15
+    }
+   ],
+   "notes": "Dòng 'đang phân tích' hiện rồi tắt, ba thẻ bay lên lần lượt."
+  },
+  {
+   "id": "report",
+   "scene": "net",
+   "camera": {
+    "zoom": 1.25,
+    "x": 960,
+    "y": 300
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.8
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Gặp dấu hiệu lạ? Làm ngay",
+     "box": [
+      128,
+      84,
+      1300,
+      120
+     ],
+     "font": "heading",
+     "size": 44,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "rule",
+     "shape": "rect",
+     "box": [
+      132,
+      196,
+      140,
+      5
+     ],
+     "fill": "$cyan",
+     "glow": {
+      "color": "$cyan",
+      "radius": 8,
+      "alpha": 0.6
+     }
+    },
+    {
+     "type": "text",
+     "name": "steps",
+     "box": [
+      128,
+      250,
+      850,
+      560
+     ],
+     "size": 23,
+     "color": "$text",
+     "bullet": "▸",
+     "bullet_color": "$cyan",
+     "line_spacing": 1.1,
+     "paragraphs": [
+      {
+       "text": "Dừng chuyển tiền, ==không nộp thêm phí==",
+       "space_after": 16
+      },
+      {
+       "text": "Chụp lại tin nhắn, đường link, số tài khoản",
+       "space_after": 16
+      },
+      {
+       "text": "Báo ngân hàng để phong tỏa giao dịch",
+       "space_after": 16
+      },
+      {
+       "text": "Báo cáo đường link tới ChongLuaDao"
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "screen",
+     "shape": "round",
+     "radius": 0.04,
+     "box": [
+      1020,
+      260,
+      772,
+      470
+     ],
+     "fill": "$panel",
+     "line": "$cyan",
+     "line_alpha": 0.6,
+     "line_width": 2,
+     "glow": {
+      "color": "$cyan",
+      "radius": 12,
+      "alpha": 0.25
+     }
+    },
+    {
+     "type": "video",
+     "name": "feed",
+     "src": "media/feed.mp4",
+     "box": [
+      1046,
+      286,
+      720,
+      405
+     ],
+     "autoplay": true,
+     "loop": true,
+     "mute": true
+    },
+    {
+     "type": "text",
+     "name": "feed_label",
+     "text": "MÔ PHỎNG · BẢN ĐỒ LIÊN KẾT",
+     "box": [
+      1046,
+      690,
+      720,
+      44
+     ],
+     "font": "label",
+     "size": 13,
+     "bold": true,
+     "tracking": 3,
+     "color": "$muted",
+     "align": "right"
+    },
+    {
+     "type": "shape",
+     "name": "cta",
+     "shape": "pill",
+     "box": [
+      128,
+      850,
+      560,
+      96
+     ],
+     "fill": "$cyan",
+     "text": "chongluadao.vn",
+     "font": "label",
+     "size": 26,
+     "bold": true,
+     "color": "$on_accent",
+     "link": "https://chongluadao.vn",
+     "glow": {
+      "color": "$cyan",
+      "radius": 14,
+      "alpha": 0.5
+     }
+    }
+   ],
+   "animations": [
+    {
+     "target": "heading",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "screen",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.5
+    },
+    {
+     "target": "steps",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    },
+    {
+     "target": "cta",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.5
+    },
+    {
+     "target": "cta",
+     "effect": "pulse",
+     "start": "after",
+     "duration": 0.6,
+     "scale": 1.06,
+     "loop": true
+    }
+   ]
+  }
+ ]
+}

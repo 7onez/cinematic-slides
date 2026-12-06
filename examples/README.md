@@ -1,0 +1,53 @@
+# Examples
+
+Five working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
+
+```bash
+S="$SKILL_DIR/scripts"; mkdir -p work && cd work
+cp "$SKILL_DIR"/examples/*.json .
+python "$S/art.py" kit --preset ink --out art/ink
+python "$S/art.py" kit --preset cyber --out art/cyber
+python "$S/art.py" kit --preset edu --out art/edu
+python "$S/fonts.py" --all
+# the cyber demo plays a short looping video; make a stand-in:
+mkdir -p media && ffmpeg -y -loglevel error -f lavfi \
+  -i "life=s=480x270:mold=25:r=12:ratio=0.12:death_color=#0B1F3A:life_color=#27E1F5:mold_color=#0F3A5A" \
+  -t 6 -vf "scale=960:540:flags=neighbor,format=yuv420p" -c:v libx264 -preset veryfast -crf 28 -an media/feed.mp4
+for d in ink cyber edu; do python "$S/build_deck.py" ${d}_demo.json && python "$S/check_deck.py" ${d}_demo.pptx --out check_$d; done
+# bilingual showcase (editorial preset + props pack)
+python "$S/art.py" kit --preset editorial --out art/editorial
+python "$S/art.py" props --out art/props
+python "$S/build_deck.py" showcase_demo.json --lang all     # -> showcase_demo_VI.pptx, showcase_demo_EN.pptx
+for l in VI EN; do python "$S/check_deck.py" showcase_demo_$l.pptx --out check_show_$l; done
+# trick-reel techniques (cyber preset, props pack)
+python "$S/build_deck.py" tricks_demo.json && python "$S/check_deck.py" tricks_demo.pptx --out check_tricks
+```
+
+- `ink_demo.json` (8 slides): auto fly-through intro, scroll unroll with a
+  letter-by-letter title, clickable menu, dive into the sun as a section divider,
+  staggered cards, a click-to-reveal quiz, back-to-menu buttons, a closing slide.
+- `cyber_demo.json` (4 slides): pull-back reveal from the grid, a glowing title
+  with a spinning HUD ring, "analysing" text that fades out before the cards
+  arrive, an autoplay video panel, a pulsing link button.
+- `edu_demo.json` (4 slides): cover with a spinning sun and drifting clouds,
+  zooming rule cards with click-to-emphasise, an A/B/C quiz with feedback per
+  answer, a closing slide with pulsing confetti.
+- `showcase_demo.json` (18 slides, Vietnamese and English from one file): doors
+  bookend (`split`), photo windows that bounce and then close into a full-bleed
+  background (`photo_strips`), a rotating photo wheel (`wheel`), a curved dial
+  timeline (`orbit`), a rolling odometer (`counter`), a polaroid collage with
+  falling petals (`polaroid`, `particles`), a diamond portal (`mask` + `window`),
+  a 3-D wall that turns to face the audience (`tilt3d`), a kinetic quote with a
+  wandering light (`word_by_word`, `path` effect, `wave_band` path), an ink-brush
+  wipe to the closing slide and a QR code (`qr`); page number and progress bar
+  through `chrome`; per-language title size.
+- `tricks_demo.json` (18 slides, Vietnamese, cyber preset; techniques from the
+  John Rey Bastida and Tricks land PowerPoint-trick reels): a before/after hook
+  (red ✕ → soft-edge photo melting into black), pointed slats that assemble while
+  the title slides in (`photo_strips` `shape pointed` + `offset`), a CCTV
+  searchlight sweeping three warning signs (`searchlight`), a hub-and-branch
+  process with drawn lines (`branches`, `gallery` transition), a spotlight hole
+  moving across four scam-type cards (`spotlight`), a team spotlight with a
+  background tint, tabs sliding out from behind a sidebar, a journey timeline
+  with a moving mascot, a dot grid made of text rows (`comb` transition), and
+  corner wheels turning on the closing slide.

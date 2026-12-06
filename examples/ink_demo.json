@@ -1,0 +1,1190 @@
+{
+ "title": "Bí kíp phòng chống lừa đảo",
+ "author": "ChongLuaDao",
+ "preset": "ink",
+ "scenes": {
+  "valley": {
+   "kit": "art/ink/kit.json"
+  }
+ },
+ "slides": [
+  {
+   "id": "open",
+   "scene": "valley",
+   "camera": {
+    "zoom": 1.0
+   },
+   "transition": {
+    "type": "fade_black",
+    "duration": 1.2,
+    "advance": 0.6
+   },
+   "notes": "Intro tự chạy: cảnh núi rộng, sau đó máy quay bay vào thung lũng."
+  },
+  {
+   "id": "fly",
+   "scene": "valley",
+   "camera": {
+    "zoom": 1.9,
+    "x": 960,
+    "y": 560
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 3.0,
+    "advance": 0.2
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "scroll_paper",
+     "src": "art/ink/scroll_paper.png",
+     "box": [
+      947,
+      228,
+      26,
+      624
+     ],
+     "crop": [
+      0.49,
+      0,
+      0.49,
+      0
+     ],
+     "shadow": {
+      "blur": 30,
+      "dist": 10,
+      "alpha": 0.3
+     }
+    },
+    {
+     "type": "image",
+     "name": "rod_l",
+     "src": "art/ink/scroll_rod.png",
+     "box": [
+      905,
+      190,
+      48,
+      700
+     ]
+    },
+    {
+     "type": "image",
+     "name": "rod_r",
+     "src": "art/ink/scroll_rod.png",
+     "box": [
+      967,
+      190,
+      48,
+      700
+     ]
+    }
+   ]
+  },
+  {
+   "id": "title",
+   "scene": "valley",
+   "camera": {
+    "zoom": 1.9,
+    "x": 960,
+    "y": 560
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "scroll_paper",
+     "src": "art/ink/scroll_paper.png",
+     "box": [
+      310,
+      228,
+      1300,
+      624
+     ],
+     "shadow": {
+      "blur": 30,
+      "dist": 10,
+      "alpha": 0.3
+     }
+    },
+    {
+     "type": "image",
+     "name": "rod_l",
+     "src": "art/ink/scroll_rod.png",
+     "box": [
+      270,
+      190,
+      48,
+      700
+     ]
+    },
+    {
+     "type": "image",
+     "name": "rod_r",
+     "src": "art/ink/scroll_rod.png",
+     "box": [
+      1602,
+      190,
+      48,
+      700
+     ]
+    },
+    {
+     "type": "text",
+     "name": "kicker",
+     "text": "CHONGLUADAO TRÌNH BÀY",
+     "box": [
+      410,
+      300,
+      1100,
+      50
+     ],
+     "font": "label",
+     "size": 15,
+     "bold": true,
+     "tracking": 6,
+     "color": "$seal",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "title_big",
+     "text": "Bí kíp",
+     "box": [
+      410,
+      335,
+      1100,
+      260
+     ],
+     "font": "display",
+     "size": 112,
+     "color": "$ink",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "title_sub",
+     "text": "phòng chống lừa đảo trực tuyến",
+     "box": [
+      360,
+      580,
+      1200,
+      86
+     ],
+     "font": "heading",
+     "size": 30,
+     "bold": true,
+     "color": "$ink",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "byline",
+     "text": "Hiếu PC · ChongLuaDao",
+     "box": [
+      410,
+      670,
+      1100,
+      56
+     ],
+     "font": "body",
+     "size": 18,
+     "italic": true,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "seal",
+     "shape": "seal",
+     "box": [
+      1430,
+      690,
+      92,
+      92
+     ],
+     "fill": "$seal",
+     "rotation": -6,
+     "text": "CLD",
+     "font": "heading",
+     "size": 18,
+     "bold": true,
+     "color": "$on_accent"
+    }
+   ],
+   "animations": [
+    {
+     "target": "kicker",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "title_big",
+     "effect": "fade",
+     "start": "after",
+     "duration": 1.0,
+     "by": "letter",
+     "step": 0.12
+    },
+    {
+     "target": "title_sub",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.9
+    },
+    {
+     "target": "byline",
+     "effect": "rise",
+     "start": "with",
+     "delay": 0.3,
+     "duration": 0.6
+    },
+    {
+     "target": "seal",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.5
+    },
+    {
+     "target": "cloud_a",
+     "effect": "drift",
+     "start": "with",
+     "dx": 140,
+     "duration": 14,
+     "loop": true,
+     "autorev": true
+    },
+    {
+     "target": "cloud_b",
+     "effect": "drift",
+     "start": "with",
+     "dx": -110,
+     "duration": 11,
+     "loop": true,
+     "autorev": true
+    }
+   ],
+   "notes": "Cuộn giấy mở ra (Morph), tiêu đề hiện từng chữ. Bấm để sang mục lục."
+  },
+  {
+   "id": "menu",
+   "scene": "valley",
+   "camera": {
+    "zoom": 1.0,
+    "x": 960,
+    "y": 300
+   },
+   "layers": {
+    "branch": {
+     "depth": 0,
+     "box": [
+      1440,
+      -40,
+      560,
+      458
+     ]
+    }
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.8
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Mục lục",
+     "box": [
+      128,
+      60,
+      1664,
+      200
+     ],
+     "font": "display",
+     "size": 80,
+     "color": "$seal",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "card1",
+     "shape": "round",
+     "box": [
+      180,
+      300,
+      480,
+      400
+     ],
+     "fill": "$card",
+     "alpha": 0.94,
+     "line": "$seal",
+     "line_width": 2,
+     "shadow": {
+      "blur": 26,
+      "dist": 8,
+      "alpha": 0.18
+     },
+     "link": "part1",
+     "paragraphs": [
+      {
+       "text": "I",
+       "font": "heading",
+       "size": 48,
+       "bold": true,
+       "color": "$seal"
+      },
+      {
+       "text": "Nhận diện",
+       "font": "heading",
+       "size": 30,
+       "bold": true,
+       "color": "$ink",
+       "space_after": 6
+      },
+      {
+       "text": "Bốn dấu hiệu của kẻ gian",
+       "size": 19,
+       "color": "$muted"
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "card2",
+     "shape": "round",
+     "box": [
+      720,
+      300,
+      480,
+      400
+     ],
+     "fill": "$card",
+     "alpha": 0.94,
+     "line": "$seal",
+     "line_width": 2,
+     "shadow": {
+      "blur": 26,
+      "dist": 8,
+      "alpha": 0.18
+     },
+     "link": "signs",
+     "paragraphs": [
+      {
+       "text": "II",
+       "font": "heading",
+       "size": 48,
+       "bold": true,
+       "color": "$seal"
+      },
+      {
+       "text": "Phòng tránh",
+       "font": "heading",
+       "size": 30,
+       "bold": true,
+       "color": "$ink",
+       "space_after": 6
+      },
+      {
+       "text": "Những việc cần làm ngay",
+       "size": 19,
+       "color": "$muted"
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "card3",
+     "shape": "round",
+     "box": [
+      1260,
+      300,
+      480,
+      400
+     ],
+     "fill": "$card",
+     "alpha": 0.94,
+     "line": "$seal",
+     "line_width": 2,
+     "shadow": {
+      "blur": 26,
+      "dist": 8,
+      "alpha": 0.18
+     },
+     "link": "quiz",
+     "paragraphs": [
+      {
+       "text": "III",
+       "font": "heading",
+       "size": 48,
+       "bold": true,
+       "color": "$seal"
+      },
+      {
+       "text": "Thử thách",
+       "font": "heading",
+       "size": 30,
+       "bold": true,
+       "color": "$ink",
+       "space_after": 6
+      },
+      {
+       "text": "Bạn có nhận ra không?",
+       "size": 19,
+       "color": "$muted"
+      }
+     ]
+    }
+   ],
+   "animations": [
+    {
+     "targets": [
+      "card1",
+      "card2",
+      "card3"
+     ],
+     "effect": "float_up",
+     "start": "after",
+     "duration": 0.7,
+     "stagger": 0.18
+    }
+   ],
+   "notes": "Mục lục tương tác: bấm vào từng thẻ để nhảy tới phần đó."
+  },
+  {
+   "id": "part1",
+   "scene": "valley",
+   "camera": {
+    "zoom": 1.0,
+    "x": 960,
+    "y": -420
+   },
+   "layers": {
+    "branch": {
+     "depth": 0,
+     "box": [
+      1440,
+      -40,
+      560,
+      458
+     ]
+    },
+    "sun": {
+     "depth": 0,
+     "box": [
+      -400,
+      -820,
+      2720,
+      2720
+     ]
+    }
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 2.2
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "part_label",
+     "text": "PHẦN I",
+     "box": [
+      360,
+      330,
+      1200,
+      60
+     ],
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "tracking": 8,
+     "color": "$on_accent",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "part_title",
+     "text": "Nhận diện",
+     "box": [
+      360,
+      380,
+      1200,
+      300
+     ],
+     "font": "display",
+     "size": 120,
+     "color": "$on_accent",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "part_label",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "part_title",
+     "effect": "fade",
+     "start": "after",
+     "duration": 1.0,
+     "by": "letter",
+     "step": 0.1
+    }
+   ],
+   "notes": "Máy quay ngước lên, lao vào mặt trời đỏ: chuyển cảnh sang phần I.",
+   "hide": [
+    "cloud_a",
+    "cloud_b"
+   ]
+  },
+  {
+   "id": "signs",
+   "scene": "valley",
+   "camera": {
+    "zoom": 1.0,
+    "x": 960,
+    "y": 300
+   },
+   "layers": {
+    "branch": {
+     "depth": 0,
+     "box": [
+      1440,
+      -40,
+      560,
+      458
+     ]
+    }
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 2.0
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Bốn dấu hiệu nhận diện",
+     "box": [
+      128,
+      96,
+      1300,
+      110
+     ],
+     "font": "heading",
+     "size": 44,
+     "bold": true,
+     "color": "$ink"
+    },
+    {
+     "type": "shape",
+     "name": "rule",
+     "shape": "rect",
+     "box": [
+      132,
+      210,
+      160,
+      6
+     ],
+     "fill": "$seal"
+    },
+    {
+     "type": "shape",
+     "name": "c1",
+     "shape": "round",
+     "box": [
+      128,
+      290,
+      388,
+      510
+     ],
+     "fill": "$card",
+     "alpha": 0.95,
+     "line": "$paper_dark",
+     "line_width": 2,
+     "shadow": {
+      "blur": 22,
+      "dist": 6,
+      "alpha": 0.15
+     },
+     "valign": "top",
+     "align": "left",
+     "inset": 22,
+     "paragraphs": [
+      {
+       "text": "01",
+       "font": "heading",
+       "size": 44,
+       "bold": true,
+       "color": "$seal"
+      },
+      {
+       "text": "Giả danh cơ quan",
+       "font": "heading",
+       "size": 25,
+       "bold": true,
+       "color": "$ink",
+       "space_after": 8
+      },
+      {
+       "text": "Tự xưng công an, ngân hàng, nhà mạng để tạo áp lực.",
+       "size": 18,
+       "color": "$text",
+       "line_spacing": 1.1
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "c2",
+     "shape": "round",
+     "box": [
+      553,
+      290,
+      388,
+      510
+     ],
+     "fill": "$card",
+     "alpha": 0.95,
+     "line": "$paper_dark",
+     "line_width": 2,
+     "shadow": {
+      "blur": 22,
+      "dist": 6,
+      "alpha": 0.15
+     },
+     "valign": "top",
+     "align": "left",
+     "inset": 22,
+     "paragraphs": [
+      {
+       "text": "02",
+       "font": "heading",
+       "size": 44,
+       "bold": true,
+       "color": "$seal"
+      },
+      {
+       "text": "Hối thúc gấp",
+       "font": "heading",
+       "size": 25,
+       "bold": true,
+       "color": "$ink",
+       "space_after": 8
+      },
+      {
+       "text": "Ép làm ngay: “tài khoản sẽ bị khóa sau 30 phút”.",
+       "size": 18,
+       "color": "$text",
+       "line_spacing": 1.1
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "c3",
+     "shape": "round",
+     "box": [
+      978,
+      290,
+      388,
+      510
+     ],
+     "fill": "$card",
+     "alpha": 0.95,
+     "line": "$paper_dark",
+     "line_width": 2,
+     "shadow": {
+      "blur": 22,
+      "dist": 6,
+      "alpha": 0.15
+     },
+     "valign": "top",
+     "align": "left",
+     "inset": 22,
+     "paragraphs": [
+      {
+       "text": "03",
+       "font": "heading",
+       "size": 44,
+       "bold": true,
+       "color": "$seal"
+      },
+      {
+       "text": "Đòi mã OTP",
+       "font": "heading",
+       "size": 25,
+       "bold": true,
+       "color": "$ink",
+       "space_after": 8
+      },
+      {
+       "text": "Không cơ quan nào hỏi ==OTP== hay mật khẩu của bạn.",
+       "size": 18,
+       "color": "$text",
+       "line_spacing": 1.1
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "c4",
+     "shape": "round",
+     "box": [
+      1403,
+      290,
+      388,
+      510
+     ],
+     "fill": "$card",
+     "alpha": 0.95,
+     "line": "$paper_dark",
+     "line_width": 2,
+     "shadow": {
+      "blur": 22,
+      "dist": 6,
+      "alpha": 0.15
+     },
+     "valign": "top",
+     "align": "left",
+     "inset": 22,
+     "paragraphs": [
+      {
+       "text": "04",
+       "font": "heading",
+       "size": 44,
+       "bold": true,
+       "color": "$seal"
+      },
+      {
+       "text": "Đường link lạ",
+       "font": "heading",
+       "size": 25,
+       "bold": true,
+       "color": "$ink",
+       "space_after": 8
+      },
+      {
+       "text": "Link rút gọn, tên miền gần giống trang thật.",
+       "size": 18,
+       "color": "$text",
+       "line_spacing": 1.1
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "back",
+     "shape": "pill",
+     "box": [
+      1600,
+      980,
+      200,
+      56
+     ],
+     "fill": "$card",
+     "alpha": 0.9,
+     "line": "$seal",
+     "line_width": 1.5,
+     "text": "‹ Mục lục",
+     "font": "label",
+     "size": 14,
+     "bold": true,
+     "color": "$seal",
+     "link": "menu"
+    }
+   ],
+   "animations": [
+    {
+     "target": "heading",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.7
+    },
+    {
+     "target": "rule",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "with",
+     "delay": 0.3,
+     "duration": 0.5
+    },
+    {
+     "targets": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+     ],
+     "effect": "float_up",
+     "start": "after",
+     "duration": 0.7,
+     "stagger": 0.2
+    }
+   ],
+   "notes": "Mặt trời thu nhỏ về chỗ cũ, bốn thẻ nổi lên lần lượt."
+  },
+  {
+   "id": "quiz",
+   "scene": "valley",
+   "camera": {
+    "zoom": 1.0,
+    "x": 960,
+    "y": 300
+   },
+   "layers": {
+    "branch": {
+     "depth": 0,
+     "box": [
+      1440,
+      -40,
+      560,
+      458
+     ]
+    }
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.5
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "Thử thách: tin nhắn này có thật không?",
+     "box": [
+      128,
+      96,
+      1560,
+      110
+     ],
+     "font": "heading",
+     "size": 36,
+     "bold": true,
+     "color": "$ink"
+    },
+    {
+     "type": "shape",
+     "name": "rule",
+     "shape": "rect",
+     "box": [
+      132,
+      210,
+      160,
+      6
+     ],
+     "fill": "$seal"
+    },
+    {
+     "type": "shape",
+     "name": "bubble",
+     "shape": "round",
+     "box": [
+      128,
+      280,
+      900,
+      300
+     ],
+     "radius": 0.08,
+     "fill": "FFFFFF",
+     "alpha": 0.96,
+     "line": "$paper_dark",
+     "shadow": {
+      "blur": 24,
+      "dist": 6,
+      "alpha": 0.18
+     },
+     "valign": "top",
+     "align": "left",
+     "inset": 30,
+     "paragraphs": [
+      {
+       "text": "Ngân hàng X · SMS",
+       "font": "label",
+       "size": 16,
+       "bold": true,
+       "color": "$muted",
+       "space_after": 8
+      },
+      {
+       "text": "Tài khoản của quý khách sẽ bị khóa sau 30 phút. Xác minh ngay tại: nganhangx-xacminh.top",
+       "size": 24,
+       "color": "$text",
+       "line_spacing": 1.1
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "btn_scam",
+     "shape": "pill",
+     "box": [
+      1130,
+      300,
+      520,
+      120
+     ],
+     "fill": "$seal",
+     "text": "Lừa đảo",
+     "font": "heading",
+     "size": 30,
+     "bold": true,
+     "color": "$on_accent",
+     "shadow": {
+      "blur": 18,
+      "dist": 5,
+      "alpha": 0.25
+     }
+    },
+    {
+     "type": "shape",
+     "name": "btn_safe",
+     "shape": "pill",
+     "box": [
+      1130,
+      460,
+      520,
+      120
+     ],
+     "fill": "$jade",
+     "text": "An toàn",
+     "font": "heading",
+     "size": 30,
+     "bold": true,
+     "color": "$on_accent",
+     "shadow": {
+      "blur": 18,
+      "dist": 5,
+      "alpha": 0.25
+     }
+    },
+    {
+     "type": "shape",
+     "name": "fb_good",
+     "shape": "round",
+     "box": [
+      128,
+      640,
+      1522,
+      130
+     ],
+     "fill": "$jade",
+     "alpha": 0.95,
+     "text": "Chính xác! Hối thúc gấp + tên miền lạ = dấu hiệu lừa đảo.",
+     "font": "heading",
+     "size": 24,
+     "bold": true,
+     "color": "$on_accent"
+    },
+    {
+     "type": "shape",
+     "name": "fb_bad",
+     "shape": "round",
+     "box": [
+      128,
+      640,
+      1522,
+      130
+     ],
+     "fill": "$seal",
+     "alpha": 0.95,
+     "text": "Chưa đúng. Hãy nhìn kỹ đường link và lời hối thúc.",
+     "font": "heading",
+     "size": 24,
+     "bold": true,
+     "color": "$on_accent"
+    },
+    {
+     "type": "shape",
+     "name": "back",
+     "shape": "pill",
+     "box": [
+      1600,
+      980,
+      200,
+      56
+     ],
+     "fill": "$card",
+     "alpha": 0.9,
+     "line": "$seal",
+     "line_width": 1.5,
+     "text": "‹ Mục lục",
+     "font": "label",
+     "size": 14,
+     "bold": true,
+     "color": "$seal",
+     "link": "menu"
+    }
+   ],
+   "animations": [
+    {
+     "target": "heading",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.7
+    },
+    {
+     "target": "bubble",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "targets": [
+      "btn_scam",
+      "btn_safe"
+     ],
+     "effect": "fly_in",
+     "direction": "right",
+     "start": "after",
+     "duration": 0.6,
+     "stagger": 0.15
+    },
+    {
+     "target": "fb_good",
+     "effect": "zoom",
+     "duration": 0.5,
+     "trigger": "btn_scam"
+    },
+    {
+     "target": "fb_bad",
+     "effect": "zoom",
+     "duration": 0.5,
+     "trigger": "btn_safe"
+    }
+   ],
+   "notes": "Bấm vào một trong hai nút để hiện đáp án. Bấm ra ngoài để sang trang."
+  },
+  {
+   "id": "thanks",
+   "scene": "valley",
+   "camera": {
+    "zoom": 1.0,
+    "x": 960,
+    "y": 540
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 2.5
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "thanks",
+     "text": "Cảm ơn",
+     "box": [
+      360,
+      80,
+      1200,
+      330
+     ],
+     "font": "display",
+     "size": 130,
+     "color": "$seal",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "thanks_sub",
+     "text": "Cùng ChongLuaDao giữ an toàn trên mạng",
+     "box": [
+      210,
+      410,
+      1500,
+      80
+     ],
+     "font": "heading",
+     "size": 26,
+     "bold": true,
+     "color": "$ink",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "site",
+     "text": "chongluadao.vn",
+     "box": [
+      610,
+      492,
+      700,
+      56
+     ],
+     "font": "label",
+     "size": 18,
+     "tracking": 4,
+     "color": "$muted",
+     "align": "center",
+     "link": "https://chongluadao.vn"
+    }
+   ],
+   "animations": [
+    {
+     "target": "thanks",
+     "effect": "fade",
+     "start": "after",
+     "duration": 1.0,
+     "by": "letter",
+     "step": 0.12
+    },
+    {
+     "target": "thanks_sub",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "site",
+     "effect": "fade",
+     "start": "with",
+     "delay": 0.2,
+     "duration": 0.6
+    },
+    {
+     "target": "cloud_a",
+     "effect": "drift",
+     "start": "with",
+     "dx": 140,
+     "duration": 14,
+     "loop": true,
+     "autorev": true
+    },
+    {
+     "target": "cloud_b",
+     "effect": "drift",
+     "start": "with",
+     "dx": -110,
+     "duration": 11,
+     "loop": true,
+     "autorev": true
+    }
+   ],
+   "layers": {
+    "sun": {
+     "box": [
+      1590,
+      110,
+      200,
+      200
+     ]
+    },
+    "branch": {
+     "depth": 0,
+     "box": [
+      1440,
+      -40,
+      560,
+      458
+     ]
+    }
+   }
+  }
+ ]
+}

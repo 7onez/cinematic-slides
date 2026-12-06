@@ -1,0 +1,1026 @@
+#!/usr/bin/env python3
+"""Build a cinematic PowerPoint deck from a storyboard JSON.
+
+    python build_deck.py storyboard.json -o deck.pptx
+
+Positions are px on a 1920x1080 design grid; font sizes are pt (a 1920-px-wide
+slide is 960 pt wide, so 1 px = 0.5 pt). See references/storyboard-spec.md.
+Prints warnings for text that will not fit its box; fix those before delivery.
+
+    python build_deck.py storyboard.json --lang en        # one language of a bilingual storyboard
+    python build_deck.py storyboard.json --lang all       # every language: NAME_VI.pptx, NAME_EN.pptx
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from lxml import etree
+from PIL import Image, ImageFont
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
+from pptx.oxml.ns import qn
+from pptx.util import Emu, Pt
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import macros  # noqa: E402
+import motion  # noqa: E402
+from presets import PRESETS, color as pcolor, font_family, register_brand  # noqa: E402
+
+PX = 6350                       # EMU per design px
+GW, GH = 1920, 1080
+INSET_LR, INSET_TB = 14.4, 7.2  # default text insets in design px (0.1in / 0.05in)
+
+SHAPES = {
+    "rect": MSO_SHAPE.RECTANGLE, "round": MSO_SHAPE.ROUNDED_RECTANGLE,
+    "pill": MSO_SHAPE.ROUNDED_RECTANGLE, "ellipse": MSO_SHAPE.OVAL, "circle": MSO_SHAPE.OVAL,
+    "hexagon": MSO_SHAPE.HEXAGON, "chevron": MSO_SHAPE.CHEVRON, "diamond": MSO_SHAPE.DIAMOND,
+    "star": MSO_SHAPE.STAR_5_POINT, "arrow": MSO_SHAPE.RIGHT_ARROW,
+    "triangle": MSO_SHAPE.ISOSCELES_TRIANGLE, "pentagon": MSO_SHAPE.REGULAR_PENTAGON,
+    "banner": MSO_SHAPE.PENTAGON, "seal": MSO_SHAPE.ROUNDED_RECTANGLE,
+}
+ALIGN = {"left": PP_ALIGN.LEFT, "center": PP_ALIGN.CENTER, "right": PP_ALIGN.RIGHT, "justify": PP_ALIGN.JUSTIFY}
+VALIGN = {"top": MSO_ANCHOR.TOP, "middle": MSO_ANCHOR.MIDDLE, "bottom": MSO_ANCHOR.BOTTOM}
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+
+# friendly name -> DrawingML preset geometry, for shapes and picture masks
+PRST = {
+    "rect": "rect", "round": "roundRect", "pill": "roundRect", "ellipse": "ellipse", "circle": "ellipse",
+    "hexagon": "hexagon", "chevron": "chevron", "diamond": "diamond", "star": "star5", "arrow": "rightArrow",
+    "triangle": "triangle", "pentagon": "pentagon", "banner": "homePlate", "seal": "roundRect",
+    "block_arc": "blockArc", "pie": "pie", "donut": "donut", "arc": "arc", "chord": "chord",
+    "parallelogram": "parallelogram", "trapezoid": "trapezoid", "octagon": "octagon",
+    "teardrop": "teardrop", "frame": "frame", "wave": "wave", "double_wave": "doubleWave",
+    "cloud": "cloud", "heart": "heart", "plaque": "plaque", "round_top": "round2SameRect",
+    "snip": "snip2SameRect", "snip_corner": "snip1Rect", "round_corner": "round1Rect",
+    "right_triangle": "rtTriangle", "moon": "moon", "sun": "sun", "lightning": "lightningBolt",
+    "folded": "foldedCorner", "cube": "cube", "can": "can", "bevel": "bevel", "star6": "star6",
+    "star8": "star8", "star12": "star12", "starburst": "irregularSeal1", "callout": "wedgeRoundRectCallout",
+    "speech": "wedgeEllipseCallout", "cross": "plus", "half_frame": "halfFrame", "corner": "corner",
+    "stripe": "diagStripe", "heptagon": "heptagon", "decagon": "decagon", "dodecagon": "dodecagon",
+}
+# adjustment value names where they are not simply adj / adj1..n
+ADJ_NAMES = {
+    "hexagon": ["adj", "vf"], "star5": ["adj", "hf", "vf"], "star6": ["adj", "hf"], "frame": ["adj1"],
+    "pentagon": ["hf", "vf"], "heptagon": ["hf", "vf"], "octagon": ["adj"], "rightArrow": ["adj1", "adj2"],
+    "wedgeRoundRectCallout": ["adj1", "adj2", "adj3"], "wedgeEllipseCallout": ["adj1", "adj2"],
+}
+MULTI_ADJ = {"blockArc", "pie", "arc", "chord", "round2SameRect", "snip2SameRect", "wave", "doubleWave",
+             "halfFrame", "corner", "ribbon", "ribbon2", "leftRightArrow", "upDownArrow"}
+
+WARNINGS = []
+DEFAULT_LANG = ["vi-VN"]
+
+
+def warn(msg):
+    WARNINGS.append(msg)
+
+
+def emu(v):
+    return Emu(int(round(v * PX)))
+
+
+# --------------------------------------------------------------------------
+# camera / parallax
+# --------------------------------------------------------------------------
+def cam_box(box, depth, cam):
+    if not cam:
+        return list(box)
+    z = float(cam.get("zoom", 1.0))
+    fx, fy = float(cam.get("x", GW / 2)), float(cam.get("y", GH / 2))
+    zd = max(0.05, 1 + (z - 1) * depth)
+    ox, oy = (fx - GW / 2) * depth, (fy - GH / 2) * depth
+    x, y, w, h = box
+    return [(x - GW / 2 - ox) * zd + GW / 2, (y - GH / 2 - oy) * zd + GH / 2, w * zd, h * zd]
+
+
+# --------------------------------------------------------------------------
+# XML helpers
+# --------------------------------------------------------------------------
+def _srgb(hexv, alpha=None):
+    el = etree.Element(A + "srgbClr", val=hexv)
+    if alpha is not None and alpha < 1:
+        etree.SubElement(el, A + "alpha", val=str(int(round(alpha * 100000))))
+    return el
+
+
+def _effect_lst(glow=None, shadow=None, preset=None, soft_edge=None):
+    eff = etree.Element(A + "effectLst")
+    if glow:
+        g = etree.SubElement(eff, A + "glow", rad=str(int(glow.get("radius", 10) * PX)))
+        g.append(_srgb(pcolor(glow.get("color", "$accent"), preset), glow.get("alpha", 0.6)))
+    if shadow:
+        sh = shadow if isinstance(shadow, dict) else {}
+        s = etree.SubElement(eff, A + "outerShdw", blurRad=str(int(sh.get("blur", 24) * PX)),
+                             dist=str(int(sh.get("dist", 8) * PX)), dir=str(int(sh.get("angle", 90) * 60000)),
+                             algn="t", rotWithShape="0")
+        s.append(_srgb(pcolor(sh.get("color", "000000"), preset), sh.get("alpha", 0.35)))
+    if soft_edge:      # feathered edges, px (Picture Format > Soft Edges)
+        etree.SubElement(eff, A + "softEdge", rad=str(int(float(soft_edge) * PX)))
+    return eff
+
+
+LN_ORDER = ["noFill", "solidFill", "gradFill", "pattFill", "prstDash", "custDash",
+            "round", "bevel", "miter", "headEnd", "tailEnd", "extLst"]
+LINE_ENDS = {"arrow": "triangle", "triangle": "triangle", "open": "arrow", "stealth": "stealth",
+             "diamond": "diamond", "oval": "oval", "dot": "oval", "none": "none"}
+
+
+def _line_ends(ln, spec):
+    """Arrowheads: "line_start" / "line_end": arrow | open | stealth | diamond | oval;
+    "line_end_size": sm | med | lg."""
+    if ln is None:
+        return
+    size = spec.get("line_end_size", "med")
+    for key, tag in (("line_start", "headEnd"), ("line_end", "tailEnd")):
+        v = spec.get(key)
+        if not v:
+            continue
+        for old in ln.findall(A + tag):
+            ln.remove(old)
+        _insert_in_order(ln, etree.Element(A + tag, type=LINE_ENDS.get(v, v), w=size, len=size), LN_ORDER)
+
+
+def _insert_in_order(parent, el, order):
+    """Insert el into parent respecting the schema child order list (local names)."""
+    name = el.tag.split("}")[1]
+    idx = order.index(name)
+    later = set(order[idx + 1:])
+    for i, child in enumerate(parent):
+        if child.tag.split("}")[-1] in later:
+            parent.insert(i, el)
+            return
+    parent.append(el)
+
+
+SPPR_ORDER = ["xfrm", "custGeom", "prstGeom", "noFill", "solidFill", "gradFill", "blipFill", "pattFill",
+              "grpFill", "ln", "effectLst", "effectDag", "scene3d", "sp3d", "extLst"]
+RPR_ORDER = ["ln", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill", "effectLst",
+             "effectDag", "highlight", "uLnTx", "uLn", "uFillTx", "uFill", "latin", "ea", "cs", "sym",
+             "hlinkClick", "hlinkMouseOver", "rtl", "extLst"]
+
+
+def _strip_style(shape):
+    """Remove the theme style reference (it adds theme shadows/outlines)."""
+    st = shape._element.find(qn("p:style"))
+    if st is not None:
+        shape._element.remove(st)
+
+
+def prst_name(kind):
+    if kind.startswith("prst:"):
+        return kind[5:]
+    return PRST.get(kind, kind)
+
+
+def _set_geom(spPr, prst, adj=None):
+    """Point the shape's preset geometry at prst and set its adjustment values
+    (adj: list of numbers in the shape's own units, usually 1/100000 of the
+    short side; angles in 60000ths of a degree)."""
+    geom = spPr.find(A + "prstGeom")
+    if geom is None:
+        return
+    geom.set("prst", prst)
+    av = geom.find(A + "avLst")
+    if av is None:
+        av = etree.SubElement(geom, A + "avLst")
+    if adj is None:
+        return
+    for gd in list(av):
+        av.remove(gd)
+    names = ADJ_NAMES.get(prst)
+    if not names:
+        names = (["adj"] if len(adj) == 1 and prst not in MULTI_ADJ
+                 else ["adj%d" % (i + 1) for i in range(len(adj))])
+    for nm, v in zip(names, adj):
+        etree.SubElement(av, A + "gd", name=nm, fmla="val %d" % int(round(v)))
+
+
+def _tilt3d(spPr, t):
+    """3-D camera rotation: {"lat":deg, "lon":deg, "rev":deg, "fov":deg, "camera":"perspectiveFront"}.
+    Morph animates a change of these angles between slides."""
+    if not t:
+        return
+    def ang(v):
+        return str(int(round((float(v) % 360) * 60000)) % 21600000)
+    cam_prst = t.get("camera", "perspectiveFront" if t.get("fov", 45) else "orthographicFront")
+    sc = etree.Element(A + "scene3d")
+    cam = etree.SubElement(sc, A + "camera", prst=cam_prst)
+    if cam_prst.startswith("perspective"):
+        cam.set("fov", str(int(min(179, max(0, t.get("fov", 45))) * 60000)))
+    etree.SubElement(cam, A + "rot", lat=ang(t.get("lat", 0)), lon=ang(t.get("lon", 0)), rev=ang(t.get("rev", 0)))
+    etree.SubElement(sc, A + "lightRig", rig=t.get("light", "threePt"), dir="t")
+    _insert_in_order(spPr, sc, SPPR_ORDER)
+    if t.get("depth"):
+        sp3d = etree.Element(A + "sp3d", extrusionH=str(int(t["depth"] * PX)))
+        if t.get("side_color"):
+            ec = etree.SubElement(sp3d, A + "extrusionClr")
+            ec.append(_srgb(t["side_color"]))
+        _insert_in_order(spPr, sp3d, SPPR_ORDER)
+
+
+GRADIENTS = {   # named text/fill gradients (top -> bottom)
+    "gold": ["FFF3C4", "E9C46A", "B9852B", "F6DE8D", "9C6B1E"],
+    "silver": ["FFFFFF", "D9DEE6", "9AA3AF", "EEF1F5", "7B8491"],
+    "chrome": ["F8FAFF", "AEB8C8", "3E4756", "C9D2E0", "FFFFFF"],
+    "rose_gold": ["FFE3D8", "E8A090", "B76E5D", "F4C1B2", "8E4A3E"],
+}
+
+
+def _grad_fill(spec_grad, preset):
+    """[c1, c2, ..., angle?] | {"stops": [...], "angle": 90} | "gold" -> a:gradFill element."""
+    g = spec_grad
+    angle = 90
+    if isinstance(g, str):
+        stops = GRADIENTS[g]
+    elif isinstance(g, dict):
+        stops, angle = g["stops"], g.get("angle", 90)
+        if isinstance(stops, str):
+            stops = GRADIENTS[stops]
+    else:
+        stops = list(g)
+        if isinstance(stops[-1], (int, float)):
+            angle = stops.pop()
+    gf = etree.Element(A + "gradFill", rotWithShape="1")
+    gl = etree.SubElement(gf, A + "gsLst")
+    for i, c in enumerate(stops):
+        gs = etree.SubElement(gl, A + "gs", pos=str(int(round(i * 100000 / max(1, len(stops) - 1)))))
+        gs.append(_srgb(pcolor(c, preset)))
+    etree.SubElement(gf, A + "lin", ang=str(int(angle * 60000)), scaled="0")
+    return gf
+
+
+def _set_fill(shape, spec, preset):
+    fill = spec.get("fill")
+    grad = spec.get("gradient")
+    alpha = spec.get("alpha", 1.0)
+    spPr = shape._element.spPr
+    if grad and (isinstance(grad, (str, dict)) or len([g for g in grad if isinstance(g, str)]) > 2):
+        shape.fill.background()
+        nf = spPr.find(A + "noFill")
+        gf = _grad_fill(grad, preset)
+        nf.addprevious(gf)
+        spPr.remove(nf)
+        if alpha < 1:
+            for clr in gf.iter(A + "srgbClr"):
+                etree.SubElement(clr, A + "alpha", val=str(int(alpha * 100000)))
+    elif grad:
+        c1, c2 = pcolor(grad[0], preset), pcolor(grad[1], preset)
+        ang = grad[2] if len(grad) > 2 else 90
+        shape.fill.gradient()
+        shape.fill.gradient_angle = ang
+        stops = shape.fill.gradient_stops
+        stops[0].color.rgb, stops[0].position = RGBColor.from_string(c1), 0.0
+        stops[1].color.rgb, stops[1].position = RGBColor.from_string(c2), 1.0
+        if alpha < 1:
+            for clr in spPr.iter(A + "srgbClr"):
+                etree.SubElement(clr, A + "alpha", val=str(int(alpha * 100000)))
+    elif fill in (None, "none"):
+        shape.fill.background()
+    else:
+        shape.fill.solid()
+        shape.fill.fore_color.rgb = RGBColor.from_string(pcolor(fill, preset))
+        if alpha < 1:
+            clr = spPr.find(A + "solidFill").find(A + "srgbClr")
+            etree.SubElement(clr, A + "alpha", val=str(int(alpha * 100000)))
+    line = spec.get("line")
+    if line:
+        shape.line.color.rgb = RGBColor.from_string(pcolor(line, preset))
+        shape.line.width = emu(spec.get("line_width", 2))
+        la = spec.get("line_alpha")
+        if la is not None and la < 1:
+            ln = spPr.find(A + "ln")
+            clr = ln.find(A + "solidFill").find(A + "srgbClr")
+            etree.SubElement(clr, A + "alpha", val=str(int(la * 100000)))
+        if spec.get("dash"):
+            ln = spPr.find(A + "ln")
+            _insert_in_order(ln, etree.Element(A + "prstDash", val=spec["dash"]),
+                             ["noFill", "solidFill", "gradFill", "pattFill", "prstDash", "custDash",
+                              "round", "bevel", "miter", "headEnd", "tailEnd", "extLst"])
+        _line_ends(spPr.find(A + "ln"), spec)
+    else:
+        shape.line.fill.background()
+    if spec.get("shadow") or spec.get("glow") or spec.get("soft_edge"):
+        _insert_in_order(spPr, _effect_lst(spec.get("glow"), spec.get("shadow"), preset,
+                                           spec.get("soft_edge")), SPPR_ORDER)
+
+
+# --------------------------------------------------------------------------
+# text
+# --------------------------------------------------------------------------
+TOKEN = re.compile(r"(\*\*.+?\*\*|==.+?==)")
+
+
+def _runs(text):
+    out = []
+    for part in TOKEN.split(text):
+        if not part:
+            continue
+        if part.startswith("**") and part.endswith("**"):
+            out.append((part[2:-2], {"bold": True}))
+        elif part.startswith("==") and part.endswith("=="):
+            out.append((part[2:-2], {"accent": True}))
+        else:
+            out.append((part, {}))
+    return out
+
+
+def _paragraphs(spec):
+    if "paragraphs" in spec:
+        return [p if isinstance(p, dict) else {"text": p} for p in spec["paragraphs"]]
+    return [{"text": t} for t in str(spec.get("text", "")).split("\n")]
+
+
+def _font_file(family, bold, italic):
+    try:
+        import fonts
+        return fonts.font_path(family, bold, italic)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def geom_inset(kind, box, radius=None):
+    """Text-rectangle inset (px) that a preset shape adds inside its outline."""
+    w, h = box[2], box[3]
+    ss = min(w, h)
+    if kind in ("round", "seal"):
+        a = radius if radius is not None else (0.12 if kind == "round" else 0.08)
+        return ss * a * 0.29289, ss * a * 0.29289
+    if kind == "pill":
+        return ss * 0.5 * 0.29289, ss * 0.5 * 0.29289
+    if kind in ("ellipse", "circle"):
+        return w * 0.1464, h * 0.1464
+    if kind == "diamond":
+        return w * 0.25, h * 0.25
+    if kind in ("hexagon", "chevron", "arrow", "banner", "pentagon"):
+        return w * 0.14, h * 0.06
+    if kind in ("star", "triangle"):
+        return w * 0.25, h * 0.3
+    return 0.0, 0.0
+
+
+def _fit_check(spec, paras, family_of, box, label):
+    """Estimate wrapped height with the real font; warn when it overflows."""
+    gx, gy = spec.get("_geom_inset", (0.0, 0.0))
+    ins = spec.get("inset")
+    lr = INSET_LR if ins is None else ins
+    tb = INSET_TB if ins is None else ins / 2
+    w = box[2] - 2 * (lr + gx)
+    total = 2 * (tb + gy)
+    nlines = 0
+    for p in paras:
+        size = p.get("size", spec.get("size", 24))
+        bold = p.get("bold", spec.get("bold", False))
+        fam = family_of(p)
+        path = _font_file(fam, bold, False)
+        if not path:
+            return
+        px = size * 2.0
+        f = ImageFont.truetype(path, max(4, int(round(px))))
+        trk = (p.get("tracking") or spec.get("tracking") or 0) * 2.0     # pt -> px per character
+        caps = p.get("caps", spec.get("caps"))
+
+        def width(t):
+            return f.getlength(t.upper() if caps else t) + trk * len(t)
+        text = re.sub(r"\*\*|==", "", p.get("text", ""))
+        words = text.split(" ")
+        lines, cur = 1, ""
+        for wd in words:
+            trial = (cur + " " + wd).strip()
+            if width(trial) <= w or not cur:
+                if width(wd) > w:
+                    warn("%s: word %r is wider than its box (%d px > %d px)" % (label, wd, width(wd), w))
+                cur = trial
+            else:
+                lines += 1
+                cur = wd
+        ls = p.get("line_spacing", spec.get("line_spacing", 1.0))
+        lh = 1.2 * px     # PowerPoint and LibreOffice lay single spacing at 1.2 x size whatever the font
+        nlines += lines
+        total += lines * lh * ls + p.get("space_after", spec.get("space_after", 0)) * 2
+    if total > box[3] * 1.15 + 4:
+        warn("%s: %d line(s) of text need about %d px but the box is %d px tall (shorten, shrink or enlarge)"
+             % (label, nlines, total, box[3]))
+
+
+def _style_run(run, rs, spec, p, preset, fonts_override):
+    role = rs.get("font") or p.get("font") or spec.get("font", "body")
+    fam = font_family(role, preset, fonts_override)
+    f = run.font
+    f.name = fam
+    f.size = Pt(p.get("size", spec.get("size", 24)))
+    f.bold = bool(rs.get("bold") or p.get("bold", spec.get("bold", False)))
+    f.italic = bool(p.get("italic", spec.get("italic", False)))
+    col = (p.get("accent_color", spec.get("accent_color", "$accent")) if rs.get("accent")
+           else p.get("color", spec.get("color", "$text")))
+    f.color.rgb = RGBColor.from_string(pcolor(col, preset))
+    rPr = run._r.get_or_add_rPr()
+    rPr.set("lang", spec.get("lang", DEFAULT_LANG[0]))
+    grad = p.get("text_gradient", spec.get("text_gradient"))
+    if grad and not rs.get("accent"):
+        sf = rPr.find(A + "solidFill")
+        sf.addprevious(_grad_fill(grad, preset))
+        rPr.remove(sf)
+    outline = p.get("text_outline", spec.get("text_outline"))
+    if outline:
+        o = outline if isinstance(outline, dict) else {"color": outline}
+        ln = etree.Element(A + "ln", w=str(int(o.get("width", 2) * PX)))
+        if o.get("color", "$accent") == "none":
+            etree.SubElement(ln, A + "noFill")
+        else:
+            sfl = etree.SubElement(ln, A + "solidFill")
+            sfl.append(_srgb(pcolor(o.get("color", "$accent"), preset), o.get("alpha")))
+        _insert_in_order(rPr, ln, RPR_ORDER)
+        if o.get("hollow"):          # outline-only lettering
+            fill = rPr.find(A + "solidFill")
+            if fill is None:
+                fill = rPr.find(A + "gradFill")
+            if fill is not None:
+                fill.addprevious(etree.Element(A + "noFill"))
+                rPr.remove(fill)
+    if spec.get("tracking") or p.get("tracking"):
+        rPr.set("spc", str(int((p.get("tracking") or spec.get("tracking")) * 100)))
+    alpha = p.get("alpha", spec.get("text_alpha"))
+    if alpha is not None and alpha < 1:
+        clr = rPr.find(A + "solidFill").find(A + "srgbClr")
+        etree.SubElement(clr, A + "alpha", val=str(int(alpha * 100000)))
+    glow, shadow = spec.get("glow"), spec.get("text_shadow")
+    if glow or shadow:
+        _insert_in_order(rPr, _effect_lst(glow, shadow, preset), RPR_ORDER)
+    for tag in ("ea", "cs"):
+        if rPr.find(A + tag) is None:
+            _insert_in_order(rPr, etree.Element(A + tag, typeface=fam), RPR_ORDER)
+
+
+def fill_text(shape, spec, preset, fonts_override, box, label):
+    tf = shape.text_frame
+    tf.word_wrap = True
+    tf.auto_size = MSO_AUTO_SIZE.NONE
+    ins = spec.get("inset")
+    if ins is not None:
+        tf.margin_left = tf.margin_right = emu(ins)
+        tf.margin_top = tf.margin_bottom = emu(ins / 2)
+    tf.vertical_anchor = VALIGN.get(spec.get("valign", "top"), MSO_ANCHOR.TOP)
+    paras = _paragraphs(spec)
+    for i, p in enumerate(paras):
+        para = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        para.alignment = ALIGN.get(p.get("align", spec.get("align", "left")), PP_ALIGN.LEFT)
+        ls = p.get("line_spacing", spec.get("line_spacing"))
+        if ls:
+            para.line_spacing = ls
+        sa = p.get("space_after", spec.get("space_after"))
+        if sa:
+            para.space_after = Pt(sa)
+        bullet = p.get("bullet", spec.get("bullet"))
+        if bullet:
+            pPr = para._p.get_or_add_pPr()
+            size = p.get("size", spec.get("size", 24))
+            pPr.set("marL", str(int(size * 1.4 * 12700)))
+            pPr.set("indent", str(-int(size * 1.4 * 12700)))
+            bc = etree.SubElement(pPr, A + "buClr")
+            bc.append(_srgb(pcolor(p.get("bullet_color", spec.get("bullet_color", "$accent")), preset)))
+            etree.SubElement(pPr, A + "buChar", char=bullet if isinstance(bullet, str) else "•")
+        for txt, rs in _runs(p.get("text", "")):
+            run = para.add_run()
+            # caps are typed in, not cap="all": LibreOffice drops words of transparent all-caps runs
+            run.text = txt.upper() if p.get("caps", spec.get("caps")) else txt
+            _style_run(run, rs, spec, p, preset, fonts_override)
+    if spec.get("check_fit", True):
+        _fit_check(spec, paras, lambda p: font_family(p.get("font", spec.get("font", "body")), preset,
+                                                      fonts_override), box, label)
+
+
+# --------------------------------------------------------------------------
+# elements
+# --------------------------------------------------------------------------
+def _resolve(base, path):
+    p = path if os.path.isabs(path) else os.path.join(base, path)
+    if not os.path.exists(p):
+        raise FileNotFoundError("image/video not found: %s" % p)
+    return p
+
+
+def _img_box(path, box):
+    if len(box) == 3 or box[3] in (None, 0):
+        with Image.open(path) as im:
+            w, h = im.size
+        return [box[0], box[1], box[2], box[2] * h / w]
+    return list(box)
+
+
+def add_image(slide, spec, box, base, preset):
+    path = _resolve(base, spec["src"])
+    box = _img_box(path, box)
+    pic = slide.shapes.add_picture(path, emu(box[0]), emu(box[1]), emu(box[2]), emu(box[3]))
+    if spec.get("fit") == "cover":
+        with Image.open(path) as im:
+            iw, ih = im.size
+        ia, ba = iw / ih, box[2] / box[3]
+        if ia > ba:
+            c = (1 - ba / ia) / 2
+            pic.crop_left = pic.crop_right = c
+        elif ia < ba:
+            c = (1 - ia / ba) / 2
+            pic.crop_top = pic.crop_bottom = c
+    win = spec.get("window")  # the photo covers this area; the box is a window onto it
+    if win:
+        wx, wy, ww, wh = [0, 0, GW, GH] if win == "slide" else win
+        with Image.open(path) as im:
+            iw, ih = im.size
+        sc = max(ww / iw, wh / ih)
+        pw, ph = iw * sc, ih * sc
+        px0, py0 = wx + (ww - pw) / 2, wy + (wh - ph) / 2
+        pic.crop_left = (box[0] - px0) / pw
+        pic.crop_top = (box[1] - py0) / ph
+        pic.crop_right = 1 - (box[0] + box[2] - px0) / pw
+        pic.crop_bottom = 1 - (box[1] + box[3] - py0) / ph
+    crop = spec.get("crop")   # [left, top, right, bottom] fractions
+    if crop:
+        pic.crop_left, pic.crop_top, pic.crop_right, pic.crop_bottom = crop
+    if spec.get("mask"):      # picture clipped to a shape: circle, hexagon, pill, block_arc, ...
+        m = spec["mask"]
+        adj = spec.get("adj")
+        if m == "pill" and adj is None:
+            adj = [50000]
+        _set_geom(pic._element.spPr, prst_name(m), adj)
+    if spec.get("line"):
+        pic.line.color.rgb = RGBColor.from_string(pcolor(spec["line"], preset))
+        pic.line.width = emu(spec.get("line_width", 2))
+    if spec.get("opacity") is not None and spec["opacity"] < 1:
+        blip = pic._element.find(".//" + A + "blip")
+        blip.insert(0, etree.Element(A + "alphaModFix", amt=str(int(spec["opacity"] * 100000))))
+    if spec.get("rotation"):
+        pic.rotation = spec["rotation"]
+    if spec.get("flip"):
+        xfrm = pic._element.spPr.find(A + "xfrm")
+        xfrm.set("flipH" if spec["flip"] == "h" else "flipV", "1")
+    if spec.get("shadow") or spec.get("glow") or spec.get("soft_edge"):
+        _insert_in_order(pic._element.spPr, _effect_lst(spec.get("glow"), spec.get("shadow"), preset,
+                                                        spec.get("soft_edge")), SPPR_ORDER)
+    _tilt3d(pic._element.spPr, spec.get("tilt3d"))
+    return pic
+
+
+def add_shape(slide, spec, box, preset, fonts_override, label):
+    kind = spec.get("shape", "rect")
+    if kind == "line":
+        x, y, w, h = box
+        ln = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, emu(x), emu(y), emu(x + w), emu(y + h))
+        _strip_style(ln)
+        ln.line.color.rgb = RGBColor.from_string(pcolor(spec.get("line", "$accent"), preset))
+        ln.line.width = emu(spec.get("line_width", 3))
+        lnel = ln._element.spPr.find(A + "ln")
+        if spec.get("dash"):
+            _insert_in_order(lnel, etree.Element(A + "prstDash", val=spec["dash"]), LN_ORDER)
+        _line_ends(lnel, spec)
+        if spec.get("rotation"):
+            ln.rotation = spec["rotation"]
+        return ln
+    if kind in SHAPES:
+        shp = slide.shapes.add_shape(SHAPES[kind], emu(box[0]), emu(box[1]), emu(box[2]), emu(box[3]))
+    else:
+        shp = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, emu(box[0]), emu(box[1]), emu(box[2]), emu(box[3]))
+        _set_geom(shp._element.spPr, prst_name(kind), spec.get("adj"))
+    _strip_style(shp)
+    if kind == "pill":
+        shp.adjustments[0] = 0.5
+    elif kind in ("round", "seal"):
+        shp.adjustments[0] = spec.get("radius", 0.12 if kind == "round" else 0.08)
+    if spec.get("adj") and kind in SHAPES:
+        _set_geom(shp._element.spPr, prst_name(kind), spec["adj"])
+    if spec.get("rotation"):
+        shp.rotation = spec["rotation"]
+    if spec.get("flip"):
+        shp._element.spPr.find(A + "xfrm").set("flipH" if spec["flip"] == "h" else "flipV", "1")
+    _set_fill(shp, spec, preset)
+    _tilt3d(shp._element.spPr, spec.get("tilt3d"))
+    if spec.get("text") or spec.get("paragraphs"):
+        s = dict(spec)
+        s["glow"] = spec.get("text_glow")  # shape glow stays on the shape, not its text
+        s.setdefault("valign", "middle")
+        s.setdefault("align", "center")
+        if kind == "seal":
+            s.setdefault("inset", 0)
+        s["_geom_inset"] = geom_inset(kind, box, spec.get("radius"))
+        fill_text(shp, s, preset, fonts_override, box, label)
+    return shp
+
+
+def add_text(slide, spec, box, preset, fonts_override, label):
+    tb = slide.shapes.add_textbox(emu(box[0]), emu(box[1]), emu(box[2]), emu(box[3]))
+    fill_text(tb, spec, preset, fonts_override, box, label)
+    if spec.get("rotation"):
+        tb.rotation = spec["rotation"]
+    _tilt3d(tb._element.spPr, spec.get("tilt3d"))
+    return tb
+
+
+def add_path(slide, spec, box, preset):
+    """Freeform shape from commands relative to its box:
+    [["M",x,y], ["L",x,y], ["C",x1,y1,x2,y2,x,y], ["Q",x1,y1,x,y], ["Z"]] (design px)."""
+    shp = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, emu(box[0]), emu(box[1]), emu(box[2]), emu(box[3]))
+    _strip_style(shp)
+    spPr = shp._element.spPr
+    pg = spPr.find(A + "prstGeom")
+    k = 100.0     # path units per px
+    cg = etree.Element(A + "custGeom")
+    for t in ("avLst", "gdLst", "ahLst", "cxnLst"):
+        etree.SubElement(cg, A + t)
+    etree.SubElement(cg, A + "rect", l="0", t="0", r="r", b="b")
+    pl = etree.SubElement(cg, A + "pathLst")
+    path = etree.SubElement(pl, A + "path", w=str(int(box[2] * k)), h=str(int(box[3] * k)))
+    if spec.get("fill") in (None, "none") and not spec.get("gradient"):
+        path.set("fill", "none")
+
+    def pt(parent, x, y):
+        etree.SubElement(parent, A + "pt", x=str(int(round(x * k))), y=str(int(round(y * k))))
+    for c in spec["commands"]:
+        op, v = c[0].upper(), c[1:]
+        if op == "M":
+            pt(etree.SubElement(path, A + "moveTo"), *v)
+        elif op == "L":
+            pt(etree.SubElement(path, A + "lnTo"), *v)
+        elif op == "C":
+            e = etree.SubElement(path, A + "cubicBezTo")
+            pt(e, v[0], v[1]), pt(e, v[2], v[3]), pt(e, v[4], v[5])
+        elif op == "Q":
+            e = etree.SubElement(path, A + "quadBezTo")
+            pt(e, v[0], v[1]), pt(e, v[2], v[3])
+        elif op == "Z":
+            etree.SubElement(path, A + "close")
+        else:
+            raise SystemExit("path: unknown command %r" % c[0])
+    pg.addprevious(cg)
+    spPr.remove(pg)
+    if spec.get("rotation"):
+        shp.rotation = spec["rotation"]
+    _set_fill(shp, spec, preset)
+    if spec.get("line"):
+        ln = spPr.find(A + "ln")
+        ln.set("cap", spec.get("cap", "rnd"))
+        _insert_in_order(ln, etree.Element(A + "round"), ["noFill", "solidFill", "gradFill", "pattFill",
+                                                            "prstDash", "custDash", "round", "bevel", "miter",
+                                                            "headEnd", "tailEnd", "extLst"])
+    _tilt3d(spPr, spec.get("tilt3d"))
+    return shp
+
+
+def _media_seconds(path):
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                              "default=nw=1:nk=1", path], capture_output=True, text=True, timeout=30)
+        return float(out.stdout.strip())
+    except Exception:  # noqa: BLE001
+        return 60.0
+
+
+def add_video(slide, spec, box, base, tmpdir):
+    path = _resolve(base, spec["src"])
+    poster = spec.get("poster")
+    if poster:
+        poster = _resolve(base, poster)
+    else:
+        poster = os.path.join(tmpdir, os.path.basename(path) + ".poster.png")
+        at = "1" if _media_seconds(path) > 2 else "0"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", at, "-i", path, "-frames:v", "1", poster],
+                       check=False)
+        if not os.path.exists(poster):
+            poster = None
+    mov = slide.shapes.add_movie(path, emu(box[0]), emu(box[1]), emu(box[2]), emu(box[3]),
+                                 poster_frame_image=poster, mime_type="video/mp4")
+    return mov, int(_media_seconds(path) * 1000)
+
+
+# --------------------------------------------------------------------------
+# links
+# --------------------------------------------------------------------------
+JUMPS = {"next": "nextslide", "prev": "previousslide", "first": "firstslide", "last": "lastslide",
+         "end": "endshow"}
+
+
+def set_link(shape, target, slides_by_id):
+    if target in JUMPS:
+        cNvPr = shape._element.find(".//" + qn("p:cNvPr"))
+        for old in cNvPr.findall(A + "hlinkClick"):
+            cNvPr.remove(old)
+        h = etree.SubElement(cNvPr, A + "hlinkClick")
+        h.set(qn("r:id"), "")
+        h.set("action", "ppaction://hlinkshowjump?jump=" + JUMPS[target])
+    elif target.startswith("http"):
+        shape.click_action.hyperlink.address = target
+    else:
+        if target not in slides_by_id:
+            warn("link to unknown slide id %r" % target)
+            return
+        shape.click_action.target_slide = slides_by_id[target]
+
+
+# --------------------------------------------------------------------------
+# build
+# --------------------------------------------------------------------------
+def load_scenes(sb, base):
+    scenes = {}
+    for name, sc in sb.get("scenes", {}).items():
+        layers, lbase = [], base
+        if "kit" in sc:
+            kp = _resolve(base, sc["kit"])
+            with open(kp, encoding="utf-8") as f:
+                kit = json.load(f)
+            lbase = os.path.dirname(kp)
+            layers = [dict(l, src=os.path.join(lbase, l["src"])) for l in kit["layers"]]
+        for l in sc.get("layers", []):
+            l = dict(l)
+            l["src"] = l["src"] if os.path.isabs(l["src"]) else os.path.join(base, l["src"])
+            # replace a kit layer with the same id, else add (optionally before another layer)
+            idx = next((i for i, x in enumerate(layers) if x["id"] == l["id"]), None)
+            if idx is not None:
+                layers[idx] = dict(layers[idx], **l)
+            elif l.get("before"):
+                j = next((i for i, x in enumerate(layers) if x["id"] == l["before"]), len(layers))
+                layers.insert(j, l)
+            else:
+                layers.append(l)
+        only, exclude = sc.get("only"), set(sc.get("exclude", []))
+        layers = [l for l in layers if (not only or l["id"] in only) and l["id"] not in exclude]
+        scenes[name] = layers
+    return scenes
+
+
+def expand_animations(anims):
+    out = []
+    for a in anims:
+        targets = a.get("targets") or [a.get("target")]
+        st = a.get("stagger")
+        for i, t in enumerate(targets):
+            b = dict(a)
+            b.pop("targets", None)
+            b["target"] = t
+            if i > 0 and st is not None:
+                b["start"] = "with"
+                b["delay"] = a.get("delay", 0) + st * i
+            elif i > 0 and len(targets) > 1:
+                b["start"] = "with"
+            out.append(b)
+    return out
+
+
+LANG_TAGS = {"vi": "vi-VN", "en": "en-US", "ja": "ja-JP", "ko": "ko-KR", "zh": "zh-CN", "th": "th-TH",
+             "fr": "fr-FR", "de": "de-DE", "es": "es-ES", "km": "km-KH", "lo": "lo-LA", "id": "id-ID"}
+
+
+def resolve_lang(obj, langs, lang):
+    """Replace every {"vi": ..., "en": ...} value (keys all in langs) by the chosen language."""
+    if isinstance(obj, dict):
+        if obj and set(obj) <= set(langs):
+            return resolve_lang(obj.get(lang, obj[next(iter(obj))]), langs, lang)
+        return {k: resolve_lang(v, langs, lang) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [resolve_lang(v, langs, lang) for v in obj]
+    return obj
+
+
+def _tokens(obj, tok):
+    if isinstance(obj, str):
+        for k, v in tok.items():
+            obj = obj.replace("{%s}" % k, str(v))
+        return obj
+    if isinstance(obj, dict):
+        return {k: _tokens(v, tok) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_tokens(v, tok) for v in obj]
+    return obj
+
+
+def prepare(sb, lang, tmpdir):
+    """Resolve languages, register the brand, add repeated chrome and expand macros.
+    Returns (storyboard, preset name)."""
+    import copy
+    sb = copy.deepcopy(sb)
+    langs = sb.get("languages") or []
+    if langs:
+        lang = lang or sb.get("lang") or langs[0]
+        if lang not in langs:
+            raise SystemExit("language %r not in the storyboard's languages %s" % (lang, langs))
+        sb["slides"] = [sp for sp in sb["slides"] if lang in sp.get("langs", langs)]
+        sb = resolve_lang(sb, langs, lang)
+    DEFAULT_LANG[0] = LANG_TAGS.get(lang or sb.get("lang", "vi"), lang or "vi-VN")
+    if sb.get("brand"):
+        sb["preset"] = register_brand(sb["brand"])
+    preset = sb.get("preset", "ink")
+    if preset not in PRESETS:
+        raise SystemExit("unknown preset %r (have: %s)" % (preset, ", ".join(PRESETS)))
+    fonts_override = sb.get("fonts")
+    # repeated chrome: page numbers, logo, progress bar ... same names on every slide so Morph keeps them still
+    ch = sb.get("chrome")
+    if ch:
+        skip = set(ch.get("skip", []))
+        slides = sb["slides"]
+        counted = [sp for i, sp in enumerate(slides, 1)
+                   if sp.get("chrome", True) and sp.get("id", "s%d" % i) not in skip]
+        total = len(slides) if ch.get("count", "all") == "all" else len(counted)
+        k = 0
+        for i, sp in enumerate(slides, 1):
+            sid = sp.get("id", "s%d" % i)
+            if not sp.get("chrome", True) or sid in skip:
+                continue
+            k += 1
+            n = i if ch.get("count", "all") == "all" else k
+            tok = {"n": n, "total": total, "n2": "%02d" % n, "total2": "%02d" % total, "id": sid,
+                   "title": sb.get("title", ""), "pct": int(round(100.0 * n / max(1, total)))}
+            els = _tokens(copy.deepcopy(ch["elements"]), tok)
+            for e in els:     # progress bars: width scales with n/total
+                if e.get("progress") and e.get("box"):
+                    e["box"] = [e["box"][0], e["box"][1], e["box"][2] * n / max(1, total), e["box"][3]]
+            sp["elements"] = (els + sp.get("elements", [])) if ch.get("back") else (sp.get("elements", []) + els)
+    ctx = {"font_path": _font_file, "tmpdir": tmpdir,
+           "family": lambda role: font_family(role, preset, fonts_override),
+           "color": lambda c: pcolor(c, preset)}
+    for sp in sb["slides"]:
+        macros.expand(sp, ctx)
+    return sb, preset
+
+
+def adapt_template(prs, preset, fonts_override):
+    """Widen the default 4:3 masters/layouts to 16:9 and set the theme fonts, so
+    slides the person adds later in PowerPoint match the deck."""
+    k = 16.0 / 12.0
+    for master in prs.slide_masters:
+        for holder in [master] + list(master.slide_layouts):
+            for off in holder._element.iter(A + "off"):
+                off.set("x", str(int(int(off.get("x")) * k)))
+            for ext in holder._element.iter(A + "ext"):
+                if ext.get("cx") is not None:
+                    ext.set("cx", str(int(int(ext.get("cx")) * k)))
+        try:
+            from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+            theme = master.part.part_related_by(RT.THEME)
+            root = etree.fromstring(theme.blob)
+            for tag, role in (("majorFont", "heading"), ("minorFont", "body")):
+                latin = root.find(".//" + A + tag + "/" + A + "latin")
+                if latin is not None:
+                    latin.set("typeface", font_family(role, preset, fonts_override))
+            theme._blob = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+        except Exception as e:  # noqa: BLE001
+            warn("theme fonts not set (%s)" % e)
+
+
+def build(sb_path, out_path, lang=None):
+    base = os.path.dirname(os.path.abspath(sb_path))
+    with open(sb_path, encoding="utf-8") as f:
+        sb = json.load(f)
+    tmpdir = tempfile.mkdtemp(prefix="cslides_")
+    sb, preset = prepare(sb, lang, tmpdir)
+    fonts_override = sb.get("fonts")
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Emu(GW * PX), Emu(GH * PX)
+    adapt_template(prs, preset, fonts_override)
+    blank = prs.slide_layouts[6]
+    scenes = load_scenes(sb, base)
+    slides_by_id, pending_links = {}, []
+    default_bg = PRESETS[preset]["colors"][PRESETS[preset]["background"]]
+
+    for n, sp in enumerate(sb["slides"], 1):
+        sid = sp.get("id", "s%d" % n)
+        slide = prs.slides.add_slide(blank)
+        slides_by_id[sid] = slide
+        bg = sp.get("background", "$" + PRESETS[preset]["background"] if default_bg else None)
+        if bg:
+            slide.background.fill.solid()
+            slide.background.fill.fore_color.rgb = RGBColor.from_string(pcolor(bg, preset))
+        names = {}          # name -> shape
+        cam = sp.get("camera")
+        # scene layers
+        if sp.get("scene"):
+            if sp["scene"] not in scenes:
+                raise SystemExit("slide %s: unknown scene %r" % (sid, sp["scene"]))
+            hide = set(sp.get("hide", []))
+            over = sp.get("layers", {})
+            for l in scenes[sp["scene"]]:
+                if l["id"] in hide:
+                    continue
+                l = dict(l, **over.get(l["id"], {}))
+                box = cam_box(_img_box(l["src"], l["box"]), l.get("depth", 1.0), cam)
+                pic = add_image(slide, l, box, base, preset)
+                pic.name = "!!" + l["id"]
+                names[l["id"]] = pic
+        # elements
+        for i, el in enumerate(sp.get("elements", [])):
+            label = "slide %d (%s) %s" % (n, sid, el.get("name", el.get("type", "?") + str(i)))
+            box = el.get("box", [0, 0, GW, GH])
+            if "depth" in el:
+                box = cam_box(box if el.get("type") != "image" else _img_box(_resolve(base, el["src"]), box),
+                              el["depth"], cam)
+                if isinstance(el.get("window"), list):
+                    el = dict(el, window=cam_box(el["window"], el["depth"], cam))
+            t = el.get("type", "text")
+            if t == "image":
+                shp = add_image(slide, el, box, base, preset)
+            elif t == "shape":
+                shp = add_shape(slide, el, box, preset, fonts_override, label)
+            elif t == "text":
+                shp = add_text(slide, el, box, preset, fonts_override, label)
+            elif t == "path":
+                shp = add_path(slide, el, box, preset)
+            elif t == "video":
+                shp, ms = add_video(slide, el, box, base, tmpdir)
+                el = dict(el, _media_ms=ms)
+            else:
+                raise SystemExit("%s: unknown element type %r" % (label, t))
+            nm = el.get("name")
+            shp.name = ("!!" + nm) if nm else "%s %d" % (t, i + 1)
+            if nm:
+                names[nm] = shp
+            if el.get("behind"):
+                ref = names.get(el["behind"])
+                if ref is None:
+                    warn("%s: 'behind' names unknown layer %r" % (label, el["behind"]))
+                else:
+                    ref._element.addprevious(shp._element)
+            if el.get("link"):
+                pending_links.append((shp, el["link"]))
+            if t == "video":
+                sp.setdefault("_media", []).append((shp, el))
+        # transition
+        tr = sp.get("transition")
+        if tr:
+            motion.set_transition(slide, tr.get("type", "morph"), tr.get("duration", 2.0),
+                                  tr.get("advance"), tr.get("click", True), tr.get("option", "byObject"),
+                                  tr.get("direction", "left"))
+        # animations
+        tl = motion.Timeline()
+        for shp, el in sp.get("_media", []):
+            if el.get("autoplay", True):
+                tl.add_media(shp.shape_id, el["_media_ms"], start="with", loop=el.get("loop", True),
+                             mute=el.get("mute", True), volume=el.get("volume", 80))
+        is_sp = {}
+        for a in expand_animations(sp.get("animations", [])):
+            tgt = names.get(a["target"])
+            if tgt is None:
+                raise SystemExit("slide %d (%s): animation target %r not found (names: %s)"
+                                 % (n, sid, a["target"], ", ".join(sorted(k for k in names if k[0] != "_"))))
+            is_sp[tgt.shape_id] = tgt._element.tag == qn("p:sp")
+            opts = {k: v for k, v in a.items() if k in ("direction", "scale", "dx", "dy", "loop", "autorev",
+                                                        "ease", "by", "step", "distance", "orient", "degrees",
+                                                        "points", "curve")}
+            if a.get("effect") == "pulse":
+                opts.setdefault("autorev", True)
+            if a.get("trigger"):
+                trg = names.get(a["trigger"])
+                if trg is None:
+                    raise SystemExit("slide %s: trigger %r not found" % (sid, a["trigger"]))
+                opts["trigger"] = trg.shape_id
+            tl.add(tgt.shape_id, a["effect"], a.get("start", "click"), a.get("delay", 0.0),
+                   a.get("duration", 0.6), **opts)
+        tl.apply(slide, is_sp)
+        if sp.get("notes"):
+            slide.notes_slide.notes_text_frame.text = sp["notes"]
+    for shp, target in pending_links:
+        set_link(shp, target, slides_by_id)
+    prs.core_properties.title = sb.get("title", "")
+    prs.core_properties.author = sb.get("author", "")
+    prs.save(out_path)
+    shutil.rmtree(tmpdir, ignore_errors=True)
+    return out_path
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("storyboard")
+    ap.add_argument("-o", "--out", default=None)
+    ap.add_argument("--lang", default=None, help="language of a bilingual storyboard, or 'all'")
+    a = ap.parse_args()
+    out = a.out or os.path.splitext(a.storyboard)[0] + ".pptx"
+    jobs = [(a.lang, out)]
+    if a.lang == "all":
+        with open(a.storyboard, encoding="utf-8") as f:
+            langs = json.load(f).get("languages") or []
+        if not langs:
+            raise SystemExit("--lang all needs a \"languages\" list in the storyboard")
+        stem, ext = os.path.splitext(out)
+        jobs = [(lg, "%s_%s%s" % (stem, lg.upper(), ext)) for lg in langs]
+    failed = False
+    for lg, path in jobs:
+        del WARNINGS[:]
+        build(a.storyboard, path, lg)
+        print("built", path, "(%.1f MB)" % (os.path.getsize(path) / 1e6))
+        if WARNINGS:
+            failed = True
+            print("WARNINGS (%d):" % len(WARNINGS))
+            for w in WARNINGS:
+                print("  -", w)
+        else:
+            print("no text-fit warnings")
+    if failed:
+        print("\nFix every warning, rebuild, then run check_deck.py.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

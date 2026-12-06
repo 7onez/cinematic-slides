@@ -1,0 +1,2158 @@
+{
+ "title": {
+  "vi": "Kỹ thuật slide điện ảnh",
+  "en": "Cinematic slide techniques"
+ },
+ "author": "cinematic-slides skill",
+ "languages": [
+  "vi",
+  "en"
+ ],
+ "preset": "editorial",
+ "scenes": {
+  "ed": {
+   "kit": "art/editorial/kit.json"
+  }
+ },
+ "chrome": {
+  "skip": [
+   "title"
+  ],
+  "elements": [
+   {
+    "type": "text",
+    "name": "_page",
+    "text": "{n2} / {total2}",
+    "box": [
+     1660,
+     1000,
+     200,
+     40
+    ],
+    "font": "label",
+    "size": 14,
+    "bold": true,
+    "tracking": 2,
+    "color": "$muted",
+    "align": "right"
+   },
+   {
+    "type": "shape",
+    "name": "_track",
+    "shape": "pill",
+    "box": [
+     60,
+     1018,
+     400,
+     6
+    ],
+    "fill": "$line"
+   },
+   {
+    "type": "shape",
+    "name": "_bar",
+    "shape": "pill",
+    "box": [
+     60,
+     1018,
+     400,
+     6
+    ],
+    "fill": "$blue",
+    "progress": true
+   }
+  ]
+ },
+ "slides": [
+  {
+   "id": "doors",
+   "chrome": false,
+   "background": "$navy",
+   "transition": {
+    "type": "fade",
+    "duration": 0.8
+   },
+   "elements": [
+    {
+     "type": "split",
+     "name": "door",
+     "src_a": "art/props/door_tech_l.png",
+     "src_b": "art/props/door_tech_r.png",
+     "open": 0
+    },
+    {
+     "type": "text",
+     "name": "hint",
+     "text": {
+      "vi": "Nhấn để mở",
+      "en": "Click to open"
+     },
+     "box": [
+      660,
+      890,
+      600,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "C9D3E3",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "hint",
+     "effect": "pulse",
+     "start": "with",
+     "duration": 1.2,
+     "loop": true
+    }
+   ],
+   "notes": "Doors bookend: one image split in two; the next slide moves the halves off-slide."
+  },
+  {
+   "id": "title",
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 1.8
+   },
+   "elements": [
+    {
+     "type": "photo_strips",
+     "name": "strip",
+     "src": "art/props/photo_dusk.jpg",
+     "area": [
+      1010,
+      190,
+      760,
+      700
+     ],
+     "count": 6,
+     "gap": 18,
+     "heights": "arch",
+     "shape": "pill",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Bí kíp slide hiệu ứng",
+      "en": "Cinematic slide playbook"
+     },
+     "box": [
+      140,
+      250,
+      820,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Kỹ thuật slide ==điện ảnh==",
+      "en": "==Cinematic== slide techniques"
+     },
+     "box": [
+      130,
+      306,
+      880,
+      300
+     ],
+     "font": "display",
+     "size": {
+      "vi": 58,
+      "en": 54
+     },
+     "bold": true,
+     "color": "$navy",
+     "line_spacing": 0.95
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Một bộ dựng sẵn: Morph, mặt nạ ảnh, bánh xe, đồng hồ số và hơn thế.",
+      "en": "A ready-made kit: Morph, photo masks, wheels, odometers and more."
+     },
+     "box": [
+      140,
+      620,
+      820,
+      210
+     ],
+     "font": "body",
+     "size": 24,
+     "color": "$muted",
+     "line_spacing": 1.1
+    },
+    {
+     "type": "split",
+     "name": "door",
+     "src_a": "art/props/door_tech_l.png",
+     "src_b": "art/props/door_tech_r.png",
+     "open": 1
+    }
+   ],
+   "animations": [
+    {
+     "target": "kick",
+     "effect": "typewriter",
+     "start": "after",
+     "delay": 0.2,
+     "duration": 0.5
+    },
+    {
+     "target": "title",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.7
+    },
+    {
+     "target": "sub",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "strips",
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 1.5
+   },
+   "elements": [
+    {
+     "type": "photo_strips",
+     "name": "strip",
+     "src": "art/props/photo_dusk.jpg",
+     "area": [
+      1010,
+      190,
+      760,
+      700
+     ],
+     "count": 6,
+     "gap": 18,
+     "heights": "equalizer",
+     "seed": 5,
+     "shape": "pill",
+     "align": "bottom"
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 1",
+      "en": "Technique 1"
+     },
+     "box": [
+      140,
+      270,
+      820,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Cửa sổ ảnh",
+      "en": "Photo windows"
+     },
+     "box": [
+      130,
+      326,
+      860,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "$navy"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Sáu khung, một bức ảnh liền mạch. Đổi chiều cao giữa hai slide và Morph sẽ nhún từng cột như thanh âm lượng.",
+      "en": "Six frames, one continuous photo. Change their heights between two slides and Morph bounces each bar like an equaliser."
+     },
+     "box": [
+      140,
+      470,
+      820,
+      260
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "$muted",
+     "line_spacing": 1.1
+    }
+   ]
+  },
+  {
+   "id": "strips_full",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "photo_strips",
+     "name": "strip",
+     "src": "art/props/photo_dusk.jpg",
+     "area": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "count": 6,
+     "gap": 0,
+     "heights": "even",
+     "shape": "rect",
+     "window": [
+      0,
+      0,
+      1920,
+      1080
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "shade",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "000000",
+     "alpha": 0.35
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Một ảnh, nhiều ô cửa",
+      "en": "One photo, many windows"
+     },
+     "box": [
+      130,
+      400,
+      1660,
+      170
+     ],
+     "font": "display",
+     "size": 64,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "text_shadow": {
+      "blur": 30,
+      "dist": 4,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Các khung khép lại thành ảnh nền tràn viền.",
+      "en": "The frames close up into a full-bleed background."
+     },
+     "box": [
+      260,
+      580,
+      1400,
+      90
+     ],
+     "font": "body",
+     "size": 26,
+     "color": "FFFFFF",
+     "line_spacing": 1.1,
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "shade",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "title",
+     "effect": "word_by_word",
+     "start": "with",
+     "duration": 0.5
+    },
+    {
+     "target": "sub",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "wheel_1",
+   "background": "$navy",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "wheel",
+     "name": "wheel",
+     "center": [
+      600,
+      540
+     ],
+     "radius": 400,
+     "segments": 4,
+     "thickness": 0.46,
+     "gap": 3,
+     "rotate": 45,
+     "images": [
+      "art/props/photo_dawn.jpg",
+      "art/props/photo_day.jpg",
+      "art/props/photo_dusk.jpg",
+      "art/props/photo_night.jpg"
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "hub",
+     "shape": "circle",
+     "box": [
+      440,
+      380,
+      320,
+      320
+     ],
+     "fill": "$blue",
+     "text": "01",
+     "font": "display",
+     "size": 72,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "shape",
+     "name": "pointer",
+     "shape": "triangle",
+     "box": [
+      1018,
+      516,
+      44,
+      48
+     ],
+     "rotation": -90,
+     "fill": "$amber"
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 2",
+      "en": "Technique 2"
+     },
+     "box": [
+      1120,
+      270,
+      700,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$teal"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Bánh xe Morph",
+      "en": "Morph wheel"
+     },
+     "box": [
+      1110,
+      326,
+      720,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "text",
+     "name": "item",
+     "text": {
+      "vi": "Bình minh",
+      "en": "Dawn"
+     },
+     "box": [
+      1120,
+      460,
+      700,
+      100
+     ],
+     "font": "heading",
+     "size": 36,
+     "bold": true,
+     "color": "$amber"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Bốn cung ảnh trong một vòng. Xoay cả vòng 90° ở slide sau, Morph quay giúp bạn.",
+      "en": "Four photo arcs in one ring. Turn the whole ring 90° on the next slide and Morph spins it."
+     },
+     "box": [
+      1120,
+      570,
+      700,
+      200
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "C9D3E3",
+     "line_spacing": 1.1
+    }
+   ]
+  },
+  {
+   "id": "wheel_2",
+   "background": "$navy",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "wheel",
+     "name": "wheel",
+     "center": [
+      600,
+      540
+     ],
+     "radius": 400,
+     "segments": 4,
+     "thickness": 0.46,
+     "gap": 3,
+     "rotate": -45,
+     "images": [
+      "art/props/photo_dawn.jpg",
+      "art/props/photo_day.jpg",
+      "art/props/photo_dusk.jpg",
+      "art/props/photo_night.jpg"
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "hub",
+     "shape": "circle",
+     "box": [
+      440,
+      380,
+      320,
+      320
+     ],
+     "fill": "$blue",
+     "text": "02",
+     "font": "display",
+     "size": 72,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "shape",
+     "name": "pointer",
+     "shape": "triangle",
+     "box": [
+      1018,
+      516,
+      44,
+      48
+     ],
+     "rotation": -90,
+     "fill": "$amber"
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 2",
+      "en": "Technique 2"
+     },
+     "box": [
+      1120,
+      270,
+      700,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$teal"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Bánh xe Morph",
+      "en": "Morph wheel"
+     },
+     "box": [
+      1110,
+      326,
+      720,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "text",
+     "name": "item",
+     "text": {
+      "vi": "Ban ngày",
+      "en": "Day"
+     },
+     "box": [
+      1120,
+      460,
+      700,
+      100
+     ],
+     "font": "heading",
+     "size": 36,
+     "bold": true,
+     "color": "$amber"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Bốn cung ảnh trong một vòng. Xoay cả vòng 90° ở slide sau, Morph quay giúp bạn.",
+      "en": "Four photo arcs in one ring. Turn the whole ring 90° on the next slide and Morph spins it."
+     },
+     "box": [
+      1120,
+      570,
+      700,
+      200
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "C9D3E3",
+     "line_spacing": 1.1
+    }
+   ]
+  },
+  {
+   "id": "orbit_1",
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "elements": [
+    {
+     "type": "orbit",
+     "name": "dial",
+     "center": [
+      960,
+      1760
+     ],
+     "radius": 1180,
+     "step": 19,
+     "start": 0,
+     "items": [
+      {
+       "vi": "Ý tưởng",
+       "en": "Idea"
+      },
+      {
+       "vi": "Phác thảo",
+       "en": "Sketch"
+      },
+      {
+       "vi": "Dựng",
+       "en": "Build"
+      },
+      {
+       "vi": "Duyệt",
+       "en": "Review"
+      },
+      {
+       "vi": "Trình chiếu",
+       "en": "Present"
+      }
+     ],
+     "active": 0,
+     "size": 24,
+     "active_size": 36,
+     "width": 420,
+     "color": "$muted",
+     "active_color": "$blue",
+     "fade_beyond": 45
+    },
+    {
+     "type": "shape",
+     "name": "arc",
+     "shape": "arc",
+     "box": [
+      -201,
+      599,
+      2322,
+      2322
+     ],
+     "adj": [
+      13800000,
+      18600000
+     ],
+     "line": "$line",
+     "line_width": 3
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 3",
+      "en": "Technique 3"
+     },
+     "box": [
+      460,
+      140,
+      1000,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Dòng thời gian vòng cung",
+      "en": "Curved dial timeline"
+     },
+     "box": [
+      360,
+      196,
+      1200,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "$navy",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Một câu nói lên điều khán giả cần nhớ.",
+      "en": "One sentence the audience must remember."
+     },
+     "box": [
+      400,
+      330,
+      1120,
+      160
+     ],
+     "font": "body",
+     "size": 26,
+     "color": "$muted",
+     "line_spacing": 1.1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "orbit_2",
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "elements": [
+    {
+     "type": "orbit",
+     "name": "dial",
+     "center": [
+      960,
+      1760
+     ],
+     "radius": 1180,
+     "step": 19,
+     "start": -19,
+     "items": [
+      {
+       "vi": "Ý tưởng",
+       "en": "Idea"
+      },
+      {
+       "vi": "Phác thảo",
+       "en": "Sketch"
+      },
+      {
+       "vi": "Dựng",
+       "en": "Build"
+      },
+      {
+       "vi": "Duyệt",
+       "en": "Review"
+      },
+      {
+       "vi": "Trình chiếu",
+       "en": "Present"
+      }
+     ],
+     "active": 1,
+     "size": 24,
+     "active_size": 36,
+     "width": 420,
+     "color": "$muted",
+     "active_color": "$blue",
+     "fade_beyond": 45
+    },
+    {
+     "type": "shape",
+     "name": "arc",
+     "shape": "arc",
+     "box": [
+      -201,
+      599,
+      2322,
+      2322
+     ],
+     "adj": [
+      13800000,
+      18600000
+     ],
+     "line": "$line",
+     "line_width": 3
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 3",
+      "en": "Technique 3"
+     },
+     "box": [
+      460,
+      140,
+      1000,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Dòng thời gian vòng cung",
+      "en": "Curved dial timeline"
+     },
+     "box": [
+      360,
+      196,
+      1200,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "$navy",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Vẽ khung từng cảnh trước khi mở PowerPoint.",
+      "en": "Frame each scene before opening PowerPoint."
+     },
+     "box": [
+      400,
+      330,
+      1120,
+      160
+     ],
+     "font": "body",
+     "size": 26,
+     "color": "$muted",
+     "line_spacing": 1.1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "odo_1",
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 2.0
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "plate",
+     "shape": "round",
+     "box": [
+      480,
+      330,
+      960,
+      320
+     ],
+     "fill": "$card",
+     "radius": 0.12,
+     "shadow": {
+      "blur": 40,
+      "dist": 12,
+      "alpha": 0.18
+     }
+    },
+    {
+     "type": "counter",
+     "name": "odo",
+     "value": "0000",
+     "pad": 4,
+     "box": [
+      500,
+      350,
+      920,
+      280
+     ],
+     "font": "display",
+     "size": 130,
+     "color": "$navy",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 4",
+      "en": "Technique 4"
+     },
+     "box": [
+      460,
+      110,
+      1000,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Đồng hồ số",
+      "en": "Odometer"
+     },
+     "box": [
+      460,
+      166,
+      1000,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "$navy",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Mỗi chữ số là một dải 0–9 được cắt. Đổi giá trị, Morph lăn số. (Số minh hoạ.)",
+      "en": "Each digit is a cropped 0–9 strip. Change the value and Morph rolls it. (Demo number.)"
+     },
+     "box": [
+      360,
+      690,
+      1200,
+      140
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "$muted",
+     "line_spacing": 1.1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "odo_2",
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 2.0
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "plate",
+     "shape": "round",
+     "box": [
+      480,
+      330,
+      960,
+      320
+     ],
+     "fill": "$card",
+     "radius": 0.12,
+     "shadow": {
+      "blur": 40,
+      "dist": 12,
+      "alpha": 0.18
+     }
+    },
+    {
+     "type": "counter",
+     "name": "odo",
+     "value": "2026",
+     "pad": 4,
+     "box": [
+      500,
+      350,
+      920,
+      280
+     ],
+     "font": "display",
+     "size": 130,
+     "color": "$navy",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 4",
+      "en": "Technique 4"
+     },
+     "box": [
+      460,
+      110,
+      1000,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Đồng hồ số",
+      "en": "Odometer"
+     },
+     "box": [
+      460,
+      166,
+      1000,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "$navy",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Mỗi chữ số là một dải 0–9 được cắt. Đổi giá trị, Morph lăn số. (Số minh hoạ.)",
+      "en": "Each digit is a cropped 0–9 strip. Change the value and Morph rolls it. (Demo number.)"
+     },
+     "box": [
+      360,
+      690,
+      1200,
+      140
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "$muted",
+     "line_spacing": 1.1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "collage",
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "elements": [
+    {
+     "type": "polaroid",
+     "name": "pol_a",
+     "src": "art/props/photo_dawn.jpg",
+     "box": [
+      930,
+      170,
+      440,
+      400
+     ],
+     "rotation": -7,
+     "caption": {
+      "vi": "Bình minh",
+      "en": "Dawn"
+     },
+     "caption_font": "heading"
+    },
+    {
+     "type": "polaroid",
+     "name": "pol_b",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      1330,
+      260,
+      440,
+      400
+     ],
+     "rotation": 5,
+     "caption": {
+      "vi": "Ban ngày",
+      "en": "Day"
+     },
+     "caption_font": "heading"
+    },
+    {
+     "type": "polaroid",
+     "name": "pol_c",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      1080,
+      560,
+      440,
+      400
+     ],
+     "rotation": -2,
+     "caption": {
+      "vi": "Đêm",
+      "en": "Night"
+     },
+     "caption_font": "heading"
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 5",
+      "en": "Technique 5"
+     },
+     "box": [
+      140,
+      290,
+      720,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Ảnh lấy liền & cánh hoa",
+      "en": "Polaroids & falling petals"
+     },
+     "box": [
+      130,
+      346,
+      740,
+      250
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "$navy"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Khung, ảnh và chú thích xoay cùng tâm. Cánh hoa rơi lặp suốt slide.",
+      "en": "Frame, photo and caption turn about one centre. Petals keep falling all slide."
+     },
+     "box": [
+      140,
+      610,
+      720,
+      200
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "$muted",
+     "line_spacing": 1.1
+    },
+    {
+     "type": "particles",
+     "name": "petal",
+     "src": "art/props/petal.png",
+     "count": 12,
+     "area": [
+      0,
+      -140,
+      1920,
+      160
+     ],
+     "size": [
+      28,
+      52
+     ],
+     "fall": [
+      160,
+      1250
+     ],
+     "duration": [
+      7,
+      12
+     ],
+     "seed": 4
+    }
+   ],
+   "animations": [
+    {
+     "targets": [
+      "pol_a",
+      "pol_a_img",
+      "pol_a_cap"
+     ],
+     "effect": "float_up",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "targets": [
+      "pol_b",
+      "pol_b_img",
+      "pol_b_cap"
+     ],
+     "effect": "float_up",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "targets": [
+      "pol_c",
+      "pol_c_img",
+      "pol_c_cap"
+     ],
+     "effect": "float_up",
+     "start": "after",
+     "duration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "portal",
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "portal",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      1170,
+      300,
+      480,
+      480
+     ],
+     "mask": "diamond",
+     "window": [
+      1170,
+      300,
+      480,
+      480
+     ],
+     "shadow": {
+      "blur": 50,
+      "dist": 14,
+      "alpha": 0.3
+     }
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 6",
+      "en": "Technique 6"
+     },
+     "box": [
+      140,
+      300,
+      820,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Cổng kim cương",
+      "en": "Diamond portal"
+     },
+     "box": [
+      130,
+      356,
+      860,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "$navy"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Ảnh bị cắt theo hình thoi. Slide sau phóng hình thoi phủ kín, ta bước vào cảnh mới.",
+      "en": "The photo is clipped to a diamond. The next slide blows it up past the edges and we step into the scene."
+     },
+     "box": [
+      140,
+      500,
+      820,
+      200
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "$muted",
+     "line_spacing": 1.1
+    }
+   ]
+  },
+  {
+   "id": "portal_in",
+   "transition": {
+    "type": "morph",
+    "duration": 1.8
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "portal",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      -580,
+      -1000,
+      3080,
+      3080
+     ],
+     "mask": "diamond",
+     "window": [
+      0,
+      0,
+      1920,
+      1080
+     ]
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Bước qua cổng",
+      "en": "Step through"
+     },
+     "box": [
+      260,
+      380,
+      1400,
+      190
+     ],
+     "font": "display",
+     "size": 72,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "text_gradient": "silver"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Chữ bạc dùng gradient nhiều điểm dừng.",
+      "en": "Silver lettering is a multi-stop gradient."
+     },
+     "box": [
+      360,
+      580,
+      1200,
+      76
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "E9ECFF",
+     "line_spacing": 1.1,
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "title",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.7
+    },
+    {
+     "target": "sub",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "wall_tilt",
+   "background": "$navy",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 7",
+      "en": "Technique 7"
+     },
+     "box": [
+      140,
+      100,
+      820,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$teal"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Bức tường 3D",
+      "en": "3-D wall"
+     },
+     "box": [
+      130,
+      156,
+      900,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "shape",
+     "name": "card_0",
+     "shape": "round",
+     "box": [
+      160,
+      360,
+      500,
+      520
+     ],
+     "radius": 0.06,
+     "gradient": [
+      "1D3A66",
+      "13294B",
+      90
+     ],
+     "line": "$teal",
+     "line_width": 2,
+     "line_alpha": 0.6,
+     "tilt3d": {
+      "lon": 335,
+      "lat": 8,
+      "fov": 50
+     },
+     "paragraphs": [
+      {
+       "text": {
+        "vi": "Mặt nạ",
+        "en": "Masks"
+       },
+       "size": 40,
+       "bold": true,
+       "font": "display",
+       "color": "FFFFFF"
+      },
+      {
+       "text": {
+        "vi": "Ảnh theo mọi hình",
+        "en": "Photos in any shape"
+       },
+       "size": 22,
+       "color": "C9D3E3"
+      }
+     ],
+     "valign": "middle",
+     "space_after": 8
+    },
+    {
+     "type": "shape",
+     "name": "card_1",
+     "shape": "round",
+     "box": [
+      720,
+      360,
+      500,
+      520
+     ],
+     "radius": 0.06,
+     "gradient": [
+      "1D3A66",
+      "13294B",
+      90
+     ],
+     "line": "$teal",
+     "line_width": 2,
+     "line_alpha": 0.6,
+     "tilt3d": {
+      "lon": 335,
+      "lat": 8,
+      "fov": 50
+     },
+     "paragraphs": [
+      {
+       "text": {
+        "vi": "Morph",
+        "en": "Morph"
+       },
+       "size": 40,
+       "bold": true,
+       "font": "display",
+       "color": "FFFFFF"
+      },
+      {
+       "text": {
+        "vi": "Đổi slide, đồ vật tự bay",
+        "en": "Objects fly between slides"
+       },
+       "size": 22,
+       "color": "C9D3E3"
+      }
+     ],
+     "valign": "middle",
+     "space_after": 8
+    },
+    {
+     "type": "shape",
+     "name": "card_2",
+     "shape": "round",
+     "box": [
+      1280,
+      360,
+      500,
+      520
+     ],
+     "radius": 0.06,
+     "gradient": [
+      "1D3A66",
+      "13294B",
+      90
+     ],
+     "line": "$teal",
+     "line_width": 2,
+     "line_alpha": 0.6,
+     "tilt3d": {
+      "lon": 335,
+      "lat": 8,
+      "fov": 50
+     },
+     "paragraphs": [
+      {
+       "text": {
+        "vi": "Hạt",
+        "en": "Particles"
+       },
+       "size": 40,
+       "bold": true,
+       "font": "display",
+       "color": "FFFFFF"
+      },
+      {
+       "text": {
+        "vi": "Rơi, trôi, xoay lặp",
+        "en": "Fall, drift, spin loops"
+       },
+       "size": 22,
+       "color": "C9D3E3"
+      }
+     ],
+     "valign": "middle",
+     "space_after": 8
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Camera 3D (lat/lon) trên từng khối; Morph chuyển góc nhìn mượt.",
+      "en": "A 3-D camera (lat/lon) on each block; Morph eases the angle."
+     },
+     "box": [
+      140,
+      920,
+      1640,
+      70
+     ],
+     "font": "body",
+     "size": 20,
+     "color": "C9D3E3",
+     "line_spacing": 1.1
+    }
+   ]
+  },
+  {
+   "id": "wall_flat",
+   "background": "$navy",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Kỹ thuật 7",
+      "en": "Technique 7"
+     },
+     "box": [
+      140,
+      100,
+      820,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$teal"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Bức tường 3D",
+      "en": "3-D wall"
+     },
+     "box": [
+      130,
+      156,
+      900,
+      130
+     ],
+     "font": "display",
+     "size": 48,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "shape",
+     "name": "card_0",
+     "shape": "round",
+     "box": [
+      160,
+      360,
+      500,
+      520
+     ],
+     "radius": 0.06,
+     "gradient": [
+      "1D3A66",
+      "13294B",
+      90
+     ],
+     "line": "$teal",
+     "line_width": 2,
+     "line_alpha": 0.6,
+     "tilt3d": null,
+     "paragraphs": [
+      {
+       "text": {
+        "vi": "Mặt nạ",
+        "en": "Masks"
+       },
+       "size": 40,
+       "bold": true,
+       "font": "display",
+       "color": "FFFFFF"
+      },
+      {
+       "text": {
+        "vi": "Ảnh theo mọi hình",
+        "en": "Photos in any shape"
+       },
+       "size": 22,
+       "color": "C9D3E3"
+      }
+     ],
+     "valign": "middle",
+     "space_after": 8
+    },
+    {
+     "type": "shape",
+     "name": "card_1",
+     "shape": "round",
+     "box": [
+      720,
+      360,
+      500,
+      520
+     ],
+     "radius": 0.06,
+     "gradient": [
+      "1D3A66",
+      "13294B",
+      90
+     ],
+     "line": "$teal",
+     "line_width": 2,
+     "line_alpha": 0.6,
+     "tilt3d": null,
+     "paragraphs": [
+      {
+       "text": {
+        "vi": "Morph",
+        "en": "Morph"
+       },
+       "size": 40,
+       "bold": true,
+       "font": "display",
+       "color": "FFFFFF"
+      },
+      {
+       "text": {
+        "vi": "Đổi slide, đồ vật tự bay",
+        "en": "Objects fly between slides"
+       },
+       "size": 22,
+       "color": "C9D3E3"
+      }
+     ],
+     "valign": "middle",
+     "space_after": 8
+    },
+    {
+     "type": "shape",
+     "name": "card_2",
+     "shape": "round",
+     "box": [
+      1280,
+      360,
+      500,
+      520
+     ],
+     "radius": 0.06,
+     "gradient": [
+      "1D3A66",
+      "13294B",
+      90
+     ],
+     "line": "$teal",
+     "line_width": 2,
+     "line_alpha": 0.6,
+     "tilt3d": null,
+     "paragraphs": [
+      {
+       "text": {
+        "vi": "Hạt",
+        "en": "Particles"
+       },
+       "size": 40,
+       "bold": true,
+       "font": "display",
+       "color": "FFFFFF"
+      },
+      {
+       "text": {
+        "vi": "Rơi, trôi, xoay lặp",
+        "en": "Fall, drift, spin loops"
+       },
+       "size": 22,
+       "color": "C9D3E3"
+      }
+     ],
+     "valign": "middle",
+     "space_after": 8
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Camera 3D (lat/lon) trên từng khối; Morph chuyển góc nhìn mượt.",
+      "en": "A 3-D camera (lat/lon) on each block; Morph eases the angle."
+     },
+     "box": [
+      140,
+      920,
+      1640,
+      70
+     ],
+     "font": "body",
+     "size": 20,
+     "color": "C9D3E3",
+     "line_spacing": 1.1
+    }
+   ]
+  },
+  {
+   "id": "kinetic",
+   "background": "$navy",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "ghost",
+     "text": "MORPH",
+     "box": [
+      -40,
+      120,
+      2000,
+      420
+     ],
+     "font": "display",
+     "size": 230,
+     "bold": true,
+     "align": "center",
+     "color": "$blue",
+     "text_alpha": 0.3,
+     "check_fit": false
+    },
+    {
+     "type": "path",
+     "name": "wave",
+     "preset": "wave_band",
+     "box": [
+      -40,
+      820,
+      2000,
+      300
+     ],
+     "amp": 0.18,
+     "waves": 1.3,
+     "fill": "$blue",
+     "alpha": 0.45
+    },
+    {
+     "type": "image",
+     "name": "spark",
+     "src": "art/props/spark.png",
+     "box": [
+      180,
+      760,
+      70,
+      70
+     ]
+    },
+    {
+     "type": "text",
+     "name": "quote",
+     "text": {
+      "vi": "Đừng trình chiếu ==thông tin==. Hãy dẫn khán giả ==đi qua== nó.",
+      "en": "Don't show ==information==. Walk the audience ==through== it."
+     },
+     "box": [
+      200,
+      320,
+      1520,
+      420
+     ],
+     "font": "display",
+     "size": 52,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center",
+     "accent_color": "$amber",
+     "line_spacing": 1.0
+    },
+    {
+     "type": "image",
+     "name": "brush",
+     "src": "art/props/brush_wipe.png",
+     "box": [
+      -2700,
+      -210,
+      2600,
+      1500
+     ]
+    }
+   ],
+   "animations": [
+    {
+     "target": "quote",
+     "effect": "word_by_word",
+     "start": "after",
+     "duration": 0.5,
+     "step": 0.22
+    },
+    {
+     "target": "spark",
+     "effect": "path",
+     "start": "with",
+     "duration": 6,
+     "points": [
+      [
+       400,
+       -260
+      ],
+      [
+       900,
+       -40
+      ],
+      [
+       1350,
+       -300
+      ],
+      [
+       1560,
+       -60
+      ]
+     ],
+     "loop": true,
+     "autorev": true
+    }
+   ]
+  },
+  {
+   "id": "wipe",
+   "chrome": false,
+   "background": "$navy",
+   "transition": {
+    "type": "morph",
+    "duration": 1.1,
+    "advance": 0.0,
+    "click": false
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "brush",
+     "src": "art/props/brush_wipe.png",
+     "box": [
+      -340,
+      -210,
+      2600,
+      1500
+     ]
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "chrome": false,
+   "scene": "ed",
+   "transition": {
+    "type": "morph",
+    "duration": 1.3
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "brush",
+     "src": "art/props/brush_wipe.png",
+     "box": [
+      1960,
+      -210,
+      2600,
+      1500
+     ]
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": {
+      "vi": "Hết phần trình diễn",
+      "en": "End of the tour"
+     },
+     "box": [
+      140,
+      280,
+      900,
+      54
+     ],
+     "font": "label",
+     "size": 16,
+     "bold": true,
+     "tracking": 4,
+     "caps": true,
+     "color": "$blue"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": {
+      "vi": "Giờ đến lượt ==câu chuyện của bạn==",
+      "en": "Now it's ==your story's== turn"
+     },
+     "box": [
+      130,
+      336,
+      1080,
+      310
+     ],
+     "font": "display",
+     "size": 60,
+     "bold": true,
+     "color": "$navy"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": {
+      "vi": "Mỗi slide ở đây là một khối dựng sẵn trong storyboard JSON.",
+      "en": "Every slide here is a ready-made block in the storyboard JSON."
+     },
+     "box": [
+      140,
+      660,
+      940,
+      140
+     ],
+     "font": "body",
+     "size": 22,
+     "color": "$muted",
+     "line_spacing": 1.1
+    },
+    {
+     "type": "qr",
+     "name": "qr",
+     "data": "https://example.com/your-link",
+     "box": [
+      1440,
+      380,
+      300,
+      300
+     ],
+     "color": "$navy"
+    },
+    {
+     "type": "text",
+     "name": "qr_cap",
+     "text": {
+      "vi": "Thay bằng liên kết của bạn",
+      "en": "Replace with your link"
+     },
+     "box": [
+      1340,
+      700,
+      500,
+      64
+     ],
+     "font": "body",
+     "size": 16,
+     "color": "$muted",
+     "line_spacing": 1.1,
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "title",
+     "effect": "rise",
+     "start": "after",
+     "delay": 0.2,
+     "duration": 0.7
+    },
+    {
+     "target": "qr",
+     "effect": "pop",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  }
+ ]
+}
