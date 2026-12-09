@@ -1,7 +1,7 @@
 {
   "name": "cinematic-slides",
   "displayName": "Cinematic Slides",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Builds cinematic, animated PowerPoint (.pptx) decks with native Morph and animations: fly-through intros, gate openings, ink wipes, photo wheels, odometers, quizzes and menus, in Vietnamese, English or both. Also animates decks you already have.",
   "author": {
     "name": "Hieu Minh Ngo (Hieupc)",
