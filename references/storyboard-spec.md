@@ -133,7 +133,8 @@ color, alpha}, `text_alpha`, `text_gradient` (`"gold"`, `"silver"`, `"chrome"`,
 `"rose_gold"`, or `["$gold_light", "$gold", 90]`: metallic and gradient lettering),
 `text_outline` (`{"color": "$accent", "width": 2, "alpha": 0.5, "hollow": true}`;
 hollow = outline only; LibreOffice previews show outlines filled), `inset` (inner
-margin px), `check_fit` (false to skip the warning). `accent_color`,
+margin px), `check_fit` (false to skip the warning), `orphans` (true to leave a
+one-word last line out of the build's list, for text where it is meant). `accent_color`,
 `bullet_color`, `text_gradient`, `text_outline`, `caps` and `alpha` also work per
 paragraph. Avoid `text_alpha` together with `tracking` on short labels: LibreOffice
 previews drop their last word (PowerPoint is fine).
@@ -208,7 +209,7 @@ on the next slide and Morph animates the change.
 | `split` | NAME_a, NAME_b | `src` (one image cut in two) or `src_a` + `src_b` (two leaves), `box` (default the slide), `axis` (`h` = left/right doors, `v` = top/bottom), `open` (0 closed .. 1 off-slide), `margin` |
 | `qr` | NAME | `data` (a URL), `box`, `color`, `bg` ("none" = transparent), `border` (needs the `qrcode` Python package) |
 | `spotlight` | NAME | `hole` [x,y,w,h], `shape` (`round`, `pill`, `ellipse`, `rect`), `radius` (0.12), `color` ("000000"), `alpha` (0.62), `margin` ([2100, 1300] px of cover around the hole), `line`, `line_width`, `soft_edge` |
-| `searchlight` | NAME, NAME_beam | `apex` [x,y], `angle` (beam direction, degrees clockwise from 3 o'clock; 180 = left), `spread` (28), `radius` (2600), `color`, `alpha` (1), `beam` (tint colour for the lit wedge), `beam_alpha` (0.14), `soft_edge` |
+| `searchlight` | NAME, NAME_beam | `apex` [x,y], `angle` (beam direction, degrees clockwise from 3 o'clock; 180 = left), `spread` (28), `radius` (2600), `color`, `alpha` (1), `beam` (tint colour for the lit wedge), `beam_alpha` (0.14), `soft_edge`. The builder warns when the beam lights only part of a cut-out image placed before it |
 | `branches` | NAME_hub, NAME_ring, NAME_line_i, NAME_badge_i, NAME_card_i (+ build animations) | `hub` [x,y], `hub_radius` (150), `title`, `hub_fill`, `hub_color`, `hub_size`, `items` (strings or {title, text}), `area` [x,y,w,h] for badges and cards, `colors`, `curve` (`smooth`, `elbow`), `fan` (degrees the lines spread at the hub, 55), `line_width`, `line_end`, `badge` (76), `card_height`, `card_shape` (`pill`), `card_fill` (`$card`), `title_size`, `text_size`, `ring` (true), `animate` (false) |
 
 Particles get looping drift and spin animations that start with the slide;

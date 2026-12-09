@@ -5,13 +5,17 @@
 
 Positions are px on a 1920x1080 design grid; font sizes are pt (a 1920-px-wide
 slide is 960 pt wide, so 1 px = 0.5 pt). See references/storyboard-spec.md.
-Prints warnings for text that will not fit its box; fix those before delivery.
+Prints warnings for text that will not fit its box, for searchlight beams that
+cut a figure in two and for cut-outs whose faint background would show as a
+box (fix those before delivery), then lists paragraphs that end on a one-word
+line (fix those in titles, headers, labels and chips).
 
     python build_deck.py storyboard.json --lang en        # one language of a bilingual storyboard
     python build_deck.py storyboard.json --lang all       # every language: NAME_VI.pptx, NAME_EN.pptx
 """
 import argparse
 import json
+import math
 import os
 import re
 import shutil
@@ -20,6 +24,7 @@ import sys
 import tempfile
 
 from lxml import etree
+import numpy as np
 from PIL import Image, ImageFont
 from pptx import Presentation
 from pptx.dml.color import RGBColor
@@ -77,6 +82,10 @@ MULTI_ADJ = {"blockArc", "pie", "arc", "chord", "round2SameRect", "snip2SameRect
 
 WARNINGS = []
 DEFAULT_LANG = ["vi-VN"]
+FIT_SLACK = 1.0         # share of the box width a line may fill (wraps match LibreOffice at 1.0)
+FIT_TOLERANCE = 1.10    # free text (no card under it) may run this far past its invisible box
+FIT_PENDING = []        # text blocks of the slide being built, judged when it is complete
+ORPHANS = []            # one-word last lines, listed after the warnings
 
 
 def warn(msg):
@@ -346,6 +355,35 @@ def _font_file(family, bold, italic):
         return None
 
 
+_PITCH = {}
+
+
+def _line_pitch(path):
+    """Single line spacing as a multiple of the font size, the way LibreOffice
+    sets it: the OS/2 typo ascender - descender + line gap, at least 1.2. Most
+    fonts come out at 1.2; Vietnamese fonts with tall diacritics (Be Vietnam Pro
+    1.27, Chakra Petch 1.3) need more, which is what lets a full card overflow."""
+    if path not in _PITCH:
+        r = 1.2
+        try:
+            import struct
+            with open(path, "rb") as fh:
+                data = fh.read()
+            n = struct.unpack(">H", data[4:6])[0]
+            tables = {}
+            for k in range(n):
+                tag, _, off, ln = struct.unpack(">4sIII", data[12 + 16 * k:28 + 16 * k])
+                tables[tag] = off
+            upm = struct.unpack(">H", data[tables[b"head"] + 18:tables[b"head"] + 20])[0]
+            o = tables[b"OS/2"]
+            asc, desc, gap = struct.unpack(">hhh", data[o + 68:o + 74])
+            r = max(1.2, (asc - desc + gap) / float(upm))
+        except Exception:  # noqa: BLE001
+            pass
+        _PITCH[path] = r
+    return _PITCH[path]
+
+
 def geom_inset(kind, box, radius=None):
     """Text-rectangle inset (px) that a preset shape adds inside its outline."""
     w, h = box[2], box[3]
@@ -367,13 +405,16 @@ def geom_inset(kind, box, radius=None):
 
 
 def _fit_check(spec, paras, family_of, box, label):
-    """Estimate wrapped height with the real font; warn when it overflows."""
+    """Estimate wrapped height with the real font; warn when it overflows or a
+    paragraph ends on a one-word line. Bullets take their indent out of the
+    width, and lines are as far apart as the font's own metrics say (see
+    _line_pitch); with both, wraps and heights match LibreOffice's renders."""
     gx, gy = spec.get("_geom_inset", (0.0, 0.0))
     ins = spec.get("inset")
     lr = INSET_LR if ins is None else ins
     tb = INSET_TB if ins is None else ins / 2
-    w = box[2] - 2 * (lr + gx)
-    total = 2 * (tb + gy)
+    w0 = box[2] - 2 * (lr + gx)
+    total = 0.0
     nlines = 0
     for p in paras:
         size = p.get("size", spec.get("size", 24))
@@ -386,28 +427,76 @@ def _fit_check(spec, paras, family_of, box, label):
         f = ImageFont.truetype(path, max(4, int(round(px))))
         trk = (p.get("tracking") or spec.get("tracking") or 0) * 2.0     # pt -> px per character
         caps = p.get("caps", spec.get("caps"))
+        w = w0 - (size * 2.8 if p.get("bullet", spec.get("bullet")) else 0)   # bullet indent: size x 1.4 pt
+        w *= FIT_SLACK
 
         def width(t):
             return f.getlength(t.upper() if caps else t) + trk * len(t)
         text = re.sub(r"\*\*|==", "", p.get("text", ""))
-        words = text.split(" ")
-        lines, cur = 1, ""
-        for wd in words:
-            trial = (cur + " " + wd).strip()
-            if width(trial) <= w or not cur:
-                if width(wd) > w:
-                    warn("%s: word %r is wider than its box (%d px > %d px)" % (label, wd, width(wd), w))
-                cur = trial
-            else:
-                lines += 1
-                cur = wd
+        lines = 0
+        for part in text.split("\n"):
+            words = [wd for wd in part.split(" ") if wd]
+            n, cur, last = 1, "", []
+            for wd in words:
+                trial = (cur + " " + wd).strip()
+                if width(trial) <= w or not cur:
+                    if width(wd) > w:
+                        warn("%s: word %r is wider than its box (%d px > %d px)" % (label, wd, width(wd), w))
+                    cur = trial
+                    last.append(wd)
+                else:
+                    n += 1
+                    cur, last = wd, [wd]
+            lines += n
+            if n > 1 and len(last) == 1 and len(words) > 2 and p.get("orphans") is not True \
+                    and spec.get("orphans") is not True:
+                ORPHANS.append("%s: %r" % (label, last[0]))
         ls = p.get("line_spacing", spec.get("line_spacing", 1.0))
-        lh = 1.2 * px     # PowerPoint and LibreOffice lay single spacing at 1.2 x size whatever the font
+        pitch = _line_pitch(path) * px * ls
         nlines += lines
-        total += lines * lh * ls + p.get("space_after", spec.get("space_after", 0)) * 2
-    if total > box[3] * 1.15 + 4:
-        warn("%s: %d line(s) of text need about %d px but the box is %d px tall (shorten, shrink or enlarge)"
-             % (label, nlines, total, box[3]))
+        # the glyphs of a block span its line pitches plus about 1.2 x size for the last line
+        total += (lines - 1) * pitch + 1.2 * px * min(1.0, ls) + p.get("space_after", spec.get("space_after", 0)) * 2
+    # judged once the whole slide is placed, against the card the text sits on
+    FIT_PENDING.append({"label": label, "need": total, "lines": nlines, "box": list(box),
+                        "top": tb + gy, "valign": spec.get("valign", "top")})
+
+
+def _visible(spec):
+    """A shape you can see the edge of: filled, outlined or shaded."""
+    return spec.get("type", "text") == "shape" and spec.get("shape", "rect") != "line" and (
+        spec.get("fill") not in (None, "none") or bool(spec.get("gradient")) or bool(spec.get("line")))
+
+
+def _fit_judge(entries, shapes):
+    """Text overflows when its last line runs past the card it sits on (its own
+    shape, or the smallest filled or outlined shape under it). Text on nothing
+    may run a little past its invisible box before anything shows."""
+    for e in entries:
+        x, y, w, h = e["box"]
+        need = e["need"]
+        if e["valign"] == "middle":
+            bottom = y + (h - need) / 2 + need
+        elif e["valign"] == "bottom":
+            bottom = y + h - e["top"]
+        else:
+            bottom = y + e["top"] + need
+        card = None
+        if e.get("self_visible"):
+            card = (x, y, w, h)
+        else:
+            for k, (cx, cy, cw, ch) in shapes:
+                # a card holds the text box: around its sides and top, and down to at least 90% of its height
+                if k < e["i"] and cx <= x + 4 and cx + cw >= x + w - 4 and cy <= y + 4 and cy + ch >= y + h * 0.9:
+                    if card is None or cw * ch < card[2] * card[3]:
+                        card = (cx, cy, cw, ch)
+        if card is not None:
+            over = bottom - (card[1] + card[3])
+            if over > 4:
+                warn("%s: %d line(s) of text run about %d px past the bottom of %s (shorten, shrink or enlarge)"
+                     % (e["label"], e["lines"], over, "its shape" if e.get("self_visible") else "the card under it"))
+        elif bottom - y > h * FIT_TOLERANCE + 4:
+            warn("%s: %d line(s) of text need about %d px but the box is %d px tall (shorten, shrink or enlarge)"
+                 % (e["label"], e["lines"], bottom - y, h))
 
 
 def _style_run(run, rs, spec, p, preset, fonts_override):
@@ -496,6 +585,85 @@ def fill_text(shape, spec, preset, fonts_override, box, label):
         _fit_check(spec, paras, lambda p: font_family(p.get("font", spec.get("font", "body")), preset,
                                                       fonts_override), box, label)
 
+
+
+# --------------------------------------------------------------------------
+# picture checks: cut-out edges and searchlight coverage
+# --------------------------------------------------------------------------
+_ALPHA = {}
+
+
+def _alpha(path):
+    """Alpha channel of a picture as a numpy array, or None if it has none."""
+    if path not in _ALPHA:
+        a = None
+        try:
+            with Image.open(path) as im:
+                if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+                    a = np.asarray(im.convert("RGBA"))[..., 3]
+        except Exception:  # noqa: BLE001
+            a = None
+        _ALPHA[path] = a
+    return _ALPHA[path]
+
+
+_HAZE_SEEN = set()
+
+
+def _haze_check(path, label):
+    """A cut-out whose 'empty' area is still faintly opaque shows as a box once it
+    sits on a coloured, lit or photo area. Flag it once per file."""
+    a = _alpha(path)
+    if a is None or path in _HAZE_SEEN:
+        return
+    _HAZE_SEEN.add(path)
+    h, w = a.shape
+    r = max(2, int(min(h, w) * 0.02))
+    ring = np.concatenate([a[:r].ravel(), a[-r:].ravel(), a[:, :r].ravel(), a[:, -r:].ravel()])
+    if (ring == 255).mean() > 0.5:          # an opaque picture, not a cut-out
+        return
+    haze = ((a > 0) & (a < 24)).mean()
+    if (ring > 0).mean() > 0.5 and haze > 0.2:
+        warn("%s: %s has a faint, nearly transparent background (alpha 1-23 on %d%% of its pixels, up to "
+             "its edges), which shows as a box on lit or coloured areas; clean it with "
+             "scripts/clean_alpha.py and rebuild" % (label, os.path.basename(path), round(haze * 100)))
+
+
+def _beam_coverage(beam, path, box):
+    """Share of a cut-out's visible pixels that fall inside a searchlight beam."""
+    a = _alpha(path)
+    if a is None:
+        return None
+    h, w = a.shape
+    step = max(1, int(max(h, w) / 90))
+    ys, xs = np.mgrid[0:h:step, 0:w:step]
+    m = a[ys, xs] > 60
+    if not m.any():
+        return None
+    px = box[0] + xs[m] / w * box[2]
+    py = box[1] + ys[m] / h * box[3]
+    ang = math.radians(beam["angle"])
+    ux, uy = math.cos(ang), math.sin(ang)
+    vx, vy = px - beam["apex"][0], py - beam["apex"][1]
+    along = vx * ux + vy * uy
+    perp = np.abs(vx * uy - vy * ux)
+    inside = (along > 0) & (perp <= along * math.tan(math.radians(beam["spread"] / 2)))
+    return float(inside.mean())
+
+
+def _searchlight_check(placed, beams, label_of):
+    """Warn when a searchlight cone cuts through a cut-out figure under it: lit
+    on one side, dark on the other. A figure should be in the beam or out of it."""
+    for bz, beam, blabel in beams:
+        for z, path, box, label in placed:
+            if z > bz:
+                continue                    # drawn above the dark cover: never dimmed
+            cov = _beam_coverage(beam, path, box)
+            if cov is not None and 0.02 < cov < 0.98:
+                warn("%s: the searchlight %s lights only %d%% of %s; part of the figure sits in the dark. "
+                     "Aim the beam at it (raise the apex, widen the spread, move the figure) so it lights "
+                     "the whole figure, or keep the figure out of the beam"
+                     % (label_of, blabel, round(cov * 100), label))
 
 # --------------------------------------------------------------------------
 # elements
@@ -911,7 +1079,10 @@ def build(sb_path, out_path, lang=None):
                 pic.name = "!!" + l["id"]
                 names[l["id"]] = pic
         # elements
+        placed, beams = [], []      # cut-outs and searchlight covers, for the coverage check
+        cards, fits = [], []        # visible shapes and text blocks, for the overflow check
         for i, el in enumerate(sp.get("elements", [])):
+            del FIT_PENDING[:]
             label = "slide %d (%s) %s" % (n, sid, el.get("name", el.get("type", "?") + str(i)))
             box = el.get("box", [0, 0, GW, GH])
             if "depth" in el:
@@ -922,8 +1093,14 @@ def build(sb_path, out_path, lang=None):
             t = el.get("type", "text")
             if t == "image":
                 shp = add_image(slide, el, box, base, preset)
+                ipath = _resolve(base, el["src"])
+                _haze_check(ipath, label)
+                if not any(el.get(k) for k in ("rotation", "crop", "window", "fit", "mask", "flip")):
+                    placed.append((i, ipath, _img_box(ipath, box), el.get("name", os.path.basename(ipath))))
             elif t == "shape":
                 shp = add_shape(slide, el, box, preset, fonts_override, label)
+                if el.get("_beam"):
+                    beams.append((i, el["_beam"], el.get("name", "beam")))
             elif t == "text":
                 shp = add_text(slide, el, box, preset, fonts_override, label)
             elif t == "path":
@@ -933,6 +1110,11 @@ def build(sb_path, out_path, lang=None):
                 el = dict(el, _media_ms=ms)
             else:
                 raise SystemExit("%s: unknown element type %r" % (label, t))
+            for e in FIT_PENDING:
+                e.update(i=i, self_visible=_visible(el))
+                fits.append(e)
+            if _visible(el) and not el.get("rotation"):
+                cards.append((i, list(box)))
             nm = el.get("name")
             shp.name = ("!!" + nm) if nm else "%s %d" % (t, i + 1)
             if nm:
@@ -947,6 +1129,9 @@ def build(sb_path, out_path, lang=None):
                 pending_links.append((shp, el["link"]))
             if t == "video":
                 sp.setdefault("_media", []).append((shp, el))
+        if beams and placed:
+            _searchlight_check(placed, beams, "slide %d (%s)" % (n, sid))
+        _fit_judge(fits, cards)
         # transition
         tr = sp.get("transition")
         if tr:
@@ -1012,6 +1197,7 @@ def main():
     failed = False
     for lg, path in jobs:
         del WARNINGS[:]
+        del ORPHANS[:]
         build(a.storyboard, path, lg)
         print("built", path, "(%.1f MB)" % (os.path.getsize(path) / 1e6))
         if WARNINGS:
@@ -1020,7 +1206,12 @@ def main():
             for w in WARNINGS:
                 print("  -", w)
         else:
-            print("no text-fit warnings")
+            print("no warnings (text fit, searchlight coverage, cut-out edges)")
+        if ORPHANS:
+            print("ONE-WORD LAST LINES (%d): reword titles, headers, labels and chips that end on a single "
+                  "word, or change their size or box; body text may keep them:" % len(ORPHANS))
+            for o in ORPHANS:
+                print("  -", o)
     if failed:
         print("\nFix every warning, rebuild, then run check_deck.py.")
     return 0

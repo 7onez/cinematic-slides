@@ -56,7 +56,10 @@ clip. Add any missing package with the environment's own package manager.
      brush and cloud wipes, torn sheet, film strip, hazard tape, petal, leaf,
      spark, four demo photos for placeholders).
    - The person's images: cut out with `python $S/art.py cutout in.png out.png --mode flood --trim`
-     (modes: flood, ink, glow, chroma).
+     (modes: flood, ink, glow, chroma). Cut-outs from any tool often keep a
+     faint, nearly transparent background: invisible on black, a visible box on
+     a lit beam, a card or a photo. `python $S/clean_alpha.py out.png` removes
+     it (the builder names the files that need it).
    - Hero art (characters, landmarks, props): generate with whatever image tool
      the session has (a connector in Claude, image generation in ChatGPT/Codex),
      one subject per image on a flat background, then cut out.
@@ -72,17 +75,28 @@ clip. Add any missing package with the environment's own package manager.
    `grow_turn`, `letter_rise`, `teeter`, `blink`, `flash_color` and the motion
    paths `arc`, `circle_path`, `zigzag`, `wave`, `figure8` are in the spec's
    Animations table), then `python $S/build_deck.py work/storyboard.json -o work/deck/<Name>.pptx`
-   (`--lang all` for every language). Fix every text-fit warning (shorten,
-   shrink or enlarge the box; boxes need about size × 2.4 px per line plus 15)
-   and rebuild.
-6. **Check.** `python $S/check_deck.py work/deck/<Name>.pptx --out work/check`
+   (`--lang all` for every language). Fix every warning and rebuild. The
+   builder measures text with the real fonts (bullet indents included; lines
+   are about size × 2.4 px apart, more for fonts with tall diacritics: Be
+   Vietnam Pro 2.55, Chakra Petch 2.6) and warns when text runs past the card
+   it sits on, when a `searchlight` beam lights only part of a cut-out figure
+   under it, and when a cut-out has a faint box around it. It then lists
+   paragraphs that end on a one-word line: reword those in titles, headers,
+   labels and chips (a Vietnamese word split from its pair, such as "phân /
+   loại", reads badly); body text may keep them.
+6. **Check.** `python $S/check_deck.py work/deck/<Name>.pptx --out work/check --slides <every new or changed slide, e.g. 1-3,22-23>`
    for each language. It must print OK. Fix every WARNING too, or say why it is
    meant: read `work/check/morph_map.md`, which lists for each Morph slide what
    moves, what fades out and what fades in, and flags entrances on objects that
    should glide, loops on auto-advancing slides, macro pieces whose count changes
    between keyframes, duplicate `!!` names and slides over ~25 objects. Then
    open `work/check/contact.png` with
-   your image-viewing tool and go through the QA list below. Renders show each slide's end state (all animated
+   your image-viewing tool and go through the QA list below. The contact sheet is
+   too small to show text running past a card, a one-word last line, a figure
+   half outside a beam or a faint box around a cut-out, so also open every
+   render in `work/check/zoom/` (the `--slides` list, at 110 dpi) before saying
+   the deck is done; "no warnings" from the builder is not enough on its own.
+   Renders show each slide's end state (all animated
    objects visible, Morph not played); LibreOffice draws `tilt3d` flat and text
    outlines filled, so judge those from the XML settings, not the render.
 6b. **Film clips (optional).** For effects PowerPoint can't draw (particle
@@ -94,8 +108,12 @@ clip. Add any missing package with the environment's own package manager.
    loops with ffmpeg. Label simulations ("Motion illustration"). Use the clip's
    real layout (gate positions, safe areas) to place labels over it.
 7. **Deliver.** Zip the .pptx with its `fonts/` folder and send it. Tell the person:
-   install the fonts first (or, on Windows, File › Options › Save › Embed fonts
-   before sharing the file); start the slideshow from slide 1 because the intro
+   install the fonts first, on their own computer and on the one that will
+   present (a venue's or organiser's machine), then turn on embedding before
+   sending the file on (Windows: File › Options › Save › Embed fonts in the
+   file; Mac: PowerPoint › Preferences › Save). If a screenshot they send shows
+   a different typeface from the renders, the fonts are not installed there.
+   Also tell them: start the slideshow from slide 1 because the intro
    auto-advances; Morph needs PowerPoint 2019 or later. For a deck that matters
    (a keynote, a client) and a person on Windows, also send
    `scripts/powerpoint_check.ps1` and `work/check/manifest.json` and ask them to
@@ -167,6 +185,17 @@ Keep their wording, layout and brand; the deck stays theirs.
 - Covers: `spotlight` and `searchlight` reach past every slide edge on every
   keyframe (no lit corner); keep the hole size or the beam `spread` the same on
   paired slides so Morph slides or turns them instead of reshaping them.
+- Beams: every cut-out figure under a `searchlight` is lit whole or left dark
+  on every keyframe, never cut by the beam's edge (the builder warns with the
+  share lit). A low apex beside the figures cuts them diagonally; put the apex
+  high above them (y about -350), widen the `spread` (30-40) and aim at each
+  figure's centre, keeping figures about 500 px apart so the beam lights one
+  at a time.
+- Cut-outs: no faint box around a figure on a lit, coloured or photo area
+  (`clean_alpha.py`).
+- Text: nothing runs past its card or touches its border; no one-word last
+  line in a title, header, label or chip; the boxes in one row break their
+  titles into the same number of lines.
 - Facts: every number is sourced or marked as a demo/placeholder.
 
 ## Rules that keep the motion working
@@ -195,6 +224,8 @@ Keep their wording, layout and brand; the deck stays theirs.
 
 - `scripts/build_deck.py`: storyboard JSON → .pptx (parallax camera, languages,
   brand, chrome, masks and windows, 3-D tilt, freeform paths, text-fit warnings)
+- `scripts/clean_alpha.py`: removes the faint, nearly transparent background
+  that cut-outs keep, which shows as a box on a beam, card or photo
 - `scripts/macros.py`: photo_strips, wheel, orbit, counter, particles, polaroid,
   split, qr, spotlight, searchlight, branches and path presets (expanded by the
   builder)

@@ -442,7 +442,8 @@ def searchlight(el, ctx):
         out.append(b)
     e = {"type": "shape", "shape": "pie", "name": name, "box": list(box), "rotation": ang,
          "adj": [int(s / 2 * 60000), int((360 - s / 2) * 60000)],
-         "fill": el.get("color", "000000"), "alpha": el.get("alpha", 1.0)}
+         "fill": el.get("color", "000000"), "alpha": el.get("alpha", 1.0),
+         "_beam": {"apex": [ax, ay], "angle": ang, "spread": s}}   # read by the builder's coverage check
     out.append(_copy_style(el, e, STYLE_KEYS + ("gradient",)))
     return out, []
 
