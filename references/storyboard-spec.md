@@ -180,7 +180,9 @@ the background; 60-120 for a big photo on black).
 ### video
 `src` (.mp4, H.264), `poster` (optional; otherwise a frame at 1 s), `autoplay`
 (default true), `loop` (true), `mute` (true), `volume` (0-100). Autoplay videos
-start with the slide.
+start with the slide and never hold up the slide's `after` effects: text or
+images set to `after` appear on time while the video plays. To show something
+only once a clip has ended, give that effect a `delay` of the clip's length.
 
 ### path
 A freeform shape. `commands` are relative to the box, in px:
@@ -268,8 +270,8 @@ More options: `loop` (repeat until the slide ends), `repeat` (play this many
 times), `autorev` (play forward then back), `ease` (`out`, `in`, `in_out`,
 `none`), `by` (`letter` or `word`, text only) with `step` (seconds between
 letters or words), `trigger` (name of a shape: the effect plays when that shape
-is clicked; build quizzes and hotspots with it). Looping effects never hold up
-the next `after` effect. The motion-path presets are written as PowerPoint
+is clicked; build quizzes and hotspots with it). Looping effects and videos
+never hold up the next `after` effect. The motion-path presets are written as PowerPoint
 custom paths, so the presenter can still drag their points in the Animation
 Pane. Morph moves objects between slides; these effects move them within one.
 

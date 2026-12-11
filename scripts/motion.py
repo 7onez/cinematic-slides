@@ -525,10 +525,12 @@ class Timeline:
             offset = slots[-1][0]
             slots[-1][1].append(it)
             o = it["opts"]
-            # looping (ambient) effects never hold up the next "after" effect
+            # looping (ambient) effects and videos never hold up the next "after" effect:
+            # a video's play cue lasts the whole clip, so counting it would delay every
+            # "after" entrance on the slide until the video had finished
             reps = float(o.get("repeat") or 1)
             rev = 2 if (o.get("autorev") or it["effect"] == "flash_color") else 1
-            span = 0 if o.get("loop") else it["delay"] + int(it["dur"] * rev * reps)
+            span = 0 if (o.get("loop") or it["kind"] == "media") else it["delay"] + int(it["dur"] * rev * reps)
             end = max(end, offset + span)
         out = ['<p:par><p:cTn id="%d" fill="hold"><p:stCondLst>%s</p:stCondLst><p:childTnLst>'
                % (outer_id, outer_conds)]
