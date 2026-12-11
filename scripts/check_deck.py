@@ -2,7 +2,7 @@
 """Check a built deck before delivery.
 
     python check_deck.py deck.pptx [--out check/] [--no-render] [--dpi 60] [--xsd pml.xsd]
-                         [--morph-map] [--strict]
+                         [--slides 4,22-23] [--zoom-dpi 110] [--morph-map] [--strict]
 
 1. Structure: every animation target exists on its slide, timing ids are unique,
    build entries point at shapes, and each Morph slide shares '!!' names with
@@ -22,6 +22,10 @@
 3. Render: LibreOffice renders every slide (end state: entrance animations
    shown, Morph not played) into check/slide-N.png plus check/contact.png.
    Look at contact.png: overlaps, clipped Vietnamese text, contrast.
+   --slides 4,22-23 also renders those slides at --zoom-dpi (110) into
+   check/zoom/: the contact sheet is too small to show text running past a
+   card, one-word last lines, a figure half outside a searchlight beam or a
+   faint box around a cut-out, so open every new or changed slide there.
 Exit code 1 when a structural or schema error is found (or any warning, with
 --strict).
 """
@@ -252,7 +256,7 @@ def write_map(records, out, deck):
         f.write("\n".join(lines))
 
 
-def check(path, out, render=True, dpi=60, show_map=False, xsd=None):
+def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, zoom_dpi=110):
     errors, notes, warnings, records = [], [], [], []
     schema = None
     xsd = find_schema(xsd)
@@ -316,9 +320,38 @@ def check(path, out, render=True, dpi=60, show_map=False, xsd=None):
                               key=lambda p: int(p.rsplit("-", 1)[1].split(".")[0]))
                 contact(pngs, os.path.join(out, "contact.png"))
                 notes.append("rendered %d slide(s) -> %s" % (len(pngs), os.path.join(out, "contact.png")))
+                if zoom:
+                    zdir = os.path.join(out, "zoom")
+                    os.makedirs(zdir, exist_ok=True)
+                    for old in glob.glob(os.path.join(zdir, "slide-*.png")):
+                        os.remove(old)
+                    done = []
+                    for k in zoom:
+                        if 1 <= k <= len(pngs):
+                            subprocess.run(["pdftoppm", "-f", str(k), "-l", str(k), "-r", str(zoom_dpi), "-png",
+                                            "-singlefile", pdf, os.path.join(zdir, "slide-%02d" % k)], check=True)
+                            done.append(k)
+                    notes.append("slides %s at %d dpi -> %s: open each one and look for text past its box, "
+                                 "one-word last lines, figures cut by a beam and boxes around cut-outs"
+                                 % (", ".join(map(str, done)), zoom_dpi, zdir))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     return errors, notes, warnings
+
+
+def parse_slides(spec):
+    """'4,22-23' -> [4, 22, 23]"""
+    if not spec:
+        return None
+    out = []
+    for part in spec.split(","):
+        part = part.strip()
+        if "-" in part:
+            a, b = part.split("-", 1)
+            out += list(range(int(a), int(b) + 1))
+        elif part:
+            out.append(int(part))
+    return out
 
 
 def contact(pngs, dest, cols=3, width=640):
@@ -345,12 +378,15 @@ def main():
     ap.add_argument("--out", default=None)
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--dpi", type=int, default=60)
+    ap.add_argument("--slides", help="also render these slides large (e.g. 4,22-23): every new or changed slide")
+    ap.add_argument("--zoom-dpi", type=int, default=110, help="resolution for --slides (default 110)")
     ap.add_argument("--morph-map", action="store_true", help="print which objects move, fade out and fade in")
     ap.add_argument("--strict", action="store_true", help="fail on warnings too")
     ap.add_argument("--xsd", help="path to an ECMA-376 pml.xsd for the schema check (searched for if omitted)")
     a = ap.parse_args()
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.deck)), "check")
-    errors, notes, warnings = check(a.deck, out, not a.no_render, a.dpi, a.morph_map, a.xsd)
+    errors, notes, warnings = check(a.deck, out, not a.no_render, a.dpi, a.morph_map, a.xsd,
+                                    parse_slides(a.slides), a.zoom_dpi)
     for n in notes:
         print("  ", n)
     if warnings:

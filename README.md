@@ -27,7 +27,7 @@ with Morph transitions, motion and video clips, in Vietnamese, English or both.
 - **You describe the talk** (topic, audience, length, style) in Claude or ChatGPT.
 - **It plans the story**: one line per slide, saying what the slide shows and how it moves.
 - **It builds a real PowerPoint file**: every word stays editable, and the animation plays in PowerPoint itself (no video export, no plug-ins).
-- **It checks its own work**: every slide is rendered and inspected, and a Morph map lists what glides, what fades and which mistakes would quietly break the motion.
+- **It checks its own work**: every slide is rendered and inspected, and a Morph map lists what glides, what fades and which mistakes would quietly break the motion. The builder measures text with the real fonts and flags text that runs past its card, searchlight beams that cut a figure in half, cut-outs with a faint box around them, and titles that end on a single word.
 - **Already have a deck?** It can add Morph and staggered entrances to your existing `.pptx` without touching your wording or layout.
 
 > **Tiếng Việt:** Tạo slide hiệu ứng bằng AI: Morph, mở cửa, số chạy, bánh xe ảnh, dòng thời gian vòng cung, lật trang… ra file PowerPoint thật, sửa được, tiếng Việt và tiếng Anh từ một kịch bản.
@@ -140,7 +140,7 @@ cinematic-slides/
 ├── SKILL.md            what the AI follows
 ├── agents/openai.yaml  name and colour in ChatGPT / Codex
 ├── .claude-plugin/     plugin.json, marketplace.json and the listing icon (Claude Code plugin)
-├── scripts/            build_deck, check_deck, retrofit, brand, art, fonts, promo_clip,
+├── scripts/            build_deck, check_deck, retrofit, brand, art, fonts, promo_clip, clean_alpha,
 │                       powerpoint_check.ps1 (Windows read-back and video export)
 ├── references/         storyboard spec, technique catalogue, motion recipes, styles
 └── examples/           six working storyboards
@@ -152,7 +152,7 @@ Build a deck by hand from a storyboard (each example needs its art kit first, an
 python scripts/art.py kit --preset cyber --out art/cyber      # scene art for the cyber style
 python scripts/fonts.py --preset cyber --out fonts            # Vietnamese-ready fonts
 python scripts/build_deck.py examples/cyber_demo.json -o Deck.pptx
-python scripts/check_deck.py Deck.pptx --out check            # must print OK; see check/morph_map.md
+python scripts/check_deck.py Deck.pptx --out check --slides 2-4   # must print OK; see check/morph_map.md and check/zoom/
 python scripts/retrofit.py Existing.pptx -o Existing_motion.pptx   # animate a deck you already have
 ```
 

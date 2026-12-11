@@ -774,7 +774,13 @@ def leaf(size=160, color="4E9A55", vein="A8DDA9"):
 
 
 def spark(size=96, color="FFFFFF"):
-    return glow(disc(size, color, alpha=1.0, soft=size // 6), size // 6, 1.6)
+    im = glow(disc(size, color, alpha=1.0, soft=size // 6), size // 6, 1.6).convert("RGBA")
+    # fade to fully transparent before the edge, or the sprite shows as a square on colour
+    yy, xx = np.mgrid[0:size, 0:size]
+    r = np.hypot(xx - (size - 1) / 2, yy - (size - 1) / 2) / (size / 2)
+    a = np.asarray(im).astype(np.float64)
+    a[..., 3] *= np.clip((1.0 - r) / 0.25, 0.0, 1.0)
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
 PHOTO_MOODS = {   # sky top, sky bottom, sun, four ridge colours (far -> near)

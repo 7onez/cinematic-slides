@@ -343,6 +343,20 @@ Next slides: `angle` 128, then 172; move the text box along the beam (about
 Put the camera icon and the text after the macro, and any label that must stay
 readable outside the beam too.
 
+When the beam picks out cut-out figures one by one, light each figure whole.
+A low apex beside the figures crosses them at a slant, so the beam's edge
+cuts a head or an arm off into the dark; the builder warns with the share lit.
+Put the apex high above the row (about y -350 over three figures 530 px apart),
+use a `spread` of about 36, and aim each keyframe at a figure's centre:
+
+```json
+{"type": "searchlight", "name": "beam", "apex": [960, -350], "angle": 117.2, "spread": 36,
+ "radius": 1900, "color": "000000", "alpha": 0.94, "beam": "$human", "beam_alpha": 0.18}
+```
+then `angle` 90 and 56.7 for figures at x 430, 960 and 1490 (700 px tall, top
+240). Clean the cut-outs first (`clean_alpha.py`): a faint background that is
+invisible on black shows as a box inside the lit wedge.
+
 ## 32. Branch hub (process, causes, options)
 
 ```json
