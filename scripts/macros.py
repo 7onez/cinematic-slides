@@ -28,6 +28,14 @@ generated names (listed per macro).
                 names: NAME (cover), NAME_beam (optional tint)
   branches      hub circle with curved lines out to numbered badges and cards
                 names: NAME_hub, NAME_line_i, NAME_badge_i, NAME_card_i
+  tiles         grid of square tiles that build or clear in an order (pixel cover,
+                photo mosaic, pixel cluster).   names: NAME_1 .. NAME_n
+  reticle       target-lock ring with ticks and crosshair; move "center" between
+                slides and Morph hops it.   names: NAME, NAME_tick_1..4, NAME_h, NAME_v
+  glitch        text with red/cyan offset copies and slice bars that flicker away
+                names: NAME, NAME_r, NAME_c, NAME_bar_1..n
+  echo          nested, fading copies of a shape: radar rings, heartbeat hearts
+                names: NAME_1 (innermost) .. NAME_n
   path presets  {"type": "path", "preset": "wave_top" | "wave_band" | "torn_right"
                 | "blob" | "swoosh" | "ribbon"} becomes a path with generated points
 """
@@ -556,6 +564,265 @@ def branches(el, ctx):
 
 
 FUNCS.update({"spotlight": spotlight, "searchlight": searchlight, "branches": branches})
+
+
+# --------------------------------------------------------------------------
+# reveal and signal macros: pixel tiles, target reticle, glitch text, echo rings
+# --------------------------------------------------------------------------
+_TILE_EXIT = {"zoom": "zoom_out", "fade": "fade_out", "appear": "fade_out", "grow_turn": "shrink_turn",
+              "swivel": "swivel_out", "wipe": "wipe_out"}
+
+
+def _order_key(order, c, r, cols, rows, rnd):
+    cx, cy = (cols - 1) / 2.0, (rows - 1) / 2.0
+    span = float(max(1, cols + rows - 2))
+    if order == "random":
+        return rnd.random()
+    if order == "anti":                      # top-right corner first
+        return ((cols - 1 - c) + r) / span
+    if order == "center":
+        return math.hypot(c - cx, r - cy) / max(1e-6, math.hypot(cx, cy))
+    if order == "edges":
+        return 1 - math.hypot(c - cx, r - cy) / max(1e-6, math.hypot(cx, cy))
+    if order == "left":
+        return c / float(max(1, cols - 1))
+    if order == "right":
+        return (cols - 1 - c) / float(max(1, cols - 1))
+    if order == "top":
+        return r / float(max(1, rows - 1))
+    if order == "bottom":
+        return (rows - 1 - r) / float(max(1, rows - 1))
+    return (c + r) / span                    # diagonal from the top-left corner
+
+
+def tiles(el, ctx):
+    """A grid of square tiles over `area` that build (and/or clear) in an order:
+    a pixel cover between two looks, a photo assembling tile by tile over the old
+    one (`src`), or a scattered pixel cluster (`keep` < 1). Tiles are numbered in
+    the order they play.  names: NAME_1 .. NAME_n"""
+    name = el["name"]
+    x, y, w, h = [float(v) for v in el.get("area", [0, 0, GW, GH])]
+    cols = max(1, int(el.get("cols", 8)))
+    size = w / cols
+    rows = max(1, int(el.get("rows", math.ceil(h / size - 1e-6))))
+    gap = float(el.get("gap", 0))
+    rnd = random.Random(el.get("seed", 3))
+    jit = float(el.get("jitter", 0.06))
+    keep = float(el.get("keep", 1.0))
+    colors = el.get("colors") or [el.get("color", "$accent")]
+    pick = el.get("pick", "cycle")
+    src = el.get("src")
+    cells = []
+    for r in range(rows):
+        for c in range(cols):
+            if keep < 1 and rnd.random() > keep:
+                continue
+            k = _order_key(el.get("order", "diagonal"), c, r, cols, rows, rnd) + rnd.uniform(-jit, jit)
+            cells.append((k, r, c))
+    cells.sort()
+    out, names = [], []
+    for i, (k, r, c) in enumerate(cells):
+        bx, by, s = x + c * size + gap / 2, y + r * size + gap / 2, size - gap
+        if gap == 0:               # touching tiles overlap a hair, so no seam shows between them
+            bl = float(el.get("bleed", 1.5))
+            bx, by, s = bx - bl, by - bl, s + 2 * bl
+        nm = "%s_%d" % (name, i + 1)
+        if src:
+            e = {"type": "image", "src": src, "box": [bx, by, s, s], "window": el.get("window", [x, y, w, h])}
+            if el.get("radius"):
+                e["mask"], e["adj"] = "round", [int(float(el["radius"]) * 100000)]
+        else:
+            col = rnd.choice(colors) if pick == "random" else colors[(r * cols + c) % len(colors)]
+            e = {"type": "shape", "shape": "round" if el.get("radius") else "rect", "box": [bx, by, s, s],
+                 "fill": col, "alpha": el.get("alpha", 1.0)}
+            if el.get("radius"):
+                e["radius"] = el["radius"]
+            if el.get("tile_line"):
+                e["line"], e["line_width"] = el["tile_line"], el.get("tile_line_width", 2)
+        e["name"] = nm
+        out.append(_copy_style(el, e, ("glow", "shadow", "soft_edge", "behind")))
+        names.append((nm, max(0.0, k)))
+    mode = el.get("mode", "in")
+    if mode == "none" or not names:
+        return out, []
+    spread = float(el.get("spread", 0.9))
+    dur = float(el.get("duration", 0.3))
+    hold = float(el.get("hold", 0.25))
+    eff = el.get("effect", "zoom")
+    out_eff = el.get("exit", _TILE_EXIT.get(eff, "fade_out"))
+    kmax = max(k for _, k in names) or 1.0
+    last = bool(el.get("last", False))   # play after the slide's own effects instead of first
+    anims = []
+    t_in = []
+    for i, (nm, k) in enumerate(names):
+        d = spread * k / kmax
+        if mode in ("in", "inout"):
+            a = {"target": nm, "effect": eff, "duration": dur, "delay": round(d, 3),
+                 "start": el.get("start", "after") if i == 0 else "with", "_append": last}
+            if i == 0:
+                a["delay"] = el.get("delay", 0) + a["delay"]
+            t_in.append(a)
+    t_out = []
+    base = (spread + dur + hold) if mode == "inout" else 0
+    for i, (nm, k) in enumerate(names):
+        if mode in ("out", "inout"):
+            d = base + spread * k / kmax
+            a = {"target": nm, "effect": out_eff, "duration": dur if out_eff != "fade_out" or eff != "appear" else 0.12,
+                 "delay": round(d, 3), "start": "with", "_append": last}
+            if mode == "out" and i == 0:
+                a["start"], a["delay"] = el.get("start", "after"), el.get("delay", 0) + round(d, 3)
+            t_out.append(a)
+    if mode == "inout":
+        for a in t_out:
+            a["delay"] = round(a["delay"] + el.get("delay", 0), 3)
+    anims = t_in + t_out
+    return out, anims
+
+
+def reticle(el, ctx):
+    """Target-lock reticle: a ring with four inward ticks and a crosshair. Move
+    `center` (or change `radius`, `rotate`) on the next slide and Morph slides it
+    to the next target.  names: NAME (ring), NAME_tick_1..4, NAME_h, NAME_v,
+    NAME_inner (optional), NAME_label (optional)"""
+    name = el["name"]
+    cx, cy = [float(v) for v in el["center"]]
+    R = float(el.get("radius", 110))
+    col = el.get("color", "$accent")
+    lw = float(el.get("width", 6))
+    out = [{"type": "shape", "shape": "ellipse", "name": name, "box": [cx - R, cy - R, 2 * R, 2 * R],
+            "fill": "none", "line": col, "line_width": lw, "line_alpha": el.get("alpha", 1.0)}]
+    if el.get("inner"):
+        r2 = R * float(el.get("inner_scale", 0.62))
+        out.append({"type": "shape", "shape": "ellipse", "name": name + "_inner",
+                    "box": [cx - r2, cy - r2, 2 * r2, 2 * r2], "fill": "none", "line": col,
+                    "line_width": max(1.5, lw * 0.4), "line_alpha": 0.55, "dash": el.get("inner_dash", "sysDot")})
+    if el.get("ticks", True):
+        t = float(el.get("tick", R * 0.3))
+        rot = float(el.get("rotate", 0))
+        for i in range(4):
+            a = math.radians(rot + 90 * i)
+            px, py = cx + R * math.sin(a), cy - R * math.cos(a)
+            out.append({"type": "shape", "shape": "triangle", "name": "%s_tick_%d" % (name, i + 1),
+                        "box": [px - t / 2, py - t * 0.45, t, t * 0.9], "rotation": (rot + 90 * i + 180) % 360,
+                        "fill": col})
+    if el.get("cross", True):
+        c = float(el.get("cross_size", R * 0.42))
+        th = max(3.0, lw * 0.8)
+        out.append({"type": "shape", "shape": "rect", "name": name + "_h", "box": [cx - c / 2, cy - th / 2, c, th],
+                    "fill": col})
+        out.append({"type": "shape", "shape": "rect", "name": name + "_v", "box": [cx - th / 2, cy - c / 2, th, c],
+                    "fill": col})
+    if el.get("label"):
+        lb = {"type": "text", "name": name + "_label", "text": el["label"],
+              "box": el.get("label_box", [cx + R + 24, cy - 28, 520, 56]), "font": el.get("label_font", "label"),
+              "size": el.get("label_size", 20), "bold": True, "color": el.get("label_color", col),
+              "tracking": el.get("label_tracking", 2), "valign": "middle", "align": el.get("label_align", "left")}
+        out.append(lb)
+    for e in out:
+        _copy_style(el, e, ("glow", "behind"))
+    anims = []
+    if el.get("lock"):
+        anims.append({"target": name, "effect": "pulse", "scale": 1.15, "duration": 0.25, "repeat": 2,
+                      "start": "after", "_append": True})
+        if el.get("label"):
+            anims.append({"target": name + "_label", "effect": "typewriter", "duration": 0.6, "start": "after",
+                          "_append": True})
+    return out, anims
+
+
+GLITCH_ONLY = ("type", "offset", "colors", "bars", "seed", "animate", "bar_height", "copy_alpha")
+COPY_DROP = ("name", "text_gradient", "glow", "text_shadow", "text_outline", "accent_color", "color", "link")
+
+
+def glitch(el, ctx):
+    """Glitch text: the title plus a red and a cyan copy pushed sideways and a few
+    slice bars. `animate: true` plays it on arrival (copies and bars flicker away,
+    the clean title stays); without it the glitched look is static.
+    names: NAME (title), NAME_r, NAME_c, NAME_bar_1..n"""
+    name = el["name"]
+    x, y, w, h = [float(v) for v in el["box"]]
+    off = float(el.get("offset", 10))
+    cr, cc = (el.get("colors") or ["FF2D55", "00E5FF"])[:2]
+    base = {k: v for k, v in el.items() if k not in GLITCH_ONLY}
+    base["type"] = "text"
+    copy = {k: v for k, v in base.items() if k not in COPY_DROP}
+    ca = el.get("copy_alpha", 0.25)
+    red = dict(copy, name=name + "_r", box=[x - off, y + off * 0.25, w, h], color=cr, text_alpha=ca, check_fit=False)
+    cyan = dict(copy, name=name + "_c", box=[x + off, y - off * 0.25, w, h], color=cc, text_alpha=ca, check_fit=False)
+    red.pop("orphans", None)
+    cyan.pop("orphans", None)
+    out = [red, cyan, base]
+    rnd = random.Random(el.get("seed", 5))
+    bars = []
+    bh = el.get("bar_height", [4, 14])
+    for i in range(int(el.get("bars", 5))):
+        bw = w * rnd.uniform(0.18, 0.55)
+        bx = x + rnd.uniform(-0.1, 0.9) * (w - bw * 0.5)
+        by = y + rnd.uniform(0.1, 0.9) * h
+        b = {"type": "shape", "shape": "rect", "name": "%s_bar_%d" % (name, i + 1),
+             "box": [bx, by, bw, rnd.uniform(bh[0], bh[1])], "fill": rnd.choice([cr, cc, "FFFFFF"]),
+             "alpha": rnd.uniform(0.55, 0.9)}
+        bars.append(b)
+    out += bars
+    anims = []
+    if el.get("animate"):
+        first = True
+        for nm in [b["name"] for b in bars]:
+            anims.append({"target": nm, "effect": "fade_out", "duration": 0.08,
+                          "delay": round(rnd.uniform(0.05, 0.35), 2), "start": "after" if first else "with",
+                          "_append": bool(el.get("last", False))})
+            first = False
+        for nm, d in ((name + "_r", 0.32), (name + "_c", 0.38)):
+            anims.append({"target": nm, "effect": "fade_out", "duration": 0.12, "delay": d,
+                          "start": "after" if first else "with", "_append": bool(el.get("last", False))})
+            first = False
+    return out, anims
+
+
+def echo(el, ctx):
+    """Nested copies of one shape (or picture), each bigger and fainter: radar
+    rings, a heartbeat of hearts, a ripple behind an icon. `pulse: true` makes
+    them beat one after another (click-advanced slides only).
+    names: NAME_1 (innermost) .. NAME_n"""
+    name = el["name"]
+    cx, cy = [float(v) for v in el["center"]]
+    sw, sh = [float(v) for v in el.get("size", [240, 240])]
+    n = int(el.get("count", 4))
+    sc = float(el.get("scale", 1.35))
+    a0, a1 = el.get("alpha", [1.0, 0.12])
+    fills = el.get("fills") or [el.get("fill", "$accent")]
+    out = []
+    for i in range(n - 1, -1, -1):          # outermost first, so the inner ones sit on top
+        k = sc ** i
+        w, h = sw * k, sh * k
+        al = a0 + (a1 - a0) * (i / float(max(1, n - 1)))
+        nm = "%s_%d" % (name, i + 1)
+        if el.get("src"):
+            e = {"type": "image", "src": el["src"], "box": [cx - w / 2, cy - h / 2, w, h], "opacity": al}
+        else:
+            e = {"type": "shape", "shape": el.get("shape", "circle"), "box": [cx - w / 2, cy - h / 2, w, h],
+                 "fill": fills[i % len(fills)], "alpha": al}
+            if el.get("line"):
+                e["line"], e["line_width"], e["line_alpha"] = el["line"], el.get("line_width", 3), al
+                if el.get("fill") == "none":
+                    e["fill"] = "none"
+        if i == 0:
+            for k2 in ("text", "paragraphs", "font", "size", "bold", "color", "align", "valign", "inset",
+                       "line_spacing", "glow", "text_glow"):
+                if k2 in el:
+                    e[k2] = el[k2]
+        e["name"] = nm
+        out.append(_copy_style(el, e, ("shadow", "soft_edge", "behind", "rotation")))
+    anims = []
+    if el.get("pulse"):
+        for i in range(n):
+            anims.append({"target": "%s_%d" % (name, i + 1), "effect": "heartbeat", "scale": el.get("beat", 1.06),
+                          "duration": el.get("beat_duration", 0.7), "delay": round(i * 0.12, 2), "start": "with"})
+    return out, anims
+
+
+FUNCS.update({"tiles": tiles, "reticle": reticle, "glitch": glitch, "echo": echo})
+MACROS |= {"tiles", "reticle", "glitch", "echo"}
 
 
 # --------------------------------------------------------------------------

@@ -213,10 +213,18 @@ on the next slide and Morph animates the change.
 | `spotlight` | NAME | `hole` [x,y,w,h], `shape` (`round`, `pill`, `ellipse`, `rect`), `radius` (0.12), `color` ("000000"), `alpha` (0.62), `margin` ([2100, 1300] px of cover around the hole), `line`, `line_width`, `soft_edge` |
 | `searchlight` | NAME, NAME_beam | `apex` [x,y], `angle` (beam direction, degrees clockwise from 3 o'clock; 180 = left), `spread` (28), `radius` (2600), `color`, `alpha` (1), `beam` (tint colour for the lit wedge), `beam_alpha` (0.14), `soft_edge`. The builder warns when the beam lights only part of a cut-out image placed before it |
 | `branches` | NAME_hub, NAME_ring, NAME_line_i, NAME_badge_i, NAME_card_i (+ build animations) | `hub` [x,y], `hub_radius` (150), `title`, `hub_fill`, `hub_color`, `hub_size`, `items` (strings or {title, text}), `area` [x,y,w,h] for badges and cards, `colors`, `curve` (`smooth`, `elbow`), `fan` (degrees the lines spread at the hub, 55), `line_width`, `line_end`, `badge` (76), `card_height`, `card_shape` (`pill`), `card_fill` (`$card`), `title_size`, `text_size`, `ring` (true), `animate` (false) |
+| `tiles` | NAME_1..n in play order (+ their animations) | `area` [x,y,w,h], `cols` (8; tiles are square, `rows` follows), `gap` (0; touching tiles overlap by `bleed` 1.5 px), `colors` + `pick` (`cycle`, `random`) or `src` (a photo seen through every tile: mosaic), `radius`, `alpha`, `keep` (fraction of tiles kept, for a scattered cluster), `order` (`diagonal`, `anti`, `center`, `edges`, `left`, `right`, `top`, `bottom`, `random`), `jitter` (0.06), `mode` (`in` = tiles build, `out` = slide arrives covered and they clear, `inout`, `none`), `effect` (`zoom`, `fade`, `appear`, `grow_turn`, `swivel`, `wipe`), `exit`, `spread` (s from first to last tile, 0.9), `duration` (0.3), `hold` (0.25, inout), `start`, `delay`, `last` (true = play after the slide's own effects) |
+| `reticle` | NAME (ring), NAME_tick_1..4, NAME_h, NAME_v, NAME_inner, NAME_label | `center` [x,y], `radius` (110), `rotate` (degrees: swings the ticks), `color`, `width` (6), `alpha`, `ticks` (true), `tick` size, `cross` (true), `cross_size`, `inner` (dotted inner ring), `label`, `label_box`, `label_align`, `label_size`, `lock` (true: ring pulses twice, label types in) |
+| `glitch` | NAME (the text), NAME_r, NAME_c, NAME_bar_1..n | any text keys, `offset` (px, 10), `colors` (red, cyan), `copy_alpha` (0.25), `bars` (5), `bar_height` [4, 14], `seed`, `animate` (true: copies and bars flicker away after the slide arrives), `last` |
+| `echo` | NAME_1 (innermost)..NAME_n | `center`, `size` [w,h] of the innermost, `count` (4), `scale` (1.35 per ring), `shape` (`circle`, `heart`, `hexagon`, ...) or `src`, `fill` / `fills`, `fill "none"` + `line`, `line_width`, `alpha` [inner, outer], text keys go in the innermost, `pulse` (true: staggered heartbeat; click-advanced slides only), `beat` (1.06) |
 
 Particles get looping drift and spin animations that start with the slide;
 `branches` with `animate` adds its build (lines wipe, badges zoom, cards fly in)
-after the slide's own animations.
+after the slide's own animations. `tiles` and `glitch` play first, as soon as
+the slide arrives (or after the slide's own effects with `last: true`). Renders
+show every tile and glitch bar, even ones that exit: judge a tile cover or a
+glitch from the storyboard, not the render. A tile cover goes over the ~25
+object guideline on purpose; say so when check_deck reports it.
 Wheel labels turn with their segments, so labels in the bottom half read upside
 down: label only the top half, or name the active item in a side panel.
 
@@ -242,6 +250,7 @@ effect), `after` (when the previous one ends). The first effect with `with` or
 | `split` | entrance from a centre line | `orient`: `horizontal` (opens left/right) or `vertical` |
 | `zoom` | entrance (grows from the centre) | |
 | `fade_out`, `fly_out`, `zoom_out` | exit | `direction` for fly_out |
+| `wipe_out` (alias `erase`) | exit: wipes the object away starting from `direction` (`left` default) | pair with a moving object for an eraser pass (recipe 37) |
 | `grow`, `pulse` | emphasis (scale) | `scale` (1.1); pulse returns automatically |
 | `spin` | emphasis | `degrees` (360) |
 | `drift` | motion path | `dx`, `dy` (px) |

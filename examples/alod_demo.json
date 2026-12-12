@@ -1,0 +1,2303 @@
+{
+ "title": "Truy vết lừa đảo: kỹ thuật slide mới (demo)",
+ "author": "cinematic-slides skill",
+ "lang": "vi",
+ "preset": "cyber",
+ "slides": [
+  {
+   "id": "cover",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Pixel cover clears diagonally, then the glitched title settles (tiles + glitch).",
+   "elements": [
+    {
+     "type": "text",
+     "name": "kick",
+     "text": "CHONGLUADAO · DEMO",
+     "box": [
+      160,
+      330,
+      900,
+      50
+     ],
+     "size": 18,
+     "font": "label",
+     "bold": true,
+     "tracking": 6,
+     "color": "$muted"
+    },
+    {
+     "type": "glitch",
+     "name": "title",
+     "text": "TRUY VẾT\nLỪA ĐẢO",
+     "box": [
+      150,
+      370,
+      1200,
+      380
+     ],
+     "size": 84,
+     "font": "display",
+     "bold": true,
+     "color": "$text",
+     "line_spacing": 0.9,
+     "offset": 12,
+     "bars": 6,
+     "animate": true,
+     "last": true
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": "Từ một tin nhắn đến cả một chiến dịch",
+     "box": [
+      160,
+      740,
+      1100,
+      60
+     ],
+     "size": 26,
+     "color": "$accent"
+    },
+    {
+     "type": "tiles",
+     "name": "px",
+     "area": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "cols": 8,
+     "colors": [
+      "$cyan",
+      "$bg2",
+      "$magenta",
+      "$line",
+      "$panel",
+      "$cyan"
+     ],
+     "pick": "random",
+     "mode": "out",
+     "order": "diagonal",
+     "effect": "zoom",
+     "spread": 1.0,
+     "duration": 0.3
+    }
+   ],
+   "animations": [
+    {
+     "target": "sub",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "scan_a",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6,
+    "advance": 0.3
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "s_title",
+     "text": "Nối các dấu vết về một đối tượng",
+     "box": [
+      160,
+      140,
+      1600,
+      110
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_1",
+     "shape": "circle",
+     "box": [
+      375,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "ZALO",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_2",
+     "shape": "circle",
+     "box": [
+      695,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "SĐT",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_3",
+     "shape": "circle",
+     "box": [
+      1015,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "STK",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_4",
+     "shape": "circle",
+     "box": [
+      1335,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "EMAIL",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "lab_1",
+     "text": "Mạng xã hội",
+     "box": [
+      320,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_2",
+     "text": "Số điện thoại",
+     "box": [
+      640,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_3",
+     "text": "Số tài khoản",
+     "box": [
+      960,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_4",
+     "text": "Email",
+     "box": [
+      1280,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "reticle",
+     "name": "aim",
+     "center": [
+      960,
+      600
+     ],
+     "radius": 380,
+     "rotate": 45,
+     "color": "$danger",
+     "width": 6,
+     "inner": true,
+     "alpha": 0.7,
+     "cross": false
+    }
+   ]
+  },
+  {
+   "id": "scan_b",
+   "transition": {
+    "type": "morph",
+    "duration": 0.7,
+    "advance": 0.15
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "s_title",
+     "text": "Nối các dấu vết về một đối tượng",
+     "box": [
+      160,
+      140,
+      1600,
+      110
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_1",
+     "shape": "circle",
+     "box": [
+      375,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "ZALO",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_2",
+     "shape": "circle",
+     "box": [
+      695,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "SĐT",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_3",
+     "shape": "circle",
+     "box": [
+      1015,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "STK",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_4",
+     "shape": "circle",
+     "box": [
+      1335,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "EMAIL",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "lab_1",
+     "text": "Mạng xã hội",
+     "box": [
+      320,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_2",
+     "text": "Số điện thoại",
+     "box": [
+      640,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_3",
+     "text": "Số tài khoản",
+     "box": [
+      960,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_4",
+     "text": "Email",
+     "box": [
+      1280,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "reticle",
+     "name": "aim",
+     "center": [
+      480,
+      600
+     ],
+     "radius": 130,
+     "rotate": 0,
+     "color": "$danger",
+     "width": 6,
+     "inner": true,
+     "cross": false
+    }
+   ]
+  },
+  {
+   "id": "scan_c",
+   "transition": {
+    "type": "morph",
+    "duration": 0.6,
+    "advance": 0.15
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "s_title",
+     "text": "Nối các dấu vết về một đối tượng",
+     "box": [
+      160,
+      140,
+      1600,
+      110
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_1",
+     "shape": "circle",
+     "box": [
+      375,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "ZALO",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_2",
+     "shape": "circle",
+     "box": [
+      695,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "SĐT",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_3",
+     "shape": "circle",
+     "box": [
+      1015,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "STK",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_4",
+     "shape": "circle",
+     "box": [
+      1335,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "EMAIL",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "lab_1",
+     "text": "Mạng xã hội",
+     "box": [
+      320,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_2",
+     "text": "Số điện thoại",
+     "box": [
+      640,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_3",
+     "text": "Số tài khoản",
+     "box": [
+      960,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_4",
+     "text": "Email",
+     "box": [
+      1280,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "reticle",
+     "name": "aim",
+     "center": [
+      1440,
+      600
+     ],
+     "radius": 130,
+     "rotate": 45,
+     "color": "$danger",
+     "width": 6,
+     "inner": true,
+     "cross": false
+    }
+   ]
+  },
+  {
+   "id": "scan_d",
+   "transition": {
+    "type": "morph",
+    "duration": 0.6
+   },
+   "notes": "Target lock: the reticle hops (auto-advancing keyframes), then locks and pulses.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "s_title",
+     "text": "Nối các dấu vết về một đối tượng",
+     "box": [
+      160,
+      140,
+      1600,
+      110
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_1",
+     "shape": "circle",
+     "box": [
+      375,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "ZALO",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_2",
+     "shape": "circle",
+     "box": [
+      695,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "SĐT",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "tok_3",
+     "shape": "circle",
+     "box": [
+      1015,
+      495,
+      210,
+      210
+     ],
+     "fill": "$danger",
+     "line": "$danger",
+     "line_width": 3,
+     "text": "STK",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "shape",
+     "name": "tok_4",
+     "shape": "circle",
+     "box": [
+      1335,
+      495,
+      210,
+      210
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 3,
+     "text": "EMAIL",
+     "font": "label",
+     "size": 18,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "lab_1",
+     "text": "Mạng xã hội",
+     "box": [
+      320,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_2",
+     "text": "Số điện thoại",
+     "box": [
+      640,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_3",
+     "text": "Số tài khoản",
+     "box": [
+      960,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "lab_4",
+     "text": "Email",
+     "box": [
+      1280,
+      752,
+      320,
+      50
+     ],
+     "size": 16,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "reticle",
+     "name": "aim",
+     "center": [
+      1120,
+      600
+     ],
+     "radius": 130,
+     "rotate": 90,
+     "color": "$danger",
+     "width": 6,
+     "inner": true,
+     "lock": true,
+     "label": "ĐÃ KHÓA MỤC TIÊU",
+     "label_box": [
+      800,
+      820,
+      640,
+      56
+     ],
+     "label_align": "center",
+     "cross": false
+    }
+   ]
+  },
+  {
+   "id": "profile",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "notes": "The locked token grows into the profile portrait; tape and a glitched name arrive.",
+   "elements": [
+    {
+     "type": "shape",
+     "name": "tint",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "$danger",
+     "alpha": 0.08
+    },
+    {
+     "type": "image",
+     "name": "tape_1",
+     "src": "art/props/hazard_tape.png",
+     "box": [
+      -240,
+      70,
+      2400,
+      96
+     ],
+     "rotation": -3
+    },
+    {
+     "type": "image",
+     "name": "tape_2",
+     "src": "art/props/hazard_tape.png",
+     "box": [
+      -240,
+      930,
+      2400,
+      96
+     ],
+     "rotation": 2
+    },
+    {
+     "type": "shape",
+     "name": "tok_3",
+     "shape": "circle",
+     "box": [
+      190,
+      290,
+      500,
+      500
+     ],
+     "fill": "$danger",
+     "line": "$danger",
+     "line_width": 3,
+     "text": "STK",
+     "font": "label",
+     "size": 64,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "reticle",
+     "name": "aim",
+     "center": [
+      440,
+      540
+     ],
+     "radius": 280,
+     "rotate": 90,
+     "color": "$danger",
+     "width": 6,
+     "inner": true,
+     "alpha": 0.8,
+     "cross": false
+    },
+    {
+     "type": "text",
+     "name": "p_kick",
+     "text": "HỒ SƠ ĐỐI TƯỢNG · DEMO",
+     "box": [
+      820,
+      270,
+      900,
+      50
+     ],
+     "size": 18,
+     "font": "label",
+     "bold": true,
+     "tracking": 5,
+     "color": "$danger"
+    },
+    {
+     "type": "glitch",
+     "name": "p_name",
+     "text": "ĐỐI TƯỢNG [X]",
+     "box": [
+      810,
+      320,
+      1000,
+      120
+     ],
+     "size": 60,
+     "font": "display",
+     "bold": true,
+     "color": "$text",
+     "offset": 9,
+     "bars": 4,
+     "animate": true
+    },
+    {
+     "type": "text",
+     "name": "p_body",
+     "paragraphs": [
+      {
+       "text": "Vai trò: tài khoản nhận tiền [số liệu]"
+      },
+      {
+       "text": "Liên kết: SĐT, trang giả mạo [số liệu]"
+      },
+      {
+       "text": "Trạng thái: đã báo cáo [số liệu]"
+      }
+     ],
+     "box": [
+      820,
+      480,
+      1000,
+      260
+     ],
+     "size": 24,
+     "color": "$text",
+     "bullet": "▸",
+     "bullet_color": "$danger",
+     "space_after": 10
+    }
+   ],
+   "animations": [
+    {
+     "target": "tape_1",
+     "effect": "fly_in",
+     "direction": "left",
+     "start": "with",
+     "duration": 0.5
+    },
+    {
+     "target": "tape_2",
+     "effect": "fly_in",
+     "direction": "right",
+     "start": "with",
+     "duration": 0.5
+    },
+    {
+     "target": "p_body",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "lens_a",
+   "transition": {
+    "type": "fade_black",
+    "duration": 0.8
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "l_bg",
+     "src": "art/props/photo_day_gray.png",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fit": "cover"
+    },
+    {
+     "type": "shape",
+     "name": "l_shade",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "000000",
+     "alpha": 0.35
+    },
+    {
+     "type": "image",
+     "name": "l_strip",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      160,
+      0,
+      280,
+      1080
+     ],
+     "window": "slide",
+     "line": "FFFFFF",
+     "line_width": 3,
+     "glow": {
+      "color": "$cyan",
+      "radius": 18,
+      "alpha": 0.45
+     }
+    },
+    {
+     "type": "shape",
+     "name": "l_card",
+     "shape": "round",
+     "box": [
+      960,
+      740,
+      840,
+      200
+     ],
+     "fill": "$bg",
+     "alpha": 0.72,
+     "radius": 0.12
+    },
+    {
+     "type": "text",
+     "name": "l_title",
+     "text": "Nhìn xuyên lớp vỏ",
+     "box": [
+      1000,
+      765,
+      780,
+      80
+     ],
+     "size": 34,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "l_sub",
+     "text": "Bên trong ô kính là màu thật.",
+     "box": [
+      1000,
+      850,
+      780,
+      60
+     ],
+     "size": 22,
+     "color": "$muted"
+    }
+   ]
+  },
+  {
+   "id": "lens_b",
+   "transition": {
+    "type": "morph",
+    "duration": 2.4
+   },
+   "notes": "Sliding window: the strip keeps window 'slide', so the photo stays put while the strip glides.",
+   "elements": [
+    {
+     "type": "image",
+     "name": "l_bg",
+     "src": "art/props/photo_day_gray.png",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fit": "cover"
+    },
+    {
+     "type": "shape",
+     "name": "l_shade",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "000000",
+     "alpha": 0.35
+    },
+    {
+     "type": "image",
+     "name": "l_strip",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      1460,
+      0,
+      280,
+      1080
+     ],
+     "window": "slide",
+     "line": "FFFFFF",
+     "line_width": 3,
+     "glow": {
+      "color": "$cyan",
+      "radius": 18,
+      "alpha": 0.45
+     }
+    },
+    {
+     "type": "shape",
+     "name": "l_card",
+     "shape": "round",
+     "box": [
+      960,
+      740,
+      840,
+      200
+     ],
+     "fill": "$bg",
+     "alpha": 0.72,
+     "radius": 0.12
+    },
+    {
+     "type": "text",
+     "name": "l_title",
+     "text": "Nhìn xuyên lớp vỏ",
+     "box": [
+      1000,
+      765,
+      780,
+      80
+     ],
+     "size": 34,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "l_sub",
+     "text": "Bên trong ô kính là màu thật.",
+     "box": [
+      1000,
+      850,
+      780,
+      60
+     ],
+     "size": 22,
+     "color": "$muted"
+    }
+   ]
+  },
+  {
+   "id": "lens_c",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "l_bg",
+     "src": "art/props/photo_day_gray.png",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fit": "cover"
+    },
+    {
+     "type": "shape",
+     "name": "l_shade",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "000000",
+     "alpha": 0.35
+    },
+    {
+     "type": "image",
+     "name": "l_strip",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "window": "slide"
+    },
+    {
+     "type": "shape",
+     "name": "l_card",
+     "shape": "round",
+     "box": [
+      140,
+      740,
+      920,
+      200
+     ],
+     "fill": "$bg",
+     "alpha": 0.72,
+     "radius": 0.12
+    },
+    {
+     "type": "text",
+     "name": "l_title",
+     "text": "Màu thật hiện ra",
+     "box": [
+      180,
+      765,
+      860,
+      80
+     ],
+     "size": 34,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "l_sub",
+     "text": "Ô kính mở rộng thành cả khung hình.",
+     "box": [
+      180,
+      850,
+      860,
+      60
+     ],
+     "size": 22,
+     "color": "$muted"
+    }
+   ]
+  },
+  {
+   "id": "panels_a",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6,
+    "advance": 0.2
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "pn_1",
+     "shape": "parallelogram",
+     "box": [
+      600,
+      -110,
+      700,
+      1300
+     ],
+     "fill": "$cyan"
+    },
+    {
+     "type": "shape",
+     "name": "pn_2",
+     "shape": "parallelogram",
+     "box": [
+      630,
+      -110,
+      700,
+      1300
+     ],
+     "fill": "$card"
+    },
+    {
+     "type": "shape",
+     "name": "ph",
+     "shape": "round",
+     "box": [
+      790,
+      200,
+      340,
+      680
+     ],
+     "fill": "0B1220",
+     "line": "$line",
+     "line_width": 6,
+     "radius": 0.12
+    },
+    {
+     "type": "shape",
+     "name": "ph_msg",
+     "shape": "round",
+     "box": [
+      815,
+      280,
+      290,
+      330
+     ],
+     "fill": "$card",
+     "radius": 0.08,
+     "text": "Ngân hàng X: tài khoản của bạn sẽ bị khóa. Xác minh ngay tại [đường link lạ].",
+     "font": "body",
+     "size": 15,
+     "color": "$text",
+     "align": "left",
+     "valign": "top",
+     "inset": 18,
+     "orphans": true
+    },
+    {
+     "type": "shape",
+     "name": "pn_3",
+     "shape": "parallelogram",
+     "box": [
+      660,
+      -110,
+      700,
+      1300
+     ],
+     "fill": "$cyan"
+    }
+   ]
+  },
+  {
+   "id": "panels_b",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "notes": "Parting slanted panels: three stacked parallelograms slide apart; the phone sits between layers 2 and 3.",
+   "elements": [
+    {
+     "type": "shape",
+     "name": "pn_1",
+     "shape": "parallelogram",
+     "box": [
+      -40,
+      -110,
+      700,
+      1300
+     ],
+     "fill": "$cyan"
+    },
+    {
+     "type": "shape",
+     "name": "pn_2",
+     "shape": "parallelogram",
+     "box": [
+      560,
+      -110,
+      700,
+      1300
+     ],
+     "fill": "$card"
+    },
+    {
+     "type": "shape",
+     "name": "ph",
+     "shape": "round",
+     "box": [
+      760,
+      170,
+      400,
+      760
+     ],
+     "fill": "0B1220",
+     "line": "$line",
+     "line_width": 6,
+     "radius": 0.12,
+     "shadow": {
+      "blur": 50,
+      "dist": 18,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "shape",
+     "name": "ph_msg",
+     "shape": "round",
+     "box": [
+      790,
+      260,
+      340,
+      360
+     ],
+     "fill": "$card",
+     "radius": 0.08,
+     "text": "Ngân hàng X: tài khoản của bạn sẽ bị khóa. Xác minh ngay tại [đường link lạ].",
+     "font": "body",
+     "size": 17,
+     "color": "$text",
+     "align": "left",
+     "valign": "top",
+     "inset": 20,
+     "orphans": true
+    },
+    {
+     "type": "shape",
+     "name": "pn_3",
+     "shape": "parallelogram",
+     "box": [
+      1010,
+      -110,
+      700,
+      1300
+     ],
+     "fill": "$cyan"
+    },
+    {
+     "type": "text",
+     "name": "pn_title",
+     "text": "DẤU HIỆU\nGIẢ MẠO",
+     "box": [
+      80,
+      380,
+      480,
+      240
+     ],
+     "size": 46,
+     "font": "display",
+     "bold": true,
+     "color": "$on_accent",
+     "line_spacing": 0.95
+    },
+    {
+     "type": "text",
+     "name": "pn_tip",
+     "text": "Dọa khóa, giục gấp, kèm đường link lạ.",
+     "box": [
+      1130,
+      470,
+      420,
+      200
+     ],
+     "size": 24,
+     "bold": true,
+     "color": "$on_accent"
+    }
+   ],
+   "animations": [
+    {
+     "target": "pn_title",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "pn_tip",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "radar",
+   "transition": {
+    "type": "fade_black",
+    "duration": 0.8
+   },
+   "notes": "Echo rings beat one after another (looping: click-advanced slide).",
+   "elements": [
+    {
+     "type": "echo",
+     "name": "ring",
+     "center": [
+      560,
+      540
+     ],
+     "size": [
+      220,
+      220
+     ],
+     "count": 5,
+     "scale": 1.4,
+     "shape": "circle",
+     "fill": "none",
+     "line": "$cyan",
+     "line_width": 4,
+     "alpha": [
+      1.0,
+      0.15
+     ],
+     "pulse": true
+    },
+    {
+     "type": "shape",
+     "name": "core",
+     "shape": "circle",
+     "box": [
+      480,
+      460,
+      160,
+      160
+     ],
+     "fill": "$danger",
+     "text": "!",
+     "font": "display",
+     "size": 60,
+     "bold": true,
+     "color": "FFFFFF",
+     "glow": {
+      "color": "$danger",
+      "radius": 30,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "text",
+     "name": "r_title",
+     "text": "Cảnh báo sớm",
+     "box": [
+      1080,
+      360,
+      720,
+      130
+     ],
+     "size": 48,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "r_body",
+     "text": "Báo cáo đường link lạ để cộng đồng được cảnh báo trước khi có người bị lừa.",
+     "box": [
+      1080,
+      500,
+      700,
+      200
+     ],
+     "size": 26,
+     "color": "$muted"
+    }
+   ],
+   "animations": [
+    {
+     "targets": [
+      "r_title",
+      "r_body"
+     ],
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.6,
+     "stagger": 0.2
+    }
+   ]
+  },
+  {
+   "id": "mosaic",
+   "background": "000000",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Tile mosaic: the dawn photo assembles tile by tile from the centre over the night photo.",
+   "elements": [
+    {
+     "type": "image",
+     "name": "mo_bg",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fit": "cover"
+    },
+    {
+     "type": "tiles",
+     "name": "mo",
+     "src": "art/props/photo_dawn.jpg",
+     "area": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "cols": 5,
+     "order": "center",
+     "effect": "zoom",
+     "mode": "in",
+     "spread": 1.2,
+     "duration": 0.45,
+     "jitter": 0.05
+    },
+    {
+     "type": "shape",
+     "name": "mo_card",
+     "shape": "round",
+     "box": [
+      140,
+      770,
+      1100,
+      190
+     ],
+     "fill": "$bg",
+     "alpha": 0.72,
+     "radius": 0.12
+    },
+    {
+     "type": "text",
+     "name": "mo_title",
+     "text": "Ghép từng mảnh dữ liệu",
+     "box": [
+      180,
+      785,
+      1020,
+      80
+     ],
+     "size": 36,
+     "font": "heading",
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "text",
+     "name": "mo_sub",
+     "text": "Mỗi báo cáo góp một ô vào bức tranh.",
+     "box": [
+      180,
+      868,
+      1020,
+      60
+     ],
+     "size": 22,
+     "color": "$muted"
+    }
+   ],
+   "animations": [
+    {
+     "targets": [
+      "mo_card",
+      "mo_title",
+      "mo_sub"
+     ],
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "loading",
+   "transition": {
+    "type": "fade",
+    "duration": 0.5,
+    "advance": 0.3
+   },
+   "notes": "Game loading screen: the bar fills while the mascot rolls along it, then the quiz arrives by itself.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "g_title",
+     "text": "MINI GAME",
+     "box": [
+      460,
+      220,
+      1000,
+      200
+     ],
+     "size": 80,
+     "font": "display",
+     "bold": true,
+     "align": "center",
+     "text_gradient": [
+      "$cyan",
+      "$magenta",
+      0
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "g_track",
+     "shape": "pill",
+     "box": [
+      560,
+      620,
+      800,
+      24
+     ],
+     "fill": "$line"
+    },
+    {
+     "type": "shape",
+     "name": "g_fill",
+     "shape": "pill",
+     "box": [
+      560,
+      620,
+      800,
+      24
+     ],
+     "fill": "$cyan"
+    },
+    {
+     "type": "shape",
+     "name": "g_bot",
+     "shape": "circle",
+     "box": [
+      510,
+      582,
+      100,
+      100
+     ],
+     "fill": "$amber",
+     "text": "• •",
+     "font": "display",
+     "size": 20,
+     "bold": true,
+     "color": "$on_accent",
+     "inset": 0
+    },
+    {
+     "type": "text",
+     "name": "g_load",
+     "text": "ĐANG TẢI CÂU HỎI…",
+     "box": [
+      560,
+      700,
+      800,
+      60
+     ],
+     "size": 22,
+     "font": "label",
+     "bold": true,
+     "tracking": 3,
+     "color": "$muted",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "g_fill",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "after",
+     "duration": 2.2
+    },
+    {
+     "target": "g_bot",
+     "effect": "drift",
+     "dx": 800,
+     "dy": 0,
+     "start": "with",
+     "duration": 2.2,
+     "ease": "none"
+    },
+    {
+     "target": "g_bot",
+     "effect": "spin",
+     "degrees": 720,
+     "start": "with",
+     "duration": 2.2
+    },
+    {
+     "target": "g_load",
+     "effect": "blink",
+     "start": "with",
+     "duration": 0.6,
+     "repeat": 3
+    }
+   ]
+  },
+  {
+   "id": "quiz",
+   "transition": {
+    "type": "fade",
+    "duration": 0.5
+   },
+   "notes": "Click an answer: the slide dims and a reaction pops; click the dim layer to close it.",
+   "elements": [
+    {
+     "type": "shape",
+     "name": "q_card",
+     "shape": "round",
+     "box": [
+      260,
+      160,
+      1400,
+      260
+     ],
+     "fill": "$amber",
+     "radius": 0.14,
+     "text": "Ngân hàng gọi điện, nhờ bạn đọc mã OTP để “xác minh tài khoản”. Có nên đọc không?",
+     "font": "heading",
+     "size": 30,
+     "bold": true,
+     "color": "$on_accent",
+     "inset": 40
+    },
+    {
+     "type": "shape",
+     "name": "btn_yes",
+     "shape": "round",
+     "box": [
+      460,
+      520,
+      440,
+      150
+     ],
+     "fill": "$card",
+     "line": "$amber",
+     "line_width": 4,
+     "radius": 0.2,
+     "text": "CÓ",
+     "font": "display",
+     "size": 40,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "btn_no",
+     "shape": "round",
+     "box": [
+      1020,
+      520,
+      440,
+      150
+     ],
+     "fill": "$card",
+     "line": "$amber",
+     "line_width": 4,
+     "radius": 0.2,
+     "text": "KHÔNG",
+     "font": "display",
+     "size": 40,
+     "bold": true,
+     "color": "$text"
+    },
+    {
+     "type": "shape",
+     "name": "dim_bad",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "000000",
+     "alpha": 0.62
+    },
+    {
+     "type": "shape",
+     "name": "rx_bad",
+     "shape": "circle",
+     "box": [
+      810,
+      250,
+      300,
+      300
+     ],
+     "fill": "$danger",
+     "text": "✕",
+     "size": 110,
+     "bold": true,
+     "color": "FFFFFF"
+    },
+    {
+     "type": "text",
+     "name": "rx_bad_t",
+     "text": "Sai rồi! OTP là chìa khóa tài khoản của bạn.",
+     "box": [
+      360,
+      600,
+      1200,
+      120
+     ],
+     "size": 34,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "dim_ok",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "000000",
+     "alpha": 0.62
+    },
+    {
+     "type": "shape",
+     "name": "rx_ok",
+     "shape": "circle",
+     "box": [
+      810,
+      250,
+      300,
+      300
+     ],
+     "fill": "$lime",
+     "text": "✓",
+     "size": 110,
+     "bold": true,
+     "color": "$on_accent"
+    },
+    {
+     "type": "text",
+     "name": "rx_ok_t",
+     "text": "Chuẩn! Không ai được hỏi mã OTP của bạn.",
+     "box": [
+      360,
+      600,
+      1200,
+      120
+     ],
+     "size": 34,
+     "bold": true,
+     "color": "FFFFFF",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "targets": [
+      "btn_yes",
+      "btn_no"
+     ],
+     "effect": "bounce",
+     "start": "after",
+     "duration": 1.0,
+     "stagger": 0.2
+    },
+    {
+     "target": "dim_bad",
+     "effect": "fade",
+     "duration": 0.25,
+     "trigger": "btn_yes"
+    },
+    {
+     "target": "rx_bad",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.35,
+     "trigger": "btn_yes"
+    },
+    {
+     "target": "rx_bad",
+     "effect": "teeter",
+     "start": "after",
+     "duration": 0.6,
+     "degrees": 8,
+     "trigger": "btn_yes"
+    },
+    {
+     "target": "rx_bad_t",
+     "effect": "rise",
+     "start": "with",
+     "duration": 0.4,
+     "trigger": "btn_yes"
+    },
+    {
+     "targets": [
+      "dim_bad",
+      "rx_bad",
+      "rx_bad_t"
+     ],
+     "effect": "fade_out",
+     "duration": 0.25,
+     "trigger": "dim_bad"
+    },
+    {
+     "target": "dim_ok",
+     "effect": "fade",
+     "duration": 0.25,
+     "trigger": "btn_no"
+    },
+    {
+     "target": "rx_ok",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.35,
+     "trigger": "btn_no"
+    },
+    {
+     "target": "rx_ok",
+     "effect": "pulse",
+     "start": "after",
+     "duration": 0.5,
+     "scale": 1.1,
+     "trigger": "btn_no"
+    },
+    {
+     "target": "rx_ok_t",
+     "effect": "rise",
+     "start": "with",
+     "duration": 0.4,
+     "trigger": "btn_no"
+    },
+    {
+     "targets": [
+      "dim_ok",
+      "rx_ok",
+      "rx_ok_t"
+     ],
+     "effect": "fade_out",
+     "duration": 0.25,
+     "trigger": "dim_ok"
+    }
+   ]
+  },
+  {
+   "id": "thanks",
+   "transition": {
+    "type": "fade_black",
+    "duration": 0.8
+   },
+   "notes": "Led wipe: the comet crosses and the title wipes in behind it; on a click a second comet flies back and erases it.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "thank",
+     "text": "CẢM ƠN ĐÃ LẮNG NGHE",
+     "box": [
+      160,
+      430,
+      1600,
+      150
+     ],
+     "size": 64,
+     "font": "display",
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "thank_sub",
+     "text": "Hẹn gặp lại trên chongluadao.vn",
+     "box": [
+      460,
+      600,
+      1000,
+      60
+     ],
+     "size": 24,
+     "color": "$accent",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "trail",
+     "shape": "rect",
+     "box": [
+      -880,
+      514,
+      760,
+      10
+     ],
+     "gradient": [
+      "$bg",
+      "FFFFFF",
+      0
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "comet",
+     "shape": "star",
+     "box": [
+      -160,
+      470,
+      100,
+      100
+     ],
+     "fill": "FFFFFF",
+     "glow": {
+      "color": "$cyan",
+      "radius": 30,
+      "alpha": 0.6
+     }
+    },
+    {
+     "type": "shape",
+     "name": "trail2",
+     "shape": "rect",
+     "box": [
+      2080,
+      514,
+      760,
+      10
+     ],
+     "gradient": [
+      "FFFFFF",
+      "$bg",
+      0
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "comet2",
+     "shape": "star",
+     "box": [
+      1980,
+      470,
+      100,
+      100
+     ],
+     "fill": "FFFFFF",
+     "glow": {
+      "color": "$magenta",
+      "radius": 30,
+      "alpha": 0.6
+     }
+    }
+   ],
+   "animations": [
+    {
+     "target": "comet",
+     "effect": "drift",
+     "dx": 2400,
+     "dy": 0,
+     "start": "after",
+     "duration": 1.8,
+     "ease": "none"
+    },
+    {
+     "target": "trail",
+     "effect": "drift",
+     "dx": 2400,
+     "dy": 0,
+     "start": "with",
+     "duration": 1.8,
+     "ease": "none"
+    },
+    {
+     "target": "thank",
+     "effect": "wipe",
+     "direction": "left",
+     "start": "with",
+     "delay": 0.28,
+     "duration": 1.05
+    },
+    {
+     "target": "thank_sub",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    },
+    {
+     "target": "comet2",
+     "effect": "drift",
+     "dx": -2400,
+     "dy": 0,
+     "start": "click",
+     "duration": 1.8,
+     "ease": "none"
+    },
+    {
+     "target": "trail2",
+     "effect": "drift",
+     "dx": -2400,
+     "dy": 0,
+     "start": "with",
+     "duration": 1.8,
+     "ease": "none"
+    },
+    {
+     "target": "thank",
+     "effect": "erase",
+     "direction": "right",
+     "start": "with",
+     "delay": 0.28,
+     "duration": 1.05
+    },
+    {
+     "target": "thank_sub",
+     "effect": "fade_out",
+     "start": "with",
+     "duration": 0.4
+    }
+   ]
+  },
+  {
+   "id": "qa_a",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "setup",
+     "text": "Nếu còn câu hỏi nào…",
+     "box": [
+      260,
+      380,
+      1400,
+      160
+     ],
+     "size": 60,
+     "font": "display",
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "bot",
+     "shape": "circle",
+     "box": [
+      880,
+      950,
+      160,
+      160
+     ],
+     "fill": "$amber",
+     "text": "• •",
+     "font": "display",
+     "size": 30,
+     "bold": true,
+     "color": "$on_accent",
+     "inset": 0
+    }
+   ],
+   "animations": [
+    {
+     "target": "bot",
+     "effect": "float_up",
+     "start": "after",
+     "duration": 0.6,
+     "distance": 0.08
+    }
+   ]
+  },
+  {
+   "id": "qa_b",
+   "transition": {
+    "type": "morph",
+    "duration": 1.0
+   },
+   "notes": "Setup, then punchline: the setup shrinks aside and the punchline pops; the mascot peeks higher.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "setup",
+     "text": "Nếu còn câu hỏi nào…",
+     "box": [
+      150,
+      290,
+      900,
+      100
+     ],
+     "size": 34,
+     "font": "display",
+     "bold": true,
+     "color": "$muted"
+    },
+    {
+     "type": "text",
+     "name": "punch",
+     "text": "…cứ hỏi thoải mái.\nTrừ mã OTP của bạn.",
+     "box": [
+      150,
+      400,
+      1500,
+      310
+     ],
+     "size": 60,
+     "font": "display",
+     "bold": true,
+     "color": "$accent"
+    },
+    {
+     "type": "shape",
+     "name": "bot",
+     "shape": "circle",
+     "box": [
+      880,
+      870,
+      160,
+      160
+     ],
+     "fill": "$amber",
+     "text": "• •",
+     "font": "display",
+     "size": 30,
+     "bold": true,
+     "color": "$on_accent",
+     "inset": 0
+    }
+   ],
+   "animations": [
+    {
+     "target": "punch",
+     "effect": "word_pop",
+     "start": "after",
+     "duration": 0.3
+    },
+    {
+     "target": "bot",
+     "effect": "teeter",
+     "start": "after",
+     "duration": 0.8,
+     "degrees": 8
+    }
+   ]
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Examples
 
-Six working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
+Seven working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
 
 ```bash
 S="$SKILL_DIR/scripts"; mkdir -p work && cd work
@@ -23,6 +23,9 @@ for l in VI EN; do python "$S/check_deck.py" showcase_demo_$l.pptx --out check_s
 python "$S/build_deck.py" tricks_demo.json && python "$S/check_deck.py" tricks_demo.pptx --out check_tricks
 # the newer native effects (edu preset)
 python "$S/build_deck.py" effects_demo.json && python "$S/check_deck.py" effects_demo.pptx --out check_fx --morph-map
+# Alỏd-reel techniques (cyber preset, props pack + a gray copy of one demo photo)
+python "$S/art.py" tone art/props/photo_day.jpg art/props/photo_day_gray.png --mode gray --contrast 1.15 --grain 0.03
+python "$S/build_deck.py" alod_demo.json && python "$S/check_deck.py" alod_demo.pptx --out check_alod --morph-map
 ```
 
 - `ink_demo.json` (8 slides): auto fly-through intro, scroll unroll with a
@@ -60,6 +63,19 @@ python "$S/build_deck.py" effects_demo.json && python "$S/check_deck.py" effects
   `flash_color`), the five motion-path presets (`arc`, `circle_path`, `zigzag`,
   `wave`, `figure8`) playing together, and exits (`swivel_out`, `shrink_turn`).
   A "MỚI" badge morphs between corners across all five slides.
+- `alod_demo.json` (18 slides, Vietnamese, cyber preset; techniques from the
+  Alỏd reels): a pixel-tile cover that clears diagonally over a glitch title
+  (`tiles`, `glitch`), a target-lock reticle hopping across four trace tokens
+  and locking on one (`reticle`), the locked token growing into a profile card
+  with hazard tape and a red tint, a sliding glass strip of colour over a gray
+  photo that widens into the background (`window "slide"`, `art.py tone`),
+  parting slanted panels revealing a phone between layers, beating radar rings
+  (`echo`), a photo mosaic assembling from the centre (`tiles` with `src`), a
+  game-show loading bar and a quiz with dim-and-react feedback per answer, a
+  comet that writes the closing title and a second one that erases it
+  (`erase`), and a setup-punchline ending with a peeking mascot. check_deck
+  reports slide 1 over ~25 objects (the 40-tile cover) and the tokens that fade
+  on slide 6: both are meant.
 
 ## Retrofit a deck that already exists
 

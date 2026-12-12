@@ -27,7 +27,7 @@ with Morph transitions, motion and video clips, in Vietnamese, English or both.
 - **You describe the talk** (topic, audience, length, style) in Claude or ChatGPT.
 - **It plans the story**: one line per slide, saying what the slide shows and how it moves.
 - **It builds a real PowerPoint file**: every word stays editable, and the animation plays in PowerPoint itself (no video export, no plug-ins).
-- **It checks its own work**: every slide is rendered and inspected, and a Morph map lists what glides, what fades and which mistakes would quietly break the motion. The builder measures text with the real fonts and flags text that runs past its card, searchlight beams that cut a figure in half, cut-outs with a faint box around them, and titles that end on a single word.
+- **It checks its own work**: every slide is rendered and inspected, and a Morph map lists what glides, what fades and which mistakes would quietly break the motion. The builder measures text with the real fonts and flags text that runs past its card or into the text below it, searchlight beams that cut a figure in half, cut-outs with a faint box around them, and titles that end on a single word.
 - **Already have a deck?** It can add Morph and staggered entrances to your existing `.pptx` without touching your wording or layout.
 
 > **Tiếng Việt:** Tạo slide hiệu ứng bằng AI: Morph, mở cửa, số chạy, bánh xe ảnh, dòng thời gian vòng cung, lật trang… ra file PowerPoint thật, sửa được, tiếng Việt và tiếng Anh từ một kịch bản.
@@ -95,6 +95,7 @@ Just ask, in either language:
 | Kinetic quotes, word by word | Hub-and-branch infographic | 3-D tilt walls, polaroid collage | Logo, page numbers, progress bar |
 | Searchlight and spotlight focus | Scrolling ticker band | Embedded video loops | QR code, credits roll |
 | Letter-by-letter and word-pop titles | Bounce, swivel, grow-and-turn, spinner | Teeter, blink, colour flash | Arc, circle, zigzag, wave, figure-8 paths |
+| Pixel-tile cover and glitch titles | Target-lock reticle, echo rings | Sliding glass strip, parting panels, tile mosaic | Game-show quiz, a comet that writes and erases the closing title |
 
 **Styles:** `ink` (Vietnamese ink-wash), `heritage` (lacquer, silk, bronze drum), `editorial` (clean magazine), `cyber` (dark threat-intel), `edu` (bright, for schools), or **your own brand** from a logo or hex codes.
 
@@ -143,7 +144,7 @@ cinematic-slides/
 ├── scripts/            build_deck, check_deck, retrofit, brand, art, fonts, promo_clip, clean_alpha,
 │                       powerpoint_check.ps1 (Windows read-back and video export)
 ├── references/         storyboard spec, technique catalogue, motion recipes, styles
-└── examples/           six working storyboards
+└── examples/           seven working storyboards
 ```
 
 Build a deck by hand from a storyboard (each example needs its art kit first, and the cyber demo a short stand-in video; the steps are in [`examples/README.md`](examples/README.md)):

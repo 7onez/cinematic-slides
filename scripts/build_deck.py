@@ -497,6 +497,19 @@ def _fit_judge(entries, shapes):
         elif bottom - y > h * FIT_TOLERANCE + 4:
             warn("%s: %d line(s) of text need about %d px but the box is %d px tall (shorten, shrink or enlarge)"
                  % (e["label"], e["lines"], bottom - y, h))
+        e["_bottom"] = bottom
+    # a block that wraps more than planned can run into the text laid out under it,
+    # even while both still sit inside the card (a title spilling over its subtitle)
+    for e in entries:
+        x, y, w, h = e["box"]
+        for o in entries:
+            if o is e:
+                continue
+            ox, oy, ow, oh = o["box"]
+            side = min(x + w, ox + ow) - max(x, ox)
+            if oy > y + 4 and y + h <= oy + 6 and side > 0.3 * min(w, ow) and e.get("_bottom", 0) > oy + o["top"] + 6:
+                warn("%s: %d line(s) of text run about %d px into %s below it (shorten, shrink or enlarge)"
+                     % (e["label"], e["lines"], e["_bottom"] - oy - o["top"], o["label"].split(") ")[-1]))
 
 
 def _style_run(run, rs, spec, p, preset, fonts_override):

@@ -1,6 +1,6 @@
 ---
 name: cinematic-slides
-description: Builds cinematic, animated PowerPoint (.pptx) decks with Morph transitions - fly-through intros, gate/door openings, ink and cloud wipes, rotating photo wheels, curved dial timelines, rolling odometer numbers, photos cut into windows, slats and masks, soft-edge photos melting into black, spotlight and searchlight focus, hub-and-branch infographics, team spotlights, drawers and journey timelines, 3-D tilts, polaroid collages, falling petals, kinetic quotes, staggered reveals, click-to-reveal quizzes, clickable menus and embedded video clips - in ink-painting, heritage, editorial, cyber, education or the user's own brand style, in Vietnamese, English or both from one storyboard, plus a 9:16 promo clip. Use when someone asks for an animated, cinematic, Morph or interactive PowerPoint, "slide hiệu ứng", slides like Bí Kíp Slide, Tricks land or John Rey Bastida reels, a deck in their brand kit, a TikTok/Reels clip of a deck, or to animate an existing deck.
+description: Builds cinematic, animated PowerPoint (.pptx) decks with Morph transitions - fly-through intros, gate/door openings, ink and cloud wipes, photo wheels, dial timelines, odometer numbers, photo windows, slats and masks, soft-edge photos, spotlight and searchlight focus, target-lock reticles, pixel-tile covers, glitch titles, sliding glass strips, parting panels, echo rings, hub-and-branch infographics, team spotlights, drawers, journey timelines, 3-D tilts, polaroids, falling petals, kinetic quotes, click-to-reveal and game-show quizzes, clickable menus and video clips - in ink-painting, heritage, editorial, cyber, education or the user's own brand style, in Vietnamese, English or both from one storyboard, plus a 9:16 promo clip. Use when someone asks for an animated, cinematic, Morph or interactive PowerPoint, "slide hiệu ứng", slides like Bí Kíp Slide, Alỏd, Tricks land or John Rey Bastida reels, a deck in their brand kit, a TikTok/Reels clip of a deck, or to animate an existing deck.
 license: MIT
 compatibility: Needs a shell with Python 3.9+ (python-pptx, lxml, Pillow, numpy); LibreOffice and ffmpeg for checks and promo clips. Works in Claude (claude.ai, Claude Code, API) and OpenAI Codex / ChatGPT. Morph plays in PowerPoint 2019, 2021 and 365.
 ---
@@ -56,7 +56,10 @@ clip. Add any missing package with the environment's own package manager.
      brush and cloud wipes, torn sheet, film strip, hazard tape, petal, leaf,
      spark, four demo photos for placeholders).
    - The person's images: cut out with `python $S/art.py cutout in.png out.png --mode flood --trim`
-     (modes: flood, ink, glow, chroma). Cut-outs from any tool often keep a
+     (modes: flood, ink, glow, chroma). Archive looks: `art.py tone in.jpg
+     out.png --mode gray|sepia|duotone|keep` (keep = black and white except one
+     colour); a white glowing copy of a cut-out for a silhouette flash:
+     `art.py silhouette in.png out.png --glow 24`. Cut-outs from any tool often keep a
      faint, nearly transparent background: invisible on black, a visible box on
      a lit beam, a card or a photo. `python $S/clean_alpha.py out.png` removes
      it (the builder names the files that need it).
@@ -69,17 +72,18 @@ clip. Add any missing package with the environment's own package manager.
    installs them here so checks render correctly.
 5. **Build.** Write `work/storyboard.json` per `references/storyboard-spec.md`
    (macros: `photo_strips`, `wheel`, `orbit`, `counter`, `particles`, `polaroid`,
-   `split`, `qr`, `spotlight`, `searchlight`, `branches`; `path` shapes;
+   `split`, `qr`, `spotlight`, `searchlight`, `branches`, `tiles`, `reticle`,
+   `glitch`, `echo`; `path` shapes;
    `soft_edge` on photos; arrowheads with `line_end`; `chrome` for page numbers;
    `languages` for two languages; effects such as `bounce`, `swivel`,
-   `grow_turn`, `letter_rise`, `teeter`, `blink`, `flash_color` and the motion
+   `grow_turn`, `letter_rise`, `teeter`, `blink`, `flash_color`, `erase` and the motion
    paths `arc`, `circle_path`, `zigzag`, `wave`, `figure8` are in the spec's
    Animations table), then `python $S/build_deck.py work/storyboard.json -o work/deck/<Name>.pptx`
    (`--lang all` for every language). Fix every warning and rebuild. The
    builder measures text with the real fonts (bullet indents included; lines
    are about size × 2.4 px apart, more for fonts with tall diacritics: Be
    Vietnam Pro 2.55, Chakra Petch 2.6) and warns when text runs past the card
-   it sits on, when a `searchlight` beam lights only part of a cut-out figure
+   it sits on or into the text laid out under it, when a `searchlight` beam lights only part of a cut-out figure
    under it, and when a cut-out has a faint box around it. It then lists
    paragraphs that end on a one-word line: reword those in titles, headers,
    labels and chips (a Vietnamese word split from its pair, such as "phân /
@@ -97,7 +101,8 @@ clip. Add any missing package with the environment's own package manager.
    render in `work/check/zoom/` (the `--slides` list, at 110 dpi) before saying
    the deck is done; "no warnings" from the builder is not enough on its own.
    Renders show each slide's end state (all animated
-   objects visible, Morph not played); LibreOffice draws `tilt3d` flat and text
+   objects visible, Morph not played; tiles and glitch bars that exit still
+   show); LibreOffice draws `tilt3d` flat and text
    outlines filled, so judge those from the XML settings, not the render.
 6b. **Film clips (optional).** For effects PowerPoint can't draw (particle
    storms, light, 3-D fly-throughs), place short silent videos with the `video`
@@ -130,6 +135,10 @@ clip. Add any missing package with the environment's own package manager.
    The reels that travel open with 1-2 s of the plain "before" slide (red ✕,
    "Đừng làm thế này"), cut to the cinematic version, and end on a call to
    action; add a "before" slide at the front of the export for that.
+   A how-it's-made reel (the tutorial format of the Alỏd page) shows the
+   result for 3-5 s, then the PowerPoint steps with one short caption each
+   ("Nhân bản slide", "Ctrl + D tạo lớp 2"); offer the captions as a list the
+   person can record against.
    Without that export, render at `--dpi 144` with check_deck.py and run
    `promo_clip.py --renders work/check_hi ...`. Say plainly that this preview has
    no Morph. Suggest adding trending audio in the TikTok or Facebook app itself.
@@ -227,14 +236,15 @@ Keep their wording, layout and brand; the deck stays theirs.
 - `scripts/clean_alpha.py`: removes the faint, nearly transparent background
   that cut-outs keep, which shows as a box on a beam, card or photo
 - `scripts/macros.py`: photo_strips, wheel, orbit, counter, particles, polaroid,
-  split, qr, spotlight, searchlight, branches and path presets (expanded by the
-  builder)
-- `scripts/motion.py`: Morph/transition and animation XML: 31 native effects
+  split, qr, spotlight, searchlight, branches, tiles, reticle, glitch, echo and
+  path presets (expanded by the builder)
+- `scripts/motion.py`: Morph/transition and animation XML: 32 native effects
   (entrance, exit, emphasis, motion paths) plus aliases (used by the builder)
 - `scripts/retrofit.py`: adds Morph pairs and staggered entrances to an
   existing .pptx
 - `scripts/art.py`: procedural kits (ink, heritage, editorial, cyber, edu), props,
-  camera preview and cut-outs
+  camera preview, cut-outs, tone (gray, sepia, duotone, one colour kept) and
+  silhouettes
 - `scripts/brand.py`: brand preset, clean logos and an icon from a logo or colours
 - `scripts/fonts.py`: fetches and installs preset or storyboard fonts
 - `scripts/check_deck.py`: structure, schema, Morph-map audit and render check;
@@ -243,8 +253,10 @@ Keep their wording, layout and brand; the deck stays theirs.
   PowerPoint, compares what loaded with `manifest.json`, exports the MP4 and PDF
 - `scripts/promo_clip.py`: 9:16 promo from a PowerPoint export or from renders
 - `scripts/presets.py`: palettes and fonts per style
-- `references/`: storyboard spec, technique catalogue (188 reference reels),
+- `references/`: storyboard spec, technique catalogue (206 reference reels),
   motion recipes, style presets, art prompts
-- `examples/`: six working storyboards (ink, cyber, edu, a bilingual showcase,
-  `tricks_demo` with the trick-reel techniques and `effects_demo` with the newer
-  native effects); see `examples/README.md`
+- `examples/`: seven working storyboards (ink, cyber, edu, a bilingual showcase,
+  `tricks_demo` with the trick-reel techniques, `effects_demo` with the newer
+  native effects and `alod_demo` with tiles, reticle, glitch, echo, the sliding
+  strip, parting panels, a game-show quiz and a led-wipe ending); see
+  `examples/README.md`
