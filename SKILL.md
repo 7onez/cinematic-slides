@@ -116,7 +116,11 @@ clip. Add any missing package with the environment's own package manager.
    only the part the slide is about: look at a frame sheet, trim it with ffmpeg
    and use its first frame as the poster. Its title is a lower third that leaves
    after about 3 s, never a band over the top of the video (motion-recipes.md,
-   recipe 12).
+   recipe 12). A clip smaller than about 1600 × 900 px (a phone recording beside
+   the bullets, a quiz clip) is hard to see: the builder gives it a full-screen
+   view by default, opened by a click after the slide's own effects and closed
+   by the next (`fullscreen`, `caption` in the spec). Set `fullscreen: false`
+   only on decorative loops.
 7. **Deliver.** Zip the .pptx with its `fonts/` folder and send it. Tell the person:
    install the fonts first, on their own computer and on the one that will
    present (a venue's or organiser's machine), then turn on embedding before
@@ -183,6 +187,9 @@ The skill follows the open Agent Skills format (`SKILL.md` + `scripts/` +
    into the background, a title that should fly to a corner), change that
    object's position or size on the later slide with python-pptx, keeping its
    `!!` name, or rebuild that stretch from a storyboard.
+4. Videos: run `fix_video_timing.py` when check_deck warns about effects
+   waiting behind a clip, and `video_fullscreen.py` when a clip is too small to
+   see from the room (it fixes the timing of the slides it touches too).
 Keep their wording, layout and brand; the deck stays theirs.
 
 ## QA list (every deck, every language)
@@ -211,8 +218,9 @@ Keep their wording, layout and brand; the deck stays theirs.
   line in a title, header, label or chip; the boxes in one row break their
   titles into the same number of lines.
 - Videos: a full-screen clip shows only the part the slide is about, its
-  title is a lower third that leaves after about 3 s, and check_deck reports no
-  "After Previous" effect waiting behind a video.
+  title is a lower third that leaves after about 3 s, every clip the room must
+  watch is either full screen or has a full-screen view, and check_deck reports
+  no "After Previous" effect waiting behind a video.
 - Facts: every number is sourced or marked as a demo/placeholder.
 
 ## Rules that keep the motion working
@@ -258,6 +266,8 @@ Keep their wording, layout and brand; the deck stays theirs.
 - `scripts/fix_video_timing.py`: in an existing .pptx, turns effects that wait
   behind a video ("After Previous" after its play cue) into "With Previous" with
   the same start times
+- `scripts/video_fullscreen.py`: in an existing .pptx, gives every small clip a
+  full-screen view (click to open, click to close), with optional captions
 - `scripts/art.py`: procedural kits (ink, heritage, editorial, cyber, edu), props,
   camera preview, cut-outs, tone (gray, sepia, duotone, one colour kept) and
   silhouettes

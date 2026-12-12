@@ -33,7 +33,8 @@ python "$S/build_deck.py" alod_demo.json && python "$S/check_deck.py" alod_demo.
   staggered cards, a click-to-reveal quiz, back-to-menu buttons, a closing slide.
 - `cyber_demo.json` (4 slides): pull-back reveal from the grid, a glowing title
   with a spinning HUD ring, "analysing" text that fades out before the cards
-  arrive, an autoplay video panel, a pulsing link button.
+  arrive, an autoplay video panel that opens full screen on a click, a pulsing
+  link button.
 - `edu_demo.json` (4 slides): cover with a spinning sun and drifting clouds,
   zooming rule cards with click-to-emphasise, an A/B/C quiz with feedback per
   answer, a closing slide with pulsing confetti.

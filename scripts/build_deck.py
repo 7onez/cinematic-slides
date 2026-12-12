@@ -862,6 +862,113 @@ def _media_seconds(path):
         return 60.0
 
 
+FS_MAX = (1600, 900)    # a clip smaller than this on the 1920x1080 grid is hard to see from the room
+FS_NOTES = []           # "slide N: clip X opens full screen on a click", printed after the build
+
+
+def video_size(path):
+    """(width, height) of a clip as it plays (phone clips with a rotation flag swapped)."""
+    try:
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                              "stream=width,height:stream_tags=rotate:stream_side_data=rotation", "-of", "json",
+                              path], capture_output=True, text=True, timeout=30)
+        st = json.loads(out.stdout)["streams"][0]
+        w, h = int(st["width"]), int(st["height"])
+        rot = st.get("tags", {}).get("rotate") or next((str(d.get("rotation")) for d in st.get("side_data_list", [])
+                                                        if "rotation" in d), "0")
+        return (h, w) if abs(int(float(rot))) % 180 == 90 else (w, h)
+    except Exception:  # noqa: BLE001
+        return (1920, 1080)
+
+
+def fit_slide(vw, vh):
+    """The biggest box with the clip's shape that fits the slide, centred."""
+    s = min(GW / float(vw), GH / float(vh))
+    w, h = vw * s, vh * s
+    return [round((GW - w) / 2), round((GH - h) / 2), round(w), round(h)]
+
+
+def wants_fullscreen(el, box):
+    """`fullscreen`: "auto" (default: clips smaller than FS_MAX), true or false."""
+    fs = el.get("fullscreen", "auto")
+    if fs == "auto":
+        return box[2] < FS_MAX[0] and box[3] < FS_MAX[1]
+    return bool(fs)
+
+
+def text_width(text, family, size_pt, bold=False, tracking_pt=0.0):
+    """Width in design px of one line (1 pt = 2 px on the grid)."""
+    path = _font_file(family, bold, False)
+    px = size_pt * 2
+    if path:
+        return ImageFont.truetype(path, int(round(px))).getlength(text) + tracking_pt * 2 * len(text)
+    return len(text) * px * 0.55 + tracking_pt * 2 * len(text)
+
+
+def lower_third(slide, name, kicker, title, preset, fonts_override, label, x=128, y=856):
+    """Caption card + accent bar in a lower corner (recipe 12). Returns (card, bar)."""
+    head = font_family("heading", preset, fonts_override)
+    lab = font_family("label", preset, fonts_override)
+    w = max(text_width(title, head, 22, True), text_width(kicker or "", lab, 11.5, True, 2)) + 64 + 40 + 16
+    w = min(round(w), GW - 2 * x)
+    h = 136
+    paras = [{"text": title, "font": "heading", "size": 22, "bold": True, "color": "$text"}]
+    if kicker:
+        paras.insert(0, {"text": kicker, "font": "label", "size": 11.5, "bold": True, "color": "$accent",
+                         "tracking": 2, "space_after": 4})
+    card = add_shape(slide, {"shape": "round", "radius": 0.1, "fill": "$bg", "alpha": 0.86, "line": "$accent",
+                             "line_width": 2, "line_alpha": 0.55, "align": "left", "valign": "middle", "inset": 0,
+                             "shadow": {"blur": 24, "dist": 6, "angle": 90, "color": "000000", "alpha": 0.45},
+                             "paragraphs": paras}, [x, y, w, h], preset, fonts_override, label)
+    tf = card.text_frame
+    tf.margin_left, tf.margin_right = emu(64), emu(40)
+    tf.margin_top = tf.margin_bottom = emu(10)
+    bar = add_shape(slide, {"shape": "pill", "fill": "$accent"}, [x + 22, y + 26, 8, h - 52], preset,
+                    fonts_override, label)
+    card.name, bar.name = "!!%s_card" % name, "!!%s_bar" % name
+    return card, bar
+
+
+def add_fullscreen_view(slide, el, base, tmpdir, preset, fonts_override, label):
+    """A small clip's full-screen view: black backdrop, the same clip fitted to the
+    slide and, with `caption`, a lower third. Hidden until the presenter clicks."""
+    name = el.get("name", "video")
+    path = _resolve(base, el["src"])
+    bg = add_shape(slide, {"shape": "rect", "fill": "000000"}, [0, 0, GW, GH], preset, fonts_override, label)
+    bg.name = "!!%s_fs_bg" % name
+    vid, ms = add_video(slide, el, fit_slide(*video_size(path)), base, tmpdir)
+    vid.name = "!!%s_fs" % name
+    view = {"bg": bg, "vid": vid, "ms": ms, "mute": el.get("mute", True), "volume": el.get("volume", 80)}
+    cap = el.get("caption")
+    if cap:
+        view["card"], view["bar"] = lower_third(slide, name + "_fs", cap.get("kicker"), cap["title"], preset,
+                                                fonts_override, label)
+    return view
+
+
+def fullscreen_effects(tl, view):
+    """Click: the backdrop fades in, the clip grows to full screen and plays from the
+    start, the caption shows for about 3 s. Next click: back to the slide."""
+    tl.add(view["bg"].shape_id, "fade", "click", 0, 0.35)
+    tl.add(view["vid"].shape_id, "zoom", "with", 0, 0.45)
+    tl.add_media(view["vid"].shape_id, view["ms"], start="with", loop=True, mute=view["mute"],
+                 volume=view["volume"])
+    if view.get("card") is not None:
+        tl.add(view["bar"].shape_id, "wipe", "with", 0.5, 0.35, direction="down")
+        tl.add(view["card"].shape_id, "wipe", "with", 0.6, 0.5, direction="left")
+        tl.add(view["card"].shape_id, "wipe_out", "with", 3.6, 0.45, direction="right")
+        tl.add(view["bar"].shape_id, "wipe_out", "with", 3.9, 0.3, direction="up")
+    tl.add(view["vid"].shape_id, "fade_out", "click", 0, 0.3)
+    tl.add(view["bg"].shape_id, "fade_out", "with", 0, 0.3)
+    return [view[k].shape_id for k in ("bg", "card", "bar") if view.get(k) is not None]
+
+
+def fullscreen_note(lang):
+    if (lang or "vi").startswith("vi"):
+        return "▶ Video: BẤM để xem toàn màn hình (chạy lại từ đầu), BẤM lần nữa để thu về."
+    return "▶ Video: CLICK to play it full screen (from the start), CLICK again to go back."
+
+
 def add_video(slide, spec, box, base, tmpdir):
     path = _resolve(base, spec["src"])
     poster = spec.get("poster")
@@ -1145,6 +1252,15 @@ def build(sb_path, out_path, lang=None):
         if beams and placed:
             _searchlight_check(placed, beams, "slide %d (%s)" % (n, sid))
         _fit_judge(fits, cards)
+        # small clips get a full-screen view on top of everything (chrome included)
+        views = []
+        for shp, el in sp.get("_media", []):
+            box = [shp.left / PX, shp.top / PX, shp.width / PX, shp.height / PX]
+            if wants_fullscreen(el, box):
+                views.append(add_fullscreen_view(slide, el, base, tmpdir, preset, fonts_override,
+                                                 "slide %d (%s) %s" % (n, sid, el.get("name", "video"))))
+                FS_NOTES.append("slide %d (%s): video %r opens full screen on a click, closes on the next"
+                                % (n, sid, el.get("name", "video")))
         # transition
         tr = sp.get("transition")
         if tr:
@@ -1180,9 +1296,15 @@ def build(sb_path, out_path, lang=None):
                 opts["trigger"] = trg.shape_id
             tl.add(tgt.shape_id, a["effect"], a.get("start", "click"), a.get("delay", 0.0),
                    a.get("duration", 0.6), **opts)
+        for view in views:              # after the slide's own effects: click in, click out
+            for spid in fullscreen_effects(tl, view):
+                is_sp[spid] = True
         tl.apply(slide, is_sp)
-        if sp.get("notes"):
-            slide.notes_slide.notes_text_frame.text = sp["notes"]
+        notes = sp.get("notes")
+        if views:
+            notes = (notes + "\n" if notes else "") + fullscreen_note(DEFAULT_LANG[0])
+        if notes:
+            slide.notes_slide.notes_text_frame.text = notes
     for shp, target in pending_links:
         set_link(shp, target, slides_by_id)
     prs.core_properties.title = sb.get("title", "")
@@ -1211,8 +1333,11 @@ def main():
     for lg, path in jobs:
         del WARNINGS[:]
         del ORPHANS[:]
+        del FS_NOTES[:]
         build(a.storyboard, path, lg)
         print("built", path, "(%.1f MB)" % (os.path.getsize(path) / 1e6))
+        for note in FS_NOTES:
+            print("  full-screen view:", note)
         if WARNINGS:
             failed = True
             print("WARNINGS (%d):" % len(WARNINGS))

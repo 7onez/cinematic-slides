@@ -130,6 +130,8 @@ The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick 
 
 **Videos on a slide keep playing but the text waits?** Decks built before 1.2.1 (or edited by hand) can have effects set to "After Previous" behind a video, which PowerPoint can hold until the clip ends. `check_deck.py` points them out and `scripts/fix_video_timing.py Deck.pptx -o Deck_fixed.pptx` turns them into "With Previous" with the same start times.
 
+**A video on the slide is too small to see?** Clips smaller than about 1600 × 900 px get a full-screen view: click once and the clip fills the screen, playing from the start; click again to go back. For a deck you already have: `scripts/video_fullscreen.py Deck.pptx -o Deck_fs.pptx`.
+
 **Can I use my own photos and logo?** Yes. Photos go into masks, windows, wheels and collages; your logo sets the colour palette.
 
 **Can I edit the deck afterwards?** Yes. Text, shapes, photos and timings are normal PowerPoint objects.
@@ -143,8 +145,8 @@ cinematic-slides/
 ├── SKILL.md            what the AI follows
 ├── agents/openai.yaml  name and colour in ChatGPT / Codex
 ├── .claude-plugin/     plugin.json, marketplace.json and the listing icon (Claude Code plugin)
-├── scripts/            build_deck, check_deck, retrofit, fix_video_timing, brand, art, fonts,
-│                       promo_clip, clean_alpha, powerpoint_check.ps1 (Windows read-back and video export)
+├── scripts/            build_deck, check_deck, retrofit, fix_video_timing, video_fullscreen, brand,
+│                       art, fonts, promo_clip, clean_alpha, powerpoint_check.ps1 (Windows read-back and video export)
 ├── references/         storyboard spec, technique catalogue, motion recipes, styles
 └── examples/           seven working storyboards
 ```
@@ -158,6 +160,7 @@ python scripts/build_deck.py examples/cyber_demo.json -o Deck.pptx
 python scripts/check_deck.py Deck.pptx --out check --slides 2-4   # must print OK; see check/morph_map.md and check/zoom/
 python scripts/retrofit.py Existing.pptx -o Existing_motion.pptx   # animate a deck you already have
 python scripts/fix_video_timing.py Existing.pptx -o Existing_fixed.pptx   # effects no longer wait behind a video
+python scripts/video_fullscreen.py Existing.pptx -o Existing_fs.pptx      # small clips open full screen on a click
 ```
 
 The storyboard format is in [`references/storyboard-spec.md`](references/storyboard-spec.md).

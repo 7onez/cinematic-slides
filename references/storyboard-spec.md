@@ -190,6 +190,18 @@ clip has ended, give that effect a `delay` of the clip's length. A demo clip
 over the whole slide gets its title as a lower third that leaves after about
 3 s (motion-recipes.md, recipe 12), never a band across the top of the video.
 
+`fullscreen` (`"auto"` by default, `true`, `false`): a clip smaller than
+1600 × 900 px on the grid is hard to see from the room, so the builder gives it
+a full-screen view on top of the slide: after the slide's own effects, a click
+fades in a black backdrop and grows the same clip to fill the slide (its own
+shape, centred: a phone clip stands upright in the middle), playing from the
+start; the next click goes back to the slide. The small clip stays as the
+preview, a line is added to the speaker notes and the builder lists these
+slides. `caption` {`kicker`, `title`} shows a lower third for about 3 s when the
+view opens. Set `fullscreen: false` on decorative loops (a texture, a moving
+background). Its pieces are named NAME_fs_bg, NAME_fs, NAME_fs_card and
+NAME_fs_bar; check_deck leaves them out of its renders.
+
 ### path
 A freeform shape. `commands` are relative to the box, in px:
 `[["M", x, y], ["L", x, y], ["C", x1, y1, x2, y2, x, y], ["Q", x1, y1, x, y], ["Z"]]`.

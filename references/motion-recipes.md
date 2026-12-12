@@ -154,6 +154,22 @@ out after about 3 s.
 Size the card to its title (about 22 px a character at 22 pt, plus the insets).
 The slide after such a video shares nothing with it: give it a `fade`, not Morph.
 
+**Small clip, full-screen view.** A clip that only fills a corner (a phone
+recording beside the bullets, a quiz clip next to its answer buttons) is hard to
+see. Keep it there as the preview and let the builder add its full-screen view
+(`fullscreen` is on by default for clips under 1600 × 900 px):
+
+```json
+{"type": "video", "name": "demo", "src": "media/app_gia.mp4", "box": [1584, 250, 208, 370],
+ "caption": {"kicker": "VIDEO DEMO · APP GIẢ", "title": "App “dịch vụ công” giả chiếm điện thoại"}}
+```
+The presenter talks over the slide, clicks: the clip grows to full screen and
+plays from the start, its caption shows for about 3 s; clicks again: back to the
+slide, then on to the next. This keeps a Morph series intact (a separate video
+slide in the middle of one would break it). For a deck that is already built,
+`scripts/video_fullscreen.py deck.pptx -o deck_fs.pptx [--captions caps.json]`
+adds the same view to every small clip.
+
 ## 13. Doors bookend (gate opens the deck, closes it at the end)
 
 Slide 1 holds the closed doors; slide 2 opens them with a Morph; the last two

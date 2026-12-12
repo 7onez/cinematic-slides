@@ -23,7 +23,9 @@
    is validated against the ECMA-376 PresentationML schema when a copy of the
    schema is found (the built-in pptx skill ships one).
 3. Render: LibreOffice renders every slide (end state: entrance animations
-   shown, Morph not played) into check/slide-N.png plus check/contact.png.
+   shown, Morph not played; full-screen views of small clips left out, since
+   they cover the slide until clicked) into check/slide-N.png plus
+   check/contact.png.
    Look at contact.png: overlaps, clipped Vietnamese text, contrast.
    --slides 4,22-23 also renders those slides at --zoom-dpi (110) into
    check/zoom/: the contact sheet is too small to show text running past a
@@ -286,6 +288,40 @@ def write_map(records, out, deck):
         f.write("\n".join(lines))
 
 
+FS_VIEW = re.compile(r"^!!.+_fs(_bg|_card|_bar)?$")
+
+
+def without_fullscreen_views(path, tmp):
+    """A copy of the deck for rendering, without the full-screen views of small
+    clips (build_deck / video_fullscreen.py): drawn on top, they would hide the
+    slide in every render. Returns (path to render, slide numbers changed)."""
+    z = zipfile.ZipFile(path)
+    order = slide_order(z)
+    changed, hidden = {}, []
+    for n, part in enumerate(order, 1):
+        data = z.read(part)
+        if b"_fs" not in data:
+            continue
+        root = etree.fromstring(data)
+        drop = [c.getparent().getparent() for c in root.iterfind(".//p:cSld//p:cNvPr", NS)
+                if FS_VIEW.match(c.get("name") or "")]
+        if not drop:
+            continue
+        for el in drop:
+            el.getparent().remove(el)
+        for t in root.findall("p:timing", NS):
+            root.remove(t)
+        changed[part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
+        hidden.append(n)
+    if not changed:
+        return path, []
+    dst = os.path.join(tmp, "render_" + os.path.basename(path))
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zo:
+        for info in z.infolist():
+            zo.writestr(info, changed.get(info.filename, z.read(info.filename)))
+    return dst, hidden
+
+
 def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, zoom_dpi=110):
     errors, notes, warnings, records = [], [], [], []
     schema = None
@@ -337,9 +373,14 @@ def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, z
         os.makedirs(out, exist_ok=True)
         tmp = tempfile.mkdtemp(prefix="ccheck_")
         try:
-            r = subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, path],
+            src, hidden = without_fullscreen_views(path, tmp)
+            if hidden:
+                notes.append("full-screen video views on slide(s) %s are left out of the renders (they "
+                             "cover the slide until clicked); play them in PowerPoint"
+                             % ", ".join(map(str, hidden)))
+            r = subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, src],
                                capture_output=True, text=True, timeout=600)
-            pdf = os.path.join(tmp, os.path.splitext(os.path.basename(path))[0] + ".pdf")
+            pdf = os.path.join(tmp, os.path.splitext(os.path.basename(src))[0] + ".pdf")
             if not os.path.exists(pdf):
                 errors.append("LibreOffice could not open the deck: %s" % (r.stderr or r.stdout).strip()[:300])
             else:

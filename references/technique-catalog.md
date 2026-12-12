@@ -65,6 +65,7 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Zoom into a picture region (camera to a face, a flower) | #54, #105, #16 | scene camera zoom, recipe 3 |
 | Pixel dissolve / blur dissolve | #124, #17 | `"transition": {"type": "dissolve"}` |
 | Full-screen demo clip, title as a lower third that leaves after ~3 s | (talk decks) | `video` + `round` card, recipe 12; trim the clip to the part the slide is about |
+| Small clip beside the text grows to full screen on a click, back on the next | (talk decks) | `video` `fullscreen` (on by default under 1600 × 900) + `caption`, recipe 12; `video_fullscreen.py` for built decks |
 | Film reel / clapperboard intro | #57, #144, #160 | `film_strip` prop + `drift` loop |
 | Diagonal light streaks over a photo, Ken Burns zoom | #41, #133 | `parallelogram` shapes with white gradient + `drift`; photo `grow` loop |
 | Before → after hook (plain slide with a red ✕, then the cinematic one) | JR2 3.3M, JR3 2.6M, JR7 | recipe 30; `tricks_demo` slides 1-2 |

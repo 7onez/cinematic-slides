@@ -684,3 +684,42 @@ class Timeline:
             ext.addprevious(el)
         else:
             sld.append(el)
+
+    def graft(self, slide, is_sp=None):
+        """Add this timeline's click groups after the slide's existing effects
+        (keeps whatever the slide already plays; for decks that are not rebuilt)."""
+        sld = slide._element
+        old = sld.find(P + "timing")
+        if old is None:
+            self.apply(slide, is_sp)
+            return
+        new = self.to_xml(is_sp)
+        if new is None:
+            return
+        top = max([int(c.get("id")) for c in old.iter(P + "cTn")] or [1])
+        for c in new.iter(P + "cTn"):
+            c.set("id", str(int(c.get("id")) + top))
+        for t in new.iter(P + "tn"):
+            t.set("val", str(int(t.get("val")) + top))
+        root_kids = old.find("p:tnLst/p:par/p:cTn/p:childTnLst", NS)
+        main_old = old.find(".//p:cTn[@nodeType='mainSeq']/p:childTnLst", NS)
+        main_new = new.find(".//p:cTn[@nodeType='mainSeq']/p:childTnLst", NS)
+        if main_new is not None:
+            if main_old is None:          # the slide had only click triggers: bring the whole main sequence
+                seq = main_new.getparent().getparent()
+                root_kids.insert(0, seq)
+            else:
+                for par in list(main_new):
+                    main_old.append(par)
+        for v in new.iterfind("p:tnLst/p:par/p:cTn/p:childTnLst/p:video", NS):
+            root_kids.append(v)
+        for v in new.iterfind("p:tnLst/p:par/p:cTn/p:childTnLst/p:audio", NS):
+            root_kids.append(v)
+        bld_new = new.find("p:bldLst", NS)
+        if bld_new is not None:
+            bld_old = old.find("p:bldLst", NS)
+            if bld_old is None:
+                old.append(bld_new)
+            else:
+                for b in list(bld_new):
+                    bld_old.append(b)
