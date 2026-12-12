@@ -16,7 +16,8 @@ Effects (entrance): appear, fade, fly_in, float_up, float_down, wipe, split,
 zoom, rise (fade + small rise, same as float_up but shorter travel), bounce
 (drops in and bounces), swivel (turns in like a card), grow_turn (grows while
 turning a quarter), spinner (grows while spinning)
-Effects (exit): fade_out, fly_out, zoom_out, swivel_out, shrink_turn
+Effects (exit): fade_out, fly_out, zoom_out, swivel_out, shrink_turn, wipe_out
+(wipes the object away starting from `direction`: an eraser pass)
 Effects (emphasis): grow, spin, pulse, teeter (rocks side to side), blink,
 flash_color (fill colour flashes to `color` and back; shapes, not pictures)
 Motion: drift (straight relative path, dx/dy in design px), path (through
@@ -26,7 +27,7 @@ and wave (along dx/dy, `height`, `count`), figure8 (`width`, `height`)
 Aliases: typewriter (appear by letter), word_by_word (fade by word),
 pop (zoom with a short ease), sweep (wipe from the left), letter_rise (rise by
 letter), letter_drop (float_down by letter), word_pop (zoom by word),
-drop_in (bounce), heartbeat (pulse, looping)
+drop_in (bounce), heartbeat (pulse, looping), erase (wipe_out from the left)
 Options: direction (left|right|up|down), scale (grow), dx/dy (drift and
 paths), loop (repeat until end of slide), repeat (play n times), autorev,
 ease (out|in_out|none), by ("letter"|"word" for text, with step = seconds
@@ -307,7 +308,7 @@ _SPLIT = {"horizontal": (37, "barn(outVertical)"),   # opens left/right from a c
 
 ENTRANCE = {"appear", "fade", "fly_in", "float_up", "float_down", "rise", "wipe", "split", "zoom",
             "bounce", "swivel", "grow_turn", "spinner"}
-EXIT = {"fade_out", "fly_out", "zoom_out", "swivel_out", "shrink_turn"}
+EXIT = {"fade_out", "fly_out", "zoom_out", "swivel_out", "shrink_turn", "wipe_out"}
 EMPHASIS = {"grow", "spin", "pulse", "teeter", "blink", "flash_color"}
 PATH = {"drift", "path", "arc", "circle_path", "zigzag", "wave", "figure8"}
 ALL_EFFECTS = ENTRANCE | EXIT | EMPHASIS | PATH
@@ -322,6 +323,7 @@ ALIASES = {
     "word_pop": ("zoom", {"by": "word", "step": 0.12}),
     "drop_in": ("bounce", {}),
     "heartbeat": ("pulse", {"loop": True, "autorev": True, "scale": 1.08}),
+    "erase": ("wipe_out", {"direction": "left"}),
 }
 # effect -> default ease when the storyboard gives none
 EASE = {"drift": "in_out", "path": "in_out", "grow": "in_out", "pulse": "in_out", "arc": "in_out",
@@ -373,6 +375,10 @@ def _effect(ids, spid, effect, dur, o):
         return 53, "entr", 16, (_set_vis(ids, spid) + _anim(ids, spid, "ppt_w", "0", "#ppt_w", dur)
                                 + _anim(ids, spid, "ppt_h", "0", "#ppt_h", dur)
                                 + _filter(ids, spid, "in", "fade", dur))
+    if effect == "wipe_out":
+        sub, flt = _WIPE.get(o.get("direction", "left"), _WIPE["left"])
+        return 22, "exit", sub, (_filter(ids, spid, "out", flt, dur)
+                                 + _set_vis(ids, spid, "hidden", max(dur - 1, 0)))
     if effect == "fade_out":
         return 10, "exit", 0, (_filter(ids, spid, "out", "fade", dur)
                                + _set_vis(ids, spid, "hidden", max(dur - 1, 0)))

@@ -23,6 +23,12 @@ Cut-outs for AI-generated or supplied images:
     python art.py cutout in.png out.png --mode glow    # light/neon art on black
     python art.py cutout in.png out.png --mode chroma --key 00ff00
     add --trim to crop to the visible pixels, --max 2400 to cap the long side.
+
+Tone and silhouettes:
+    python art.py tone in.jpg out.png --mode gray|sepia|duotone|keep
+        [--dark 1A1206 --light F2D24B] [--keep-hue 0 --hue-width 22] [--contrast 1.2 --grain 0.04]
+        (keep = black and white except one colour: a red banner, a gold star)
+    python art.py silhouette figure.png figure_white.png --color FFFFFF [--glow 24]
 """
 import argparse
 import json
@@ -933,6 +939,71 @@ def cutout(src, dst, mode="flood", tol=28.0, key="00ff00", feather=1.2, gamma=1.
     return dst
 
 
+# --------------------------------------------------------------------------
+# tone and silhouette: archival looks, duotones, colour accents, glowing shapes
+# --------------------------------------------------------------------------
+def tone(src, dst, mode="gray", dark="141414", light="F2E6C8", keep_hue=0.0, hue_width=22.0,
+         min_sat=0.25, contrast=1.0, grain=0.0, seed=7):
+    """Recolour a photo or cut-out (alpha kept).
+    gray: black and white; sepia: brown archival; duotone: shadows -> `dark`,
+    highlights -> `light`; keep: black and white except colours near `keep_hue`
+    (degrees: 0 red, 50 yellow, 120 green, 210 blue) - the colour-accent look."""
+    img = Image.open(src).convert("RGBA")
+    a = np.asarray(img, np.float32)
+    rgb, alpha = a[..., :3], a[..., 3:4]
+    lum = rgb[..., 0] * 0.299 + rgb[..., 1] * 0.587 + rgb[..., 2] * 0.114
+    lum = np.clip((lum - 128.0) * contrast + 128.0, 0, 255)
+    if grain:
+        rng = np.random.default_rng(seed)
+        lum = np.clip(lum + rng.normal(0, grain * 255, lum.shape), 0, 255)
+    gray = np.repeat(lum[..., None], 3, axis=2)
+    if mode == "gray":
+        out = gray
+    elif mode in ("sepia", "duotone"):
+        d = np.array(hexrgb("26180E" if mode == "sepia" else dark), np.float32)
+        l = np.array(hexrgb("F0DEBE" if mode == "sepia" else light), np.float32)
+        t = (lum / 255.0)[..., None]
+        out = d + (l - d) * t
+    elif mode == "keep":
+        hsv = np.asarray(img.convert("RGB").convert("HSV"), np.float32)
+        hue = hsv[..., 0] * 360.0 / 255.0
+        sat = hsv[..., 1] / 255.0
+        dh = np.abs((hue - float(keep_hue) + 180.0) % 360.0 - 180.0)
+        wgt = np.clip(1.0 - dh / float(hue_width), 0, 1) * np.clip((sat - min_sat) / 0.2, 0, 1)
+        wgt = np.asarray(Image.fromarray((wgt * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(1.5)),
+                         np.float32)[..., None] / 255.0
+        out = gray * (1 - wgt) + rgb * wgt
+    else:
+        raise ValueError("mode must be gray, sepia, duotone or keep")
+    res = np.concatenate([np.clip(out, 0, 255), alpha], axis=2).astype(np.uint8)
+    save(Image.fromarray(res, "RGBA"), dst)
+    return dst
+
+
+def silhouette(src, dst, color="FFFFFF", glow=0, glow_alpha=0.85, alpha_floor=12):
+    """Solid-colour silhouette of a cut-out (same size, so it can sit exactly on
+    the original): a white flash before a character appears, a black shadow, a
+    glowing outline. `glow` px adds a soft halo (the canvas grows by that much on
+    every side; place it with the same centre)."""
+    img = Image.open(src).convert("RGBA")
+    al = np.asarray(img.getchannel("A"), np.float32)
+    al = np.where(al < alpha_floor, 0, al)
+    w, h = img.size
+    pad = int(glow)
+    A = np.zeros((h + 2 * pad, w + 2 * pad), np.float32)
+    A[pad:pad + h, pad:pad + w] = al
+    if pad:
+        halo = np.asarray(Image.fromarray(A.astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(pad / 2.5)),
+                          np.float32) * glow_alpha * 1.6
+        A = np.maximum(A, np.clip(halo, 0, 255))
+    col = np.array(hexrgb(color), np.float32)
+    out = np.zeros((A.shape[0], A.shape[1], 4), np.float32)
+    out[..., :3] = col
+    out[..., 3] = A
+    save(Image.fromarray(out.astype(np.uint8), "RGBA"), dst)
+    return dst
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -966,7 +1037,31 @@ def main():
     c.add_argument("--gamma", type=float, default=1.0)
     c.add_argument("--trim", action="store_true")
     c.add_argument("--max", type=int, dest="maxside")
+    t = sub.add_parser("tone")
+    t.add_argument("src")
+    t.add_argument("dst")
+    t.add_argument("--mode", default="gray", choices=["gray", "sepia", "duotone", "keep"])
+    t.add_argument("--dark", default="141414", help="duotone: shadow colour")
+    t.add_argument("--light", default="F2E6C8", help="duotone: highlight colour")
+    t.add_argument("--keep-hue", type=float, default=0.0, help="keep: hue to keep in colour (0 red, 50 yellow, 210 blue)")
+    t.add_argument("--hue-width", type=float, default=22.0)
+    t.add_argument("--contrast", type=float, default=1.0)
+    t.add_argument("--grain", type=float, default=0.0, help="film grain, 0-0.1")
+    si = sub.add_parser("silhouette")
+    si.add_argument("src")
+    si.add_argument("dst")
+    si.add_argument("--color", default="FFFFFF")
+    si.add_argument("--glow", type=int, default=0, help="halo px (canvas grows by this on every side)")
     a = ap.parse_args()
+    if a.cmd == "tone":
+        tone(a.src, a.dst, a.mode, a.dark.lstrip("#"), a.light.lstrip("#"), a.keep_hue, a.hue_width,
+             contrast=a.contrast, grain=a.grain)
+        print("tone %s -> %s" % (a.mode, a.dst))
+        return
+    if a.cmd == "silhouette":
+        silhouette(a.src, a.dst, a.color.lstrip("#"), a.glow)
+        print("silhouette ->", a.dst)
+        return
     if a.cmd == "kit":
         os.makedirs(a.out, exist_ok=True)
         random.seed(a.seed)

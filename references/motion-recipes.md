@@ -1,9 +1,11 @@
 # Motion recipes
 
-Recipes 1-18, 21, 23-25 and 27-36 are built and checked in `examples/`
+Recipes 1-18, 21, 23-25 and 27-45 are built and checked in `examples/`
 (`showcase_demo.json` has 13-18, 21, 23-25, 27 and 28; `tricks_demo.json` has
-29-36); 19, 20, 22 and 26 are layouts made from the same plain elements, without
-an example deck yet. Morph moves anything that keeps its `name`
+29-36; `alod_demo.json` has 37-40 and 43-45, the echo rings of 47 and the
+punchline of 48, with `art.py tone` from 42); 19, 20, 22, 26, 41, 46 and the
+rest of 47-48 are layouts made from the same plain elements, without an example
+deck yet. Morph moves anything that keeps its `name`
 from one slide to the next; animations then play on the arrived slide.
 
 ## 1. Fly-through intro (auto-playing)
@@ -422,6 +424,191 @@ the step text fades in after. Variant: a white panel with semicircle bumps on it
 left edge (a `round` card plus `circle` shapes of the same fill) holding number
 badges, parked off the right edge with only the numbers peeking in, then slid
 left to reveal the items.
+
+## 37. Led wipe: a moving object writes the title (and erases it)
+
+A mascot, a comet or a bird crosses the slide and the title appears in its wake
+[AL1, AL6]. The object moves with a `drift` (`ease: "none"`, constant speed);
+the text `wipe`s from the side it comes from, `with` it, delayed until the
+object reaches the text's left edge. Timing: with the object starting at x0 and
+drifting dx over D s, it reaches x at `(x - x0) / dx * D`. A trail is a thin
+`rect` with a `gradient` from the background colour to white, drifting with it.
+
+```json
+{"type": "shape", "name": "comet", "shape": "star", "box": [-160, 470, 100, 100], "fill": "FFFFFF", "glow": {"color": "$cyan", "radius": 30, "alpha": 0.6}},
+{"type": "shape", "name": "trail", "shape": "rect", "box": [-880, 514, 760, 10], "gradient": ["$bg", "FFFFFF", 0]},
+...
+{"target": "comet", "effect": "drift", "dx": 2400, "start": "after", "duration": 1.8, "ease": "none"},
+{"target": "trail", "effect": "drift", "dx": 2400, "start": "with", "duration": 1.8, "ease": "none"},
+{"target": "thank", "effect": "wipe", "direction": "left", "start": "with", "delay": 0.28, "duration": 1.05}
+```
+The return pass erases it: a second object parked off the right edge drifts
+left and the text plays `erase` (`wipe_out`) with `direction: "right"`. Use a
+second object rather than a second path on the first one. Variants: hanging
+stars on strings that drop in (`line` + `star`, `float_down`, staggered) before
+the comet passes [AL6]; a flying crane or paper plane on a `path` effect across
+a landscape [AL2].
+
+## 38. Pixel tiles: cover, mosaic, pixel cluster
+
+`tiles` lays a grid of square tiles over an area and plays them in an order
+(`diagonal`, `anti`, `center`, `edges`, `left`, `right`, `top`, `bottom`,
+`random`), tile 1 first [AL3, AL7].
+
+- Cover that clears: `mode "out"`, tiles in two or three brand colours,
+  `pick "random"`, drawn last so they sit on top; the slide arrives covered and
+  the tiles shrink away diagonally (`effect zoom`, exit `zoom_out`). Use `"last":
+  true` on any other macro that should play after them.
+- Pixel wipe between looks: `mode "inout"` on the outgoing slide (cover, hold,
+  clear) with the next slide's colours behind; or `mode "in"` then a plain cut.
+- Mosaic photo swap: `src` = the new photo; every tile shows its own slice of
+  it (`window`), so the new photo assembles tile by tile over the old one
+  (`order center`, `cols` 5-6). Touching tiles overlap by `bleed` 1.5 px so no
+  seam shows.
+- Pixel cluster: `keep` 0.3-0.5 scatters a few tiles (a logo breaking into
+  pixels, corner decoration); `mode "none"` keeps them still for Morph.
+
+```json
+{"type": "tiles", "name": "px", "area": [0, 0, 1920, 1080], "cols": 8, "colors": ["$cyan", "$bg2", "$magenta"],
+ "pick": "random", "mode": "out", "order": "diagonal", "effect": "zoom", "spread": 1.0, "duration": 0.3}
+```
+Eight columns make 40 tiles: check_deck reports the slide as over ~25 objects;
+that is expected for a tile cover. Keep `cols` at 8 or fewer.
+
+## 39. Target lock and profile card
+
+A row of tokens (accounts, numbers, wallets, suspects) with a `reticle` that
+hops between them on two or three auto-advancing keyframes (`morph` 0.6-0.7 s,
+`advance` 0.15), then locks: `lock: true` pulses the ring and types the
+`label` [AL10]. Change `rotate` by 45° per hop so the ticks swing. On the next
+slide the locked token keeps its name and grows into the profile portrait,
+the reticle grows around it, hazard tape (`art.py props`) flies in, the name
+arrives as `glitch` text and a full-slide `tint` turns the room red.
+
+```json
+{"type": "reticle", "name": "aim", "center": [1120, 600], "radius": 130, "rotate": 90, "color": "$danger",
+ "inner": true, "cross": false, "lock": true, "label": "ĐÃ KHÓA MỤC TIÊU", "label_box": [800, 820, 640, 56], "label_align": "center"}
+```
+For threat-intel talks: tokens are case data the person supplies (use
+placeholders such as `[số liệu]` otherwise); never a real person's photo.
+
+## 40. Glitch cut and character-select rail
+
+`glitch` gives a title a red and a cyan copy pushed sideways and a few slice
+bars; with `animate: true` they flicker away after the slide arrives and the
+clean title stays [AL14]. Between members of a lineup: fade through black
+(`fade_black` 0.4) or cut, with the next name glitching in. A vertical rail of
+small thumbnails on the left with a highlight frame (`round`, `line` only) that
+moves down one slot per slide (same name, new y) reads like a game's
+character-select screen; the big name sits behind the cut-out (recipe 22).
+Opening tease: two glowing eyes (a cut-out, or two `ellipse` shapes with `glow`)
+on black, then the title drops over them.
+
+## 41. Zoom chain, match cut and portal
+
+- Zoom chain [AL15, AL2]: space → country → city. Slide A shows the wide
+  image; the close-up image sits inside it at the exact spot it shows, at small
+  size and opacity 0. Slide B: the wide image scaled up about that spot until
+  the close-up box fills the slide (same names), close-up opacity 1. Chain two
+  or three; a highlighted map outline and lines that `wipe` in finish it.
+- Match cut through a shared shape [AL8]: an object that stays in the same
+  place while everything around it changes (a star in the pupil of an eye, then
+  on a flag, then over a date). Give it the same name and box on every slide;
+  only the scene behind changes (`fade` 0.6 or Morph).
+- Moon or sun portal [AL2]: a `circle` grows to fill the slide (Morph), the
+  next slide starts with the same circle full size and shrinks it back to a
+  moon in the night version of the scene: same scene layers in a night palette
+  (`art.py tone --mode duotone`, or the kit drawn twice), same layer names.
+
+## 42. Archival tone and colour accent
+
+`art.py tone in.jpg out.png --mode gray|sepia|duotone|keep` [AL8]:
+black-and-white archive photos with film grain (`--grain 0.03`), a yellow
+duotone close-up (`--mode duotone --dark 1A1206 --light F2D24B`), or black and
+white with one colour kept (`--mode keep --keep-hue 0` keeps reds: a banner, a
+flag). Over a gray photo, colour bands (`rect`, alpha 0.6-0.75) tint it like a
+flag; thin white `rect` streaks drifting sideways add a worn-film glitch.
+Years roll with `counter` (recipe 18). Label archive images as such and use
+only images the person has rights to.
+
+## 43. Sliding glass strip (the photo stays, the window moves)
+
+A dimmed or gray copy of a photo fills the slide; a narrow strip of the colour
+photo with `window: "slide"` sits on top. On the next keyframe only the strip's
+`box` moves, so Morph glides the window while the picture inside stays put
+[AL18]. A last keyframe widens the strip to the whole slide: the colour photo
+becomes the background. Give the strip a white `line` and a soft `glow`.
+
+```json
+{"type": "image", "name": "l_bg", "src": "art/props/photo_day_gray.png", "box": [0, 0, 1920, 1080], "fit": "cover"},
+{"type": "shape", "name": "l_shade", "shape": "rect", "box": [0, 0, 1920, 1080], "fill": "000000", "alpha": 0.35},
+{"type": "image", "name": "l_strip", "src": "art/props/photo_day.jpg", "box": [160, 0, 280, 1080], "window": "slide",
+ "line": "FFFFFF", "line_width": 3}
+```
+Variant: thumbnail → background [AL11]: a small rounded card of the next photo
+(white 1.5 px border) grows into the full background on the next slide while a
+new card slides into the queue (recipe 19); a pin label and a gradient bar at
+the top keep the place name readable.
+
+## 44. Parting slanted panels
+
+Three `parallelogram` panels stacked almost on top of each other (two brand
+colours, a dark one in the middle) cover the subject on the first keyframe;
+on the next they slide apart sideways and the subject (a cut-out, a phone, a
+product) sits between layers 2 and 3, slightly bigger, with a `shadow` [AL17].
+Draw order: panel 1, panel 2, subject, panel 3, then text. Keep text inside a
+panel at every height: a parallelogram's left edge moves right by the skew as
+it goes up (`adj` [25000] = a quarter of the width).
+
+## 45. Game-show quiz
+
+Title card with a start button, a loading screen, then questions [AL5, AL9]:
+- Loading: a `pill` track and a `pill` fill that `wipe`s in over 2-3 s while a
+  mascot `drift`s along it and `spin`s; "ĐANG TẢI…" `blink`s (`repeat` 3);
+  `advance` 0.3 moves on by itself.
+- Question: a coloured question card and two or four answer buttons. Each
+  answer `trigger`s its own reaction: a full-slide `rect` dim layer (alpha
+  0.6) fades in, a big badge `zoom`s in and `teeter`s (wrong) or `pulse`s
+  (right), a line of feedback rises. Clicking the dim layer (`trigger` on it)
+  fades the reaction out so the next answer can be tried.
+- A new colour per question (yellow, blue, green); a small host mascot in a
+  corner; mascots peeking up from the bottom edge.
+Mascots are the person's own or generic shapes, never known characters.
+
+## 46. Zoomable timeline (one canvas, camera to each node)
+
+All nodes (dot, year, text) laid out along a line on one wide photo [AL12].
+Overview slide first; then each node slide scales and shifts the whole canvas
+(photo and nodes, same names) so the camera seems to fly into that node and
+pan to the next. With a scene, put the nodes in the camera (`depth: 1`) and
+change only `camera` per slide. PowerPoint's own Slide Zoom (Insert › Zoom ›
+Slide Zoom, with Zoom Background on) does the same for a presenter who wants to
+click nodes in any order; the builder cannot write Slide Zoom, so describe
+those steps if asked.
+
+## 47. Echo rings, silhouette reveal, colour flood
+
+- `echo`: nested copies of one shape, each bigger and fainter. Radar rings
+  around an alert badge (`fill "none"` + `line`), concentric hearts behind a
+  line of text [AL16]; `pulse: true` makes them beat one after another
+  (click-advanced slides only).
+- Silhouette reveal [AL13]: `art.py silhouette hero.png hero_white.png --glow 24`
+  makes a white glowing copy of a cut-out; place it over the hero (same centre)
+  and `fade_out` it after the slide arrives, so the character flashes in white
+  and then shows its colours.
+- Colour flood: a full-slide `rect` named `tint` changes colour on every item
+  slide; a rainbow ring is a `wheel` with 12-24 segments of graded hues, gap 0,
+  `rotate` changed per slide [AL13].
+
+## 48. Rapid montage and the punchline ending
+
+- Rapid montage [AL3]: one layout, many slides, `advance` 0.3-0.6 s with no
+  transition or a 0.2 s fade; only the photo, the name and the tint change.
+  Twenty to sixty items read as a flood; end on one hero symbol held 2 s.
+- Setup → punchline [AL1]: slide A has one line big and centred; slide B
+  shrinks it to a corner (Morph) and pops the punchline (`word_pop`), while a
+  mascot peeks a little higher from the bottom edge (`teeter`). Ends a talk on
+  a laugh; keep the joke kind.
 
 ## Pacing
 

@@ -2,9 +2,11 @@
 
 What the strongest Vietnamese "slide hiệu ứng" decks do, distilled from 168 reels
 of the Bí Kíp Slide page (Dec 2026; reel numbers and view counts in brackets, e.g.
-[#4 307K]) and 20 PowerPoint-trick reels from the John Rey Bastida [JR1-JR10] and
+[#4 307K]), 20 PowerPoint-trick reels from the John Rey Bastida [JR1-JR10] and
 Tricks land [TL1-TL10] Facebook pages (Dec 2026, the 10 reels each page shows
-without a login). Use it to pick techniques for a storyboard. Each entry says how to
+without a login), and the 18 reels of the Alỏd page ("Học làm slide ppt cùng
+mình", Dec 2026) [AL1-AL18], four of them step-by-step tutorials [AL11, AL12,
+AL17, AL18]. Use it to pick techniques for a storyboard. Each entry says how to
 build it here: a **macro** or key (storyboard-spec.md), a **recipe** number
 (motion-recipes.md), or **manual** (plain elements; no helper yet).
 Learn the technique; never copy a reel's template, artwork or wording.
@@ -36,6 +38,17 @@ Learn the technique; never copy a reel's template, artwork or wording.
 - **A series keeps its layout**: destinations, team members, colour themes:
   same names and positions, new photo, title and background tint per slide
   [JR1, JR6, TL2].
+- **Depth and a laugh travel furthest** on the Alỏd page: a layered ink-style
+  landscape flown through with Morph, a crane crossing and a moon portal into
+  the night version [AL2 23K], and a closing slide where a mascot sweeps the
+  title in and a setup line gets a punchline [AL1 13K]; the target-lock lineup
+  and the colour-wheel menu come next [AL10 1.4K, AL13 1.4K].
+- **Tutorials are one trick in 40-75 s**: the result first (2-5 s, filmed on a
+  laptop), then the PowerPoint steps with one short caption each ("Ctrl + D tạo
+  lớp 2", "Nhân bản slide", "Điều chỉnh vị trí 3 lớp"), a joke aside, and
+  "Follow" at the end [AL11, AL12, AL17, AL18]. The tricks are the same ones:
+  Merge Shapes › Intersect for a photo card (picture first, then the shape),
+  duplicate the slide, move or crop one thing, Morph.
 
 ## 1. Openings and section changes
 
@@ -56,6 +69,11 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Before → after hook (plain slide with a red ✕, then the cinematic one) | JR2 3.3M, JR3 2.6M, JR7 | recipe 30; `tricks_demo` slides 1-2 |
 | Photo melting into black (soft edges, bleeding off the slide) | JR2 3.3M | image `soft_edge` 60-120 px, recipe 30 |
 | Searchlight / CCTV cone sweeping the dark slide | TL5 179K | `searchlight` macro, recipe 31 |
+| Pixel tiles cover the slide and clear diagonally; logo breaks into pixels | AL7, AL3 | `tiles` macro, recipe 38 |
+| Glowing eyes in the dark, title drops over them | AL14 | recipe 40 (cut-out or two `ellipse` with `glow`) |
+| Zoom chain from space to a country, map outline lights up | AL15 | recipe 41 |
+| Zoom from a classroom photo into the board, chalk line art draws itself | AL4 | photo grows about the board (Morph), white line art `wipe` 2-3 s + `particles` `spark` |
+| Layered landscape fly-through with a moon portal into its night version | AL2 23K | scene kit + camera (recipe 1), recipe 41 |
 
 ## 2. Morph carousels and dials (one object turns, the content changes)
 
@@ -80,6 +98,11 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Journey timeline: a mascot travels, milestones drop in behind it | TL4 214K | recipe 35 |
 | Panning timeline (one strip wider than the slide slides left) | TL9 134K | recipe 35 |
 | Hanging tags: the active tag extends, the others stay short | TL8 156K | recipe 20 variant (tags hang from a `line`) + rotated side label |
+| Travel carousel: next photo waits as a small card, grows into the background, a new card queues | AL11 | recipe 43 variant / recipe 19 |
+| Target-lock reticle hops between items, locks, zooms into a profile | AL10 1.4K | `reticle` macro, recipe 39 |
+| Colour-wheel menu: rainbow ring with avatars, ring moves to the edge and turns per item, slide floods with the item colour | AL13 1.4K | `wheel` 12-24 segments + `tint` rect, recipe 47 |
+| Character-select rail: thumbnails on the left, highlight frame moves down per member | AL14 | recipe 40 |
+| Zoomable timeline: camera flies node to node over one photo | AL12 | recipe 46 (Morph or scene camera); Slide Zoom is manual |
 
 ## 3. Photo masks and windows (one photo, many shapes)
 
@@ -100,6 +123,9 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Pointed slats (elongated hexagons) of varied heights | JR1 3.4M | `photo_strips` `shape "pointed"`, `heights "arch"` |
 | Slices that slide into place (displaced strips assemble into the photo) | JR3 2.6M | `photo_strips` `offset` 150-250 → 0, recipe 34 |
 | Donut segments each holding a portrait | JR4, JR8, JR10 | `wheel` with `images` |
+| Sliding glass strip: a colour window glides across a gray copy of the photo | AL18 | image `window "slide"`, recipe 43 |
+| Mosaic swap: the new photo assembles tile by tile over the old | AL3 | `tiles` with `src`, recipe 38 |
+| Parting slanted panels reveal a subject between layers | AL17 | `parallelogram` shapes + Morph, recipe 44 |
 
 ## 4. Kinetic typography
 
@@ -112,6 +138,11 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Fade-to-black beats | #5, #8 | `"transition": {"type": "fade_black"}` |
 | Letters fly in and assemble (Scrabble tiles) | #112 | manual: one text box per letter, each `fly_in` with a stagger |
 | Lyric-video flashing words | #40, #89 | one word per slide, `advance` 0.4-0.8, `fade_black` |
+| Title written by a moving object (mascot, comet), later erased by it | AL1 13K, AL6 | `drift` + `wipe` / `erase`, recipe 37 |
+| Glitch title (red/cyan split, slice bars) | AL14, AL13 | `glitch` macro, recipe 40 |
+| Setup line shrinks aside, punchline pops, mascot peeks from the bottom | AL1 13K | recipe 48 |
+| Concentric hearts or rings beating behind a line of lyrics | AL16 | `echo` macro, recipe 47 |
+| Typewriter text with flowers blooming one by one and hearts drifting up | AL4 | `typewriter`; flowers `zoom`/`grow_turn` staggered; `particles` with negative `fall` dy |
 
 ## 5. Depth and 3-D
 
@@ -125,6 +156,8 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Receding wall of panels, colour-pop on the active one | #118 | `tilt3d` lon 335; others `opacity` lower or desaturated copies |
 | Page curl → flat / card flips in | #76, #50 | `tilt3d` edge-on → flat, recipe 23 |
 | Paper-cut wave layers sliding in | #70 | three `path` `wave_top` layers in tints of one colour, `shadow`, `fly_in` from below, staggered |
+| Date digits with a cut-out object between the two rows (one behind, one in front) | AL8 | recipe 22 (`behind`) |
+| Faint line-art copy of the subject, large, behind the coloured one | AL4 | line-art PNG at `opacity` 0.15-0.25 |
 
 ## 6. Infographics that look designed
 
@@ -157,6 +190,8 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Red ribbon / silk swooshes | #16, #63 | `path` preset `swoosh`, heritage kit silk layer |
 | News-ticker footer | #81 | a `rect` bar + text with a long `drift` loop to the left |
 | Neon city / red alert palette for security | #87, #67 | `cyber` preset or a brand with `danger` red |
+| Archive photo in black and white with one colour kept, flag-colour bands, film streaks | AL8 | `art.py tone`, recipe 42 |
+| Brick wall, coloured light and caution tape for a lineup | AL10 | photo bg + `tint` + `hazard_tape` prop, recipe 39 |
 
 ## 8. Structure, navigation and endings
 
@@ -170,6 +205,9 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Closing on the hero with a thank-you | #26, #37, #154 | hero image + `display` title, `rise` |
 | Quarter wheels in two corners turning slowly | JR10 | `wheel` with `center` on a corner + `spin` loop 30-40 s |
 | Gallery / conveyor / comb transitions between colour variants | JR6 | `"transition": {"type": "gallery"}` (also `conveyor`, `comb`, `vortex`, ...) |
+| Game-show quiz: start screen, loading bar with a rolling mascot, reaction stickers, colour per question | AL5, AL9 | recipe 45 |
+| Rapid montage of many items, 0.3-0.6 s each, ending on one symbol | AL3 | recipe 48 |
+| Silhouette flash before a character appears | AL13 | `art.py silhouette`, recipe 47 |
 
 ## Not reproducible from here (say so if asked)
 
@@ -180,7 +218,14 @@ Learn the technique; never copy a reel's template, artwork or wording.
 - Waving flags, rain streaks and fire [#19, #44, #122]: use a short looping
   video element (recipe 12), labelled as illustration where it depicts events.
 - Real brands, real people's portraits and copyrighted characters seen in some
-  reels [#98, #102, JR4, TL2, TL10]: never reproduce; use generic subjects.
+  reels [#98, #102, JR4, TL2, TL10, AL7, AL8, AL9, AL10, AL13, AL14]: never
+  reproduce; use generic subjects. A remake of a real product's launch intro
+  [AL7] keeps only the generic moves (a letter turning into an icon, pixel
+  tiles, rings bursting from a point).
+- Lyric videos built on a song's words [AL16]: never put lyrics on slides; the
+  kinetic moves work with the person's own lines.
+- PowerPoint Slide Zoom with Zoom Background [AL12]: describe the steps; recipe
+  46 gets the same camera move with Morph.
 - A merged shape built with Merge Shapes (slats unioned into one, a panel with
   bumps): the builder approximates with masks, paths and touching shapes; for the
   true merged shape describe the PowerPoint steps.
