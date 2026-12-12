@@ -96,6 +96,7 @@ Just ask, in either language:
 | Searchlight and spotlight focus | Scrolling ticker band | Embedded video loops | QR code, credits roll |
 | Letter-by-letter and word-pop titles | Bounce, swivel, grow-and-turn, spinner | Teeter, blink, colour flash | Arc, circle, zigzag, wave, figure-8 paths |
 | Pixel-tile cover and glitch titles | Target-lock reticle, echo rings | Sliding glass strip, parting panels, tile mosaic | Game-show quiz, a comet that writes and erases the closing title |
+| Titles in letters filled with a photo | Gears that drive each other, org-chart tree from an outline | Depth-of-field lineup (blur), colour pop, triangle mosaic | Notebook page turn, endless marquee, fracture reveal, dart pinwheel, split-icon kit |
 
 **Styles:** `ink` (Vietnamese ink-wash), `heritage` (lacquer, silk, bronze drum), `editorial` (clean magazine), `cyber` (dark threat-intel), `edu` (bright, for schools), or **your own brand** from a logo or hex codes.
 
@@ -148,7 +149,7 @@ cinematic-slides/
 ├── scripts/            build_deck, check_deck, retrofit, fix_video_timing, video_fullscreen, brand,
 │                       art, fonts, promo_clip, clean_alpha, powerpoint_check.ps1 (Windows read-back and video export)
 ├── references/         storyboard spec, technique catalogue, motion recipes, styles
-└── examples/           seven working storyboards
+└── examples/           eight working storyboards
 ```
 
 Build a deck by hand from a storyboard (each example needs its art kit first, and the cyber demo a short stand-in video; the steps are in [`examples/README.md`](examples/README.md)):

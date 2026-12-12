@@ -28,14 +28,28 @@ generated names (listed per macro).
                 names: NAME (cover), NAME_beam (optional tint)
   branches      hub circle with curved lines out to numbered badges and cards
                 names: NAME_hub, NAME_line_i, NAME_badge_i, NAME_card_i
-  tiles         grid of square tiles that build or clear in an order (pixel cover,
-                photo mosaic, pixel cluster).   names: NAME_1 .. NAME_n
+  tiles         grid of square (or triangle) tiles that build or clear in an order
+                (pixel cover, photo mosaic, pixel cluster, triangle chevron), optionally
+                only inside a `region`.   names: NAME_1 .. NAME_n
   reticle       target-lock ring with ticks and crosshair; move "center" between
                 slides and Morph hops it.   names: NAME, NAME_tick_1..4, NAME_h, NAME_v
   glitch        text with red/cyan offset copies and slice bars that flicker away
                 names: NAME, NAME_r, NAME_c, NAME_bar_1..n
   echo          nested, fading copies of a shape: radar rings, heartbeat hearts
                 names: NAME_1 (innermost) .. NAME_n
+  gears         meshed gear chain with hubs and labels; neighbours turn opposite
+                ways (`rotate` + Morph, or `spin` loops)
+                names: NAME_1 .. NAME_n, NAME_hub_1 .. NAME_hub_n
+  tree          hierarchy chart from an indented outline, elbow links, built
+                level by level.   names: NAME_node_i, NAME_link_i
+  marquee       endless row of tags, logos or cards sliding sideways (seamless loop)
+                names: NAME_1 .. NAME_k
+  notebook      spiral notebook spread (board, two pages, coil rings)
+                names: NAME_board, NAME_left, NAME_right, NAME_ring_i
+  petals        petals, darts or leaves round a hub that turn about it with Morph
+                names: NAME_1 .. NAME_n
+  quarters      an icon split into four pieces with a badge between them
+                names: NAME_1 .. NAME_4, NAME_t1 .. NAME_t4, NAME_badge
   path presets  {"type": "path", "preset": "wave_top" | "wave_band" | "torn_right"
                 | "blob" | "swoosh" | "ribbon"} becomes a path with generated points
 """
@@ -595,6 +609,38 @@ def _order_key(order, c, r, cols, rows, rnd):
     return (c + r) / span                    # diagonal from the top-left corner
 
 
+REGIONS = {   # outlines in fractions of the area
+    "chevron": [(0, 0), (0.58, 0), (1, 0.5), (0.58, 1), (0, 1), (0.36, 0.5)],
+    "arrow": [(0, 0.28), (0.6, 0.28), (0.6, 0), (1, 0.5), (0.6, 1), (0.6, 0.72), (0, 0.72)],
+    "diamond": [(0.5, 0), (1, 0.5), (0.5, 1), (0, 0.5)],
+    "triangle": [(0.5, 0), (1, 1), (0, 1)],
+}
+
+
+def _region(spec, x, y, w, h):
+    """None, a name from REGIONS, "circle", or a list of [x, y] points in design px."""
+    if not spec:
+        return None
+    if spec == "circle":
+        return [(x + w / 2 + w / 2 * math.cos(2 * math.pi * i / 48), y + h / 2 + h / 2 * math.sin(2 * math.pi * i / 48))
+                for i in range(48)]
+    if isinstance(spec, str):
+        return [(x + fx * w, y + fy * h) for fx, fy in REGIONS[spec]]
+    return [(float(px), float(py)) for px, py in spec]
+
+
+def _inside(px, py, poly):
+    n, ins = len(poly), False
+    j = n - 1
+    for i in range(n):
+        xi, yi = poly[i]
+        xj, yj = poly[j]
+        if (yi > py) != (yj > py) and px < (xj - xi) * (py - yi) / ((yj - yi) or 1e-9) + xi:
+            ins = not ins
+        j = i
+    return ins
+
+
 def tiles(el, ctx):
     """A grid of square tiles over `area` that build (and/or clear) in an order:
     a pixel cover between two looks, a photo assembling tile by tile over the old
@@ -612,21 +658,65 @@ def tiles(el, ctx):
     colors = el.get("colors") or [el.get("color", "$accent")]
     pick = el.get("pick", "cycle")
     src = el.get("src")
+    tri = el.get("shape") == "triangle"
+    th = size * math.sqrt(3) / 2 if tri else size        # triangle rows are equilateral
+    if tri:
+        rows = max(1, int(el.get("rows", math.ceil(h / th - 1e-6))))
+    # a chevron of triangles follows the grid lines exactly: each row's band of
+    # `band` triangles starts one half-triangle further right (top half) or left
+    band = None
+    if tri and el.get("region") == "chevron":
+        rows += rows % 2
+        band = int(el.get("band", 6))
+        band += band % 2
+    poly = None if band else _region(el.get("region"), x, y, w, h)
     cells = []
     for r in range(rows):
-        for c in range(cols):
+        for c in range(cols * 2 + 1 if tri else cols):
+            if tri:
+                bx0, by0 = x + (c - 1) * size / 2, y + r * th
+                up = (c + r) % 2 == 0
+                ccx, ccy = bx0 + size / 2, by0 + th * (2 / 3.0 if up else 1 / 3.0)
+            else:
+                ccx, ccy = x + (c + 0.5) * size, y + (r + 0.5) * size
+            if poly and not _inside(ccx, ccy, poly):
+                continue
+            if band:
+                st = (r + 1 if r < rows // 2 else rows - r) + int(el.get("shift", 0))
+                if not st <= c < st + band:
+                    continue
             if keep < 1 and rnd.random() > keep:
                 continue
-            k = _order_key(el.get("order", "diagonal"), c, r, cols, rows, rnd) + rnd.uniform(-jit, jit)
+            k = _order_key(el.get("order", "diagonal"), c / 2.0 if tri else c, r,
+                           cols if not tri else cols + 0.5, rows, rnd) + rnd.uniform(-jit, jit)
             cells.append((k, r, c))
     cells.sort()
     out, names = [], []
     for i, (k, r, c) in enumerate(cells):
+        nm = "%s_%d" % (name, i + 1)
+        if tri:
+            up = (c + r) % 2 == 0
+            g = gap * 0.85
+            bx, by, bw, bh = x + (c - 1) * size / 2 + g, y + r * th + g * 0.6, size - 2 * g, th - 1.4 * g
+            if gap == 0:
+                bl = float(el.get("bleed", 1.0))
+                bx, by, bw, bh = bx - bl, by - bl, bw + 2 * bl, bh + 2 * bl
+            geom = "triangle" if up else "triangle_down"
+            if src:
+                e = {"type": "image", "src": src, "box": [bx, by, bw, bh], "window": el.get("window", [x, y, w, h]),
+                     "mask": geom}
+            else:
+                col = rnd.choice(colors) if pick == "random" else colors[(r * cols + c) % len(colors)]
+                e = {"type": "shape", "shape": geom, "box": [bx, by, bw, bh], "fill": col,
+                     "alpha": el.get("alpha", 1.0)}
+            e["name"] = nm
+            out.append(_copy_style(el, e, ("glow", "shadow", "soft_edge", "behind", "grayscale", "blur")))
+            names.append((nm, max(0.0, k)))
+            continue
         bx, by, s = x + c * size + gap / 2, y + r * size + gap / 2, size - gap
         if gap == 0:               # touching tiles overlap a hair, so no seam shows between them
             bl = float(el.get("bleed", 1.5))
             bx, by, s = bx - bl, by - bl, s + 2 * bl
-        nm = "%s_%d" % (name, i + 1)
         if src:
             e = {"type": "image", "src": src, "box": [bx, by, s, s], "window": el.get("window", [x, y, w, h])}
             if el.get("radius"):
@@ -823,6 +913,405 @@ def echo(el, ctx):
 
 FUNCS.update({"tiles": tiles, "reticle": reticle, "glitch": glitch, "echo": echo})
 MACROS |= {"tiles", "reticle", "glitch", "echo"}
+
+
+# --------------------------------------------------------------------------
+# macros learned from the John Rey Bastida reels (Dec 2026)
+# --------------------------------------------------------------------------
+def gears(el, ctx):
+    """A chain of meshed gears (PowerPoint's own gear shape) with a hub and an
+    optional label in each. `spin` (seconds per turn) adds looping Spin effects
+    in alternating directions so the teeth seem to drive each other (click-advanced
+    slides only); change `rotate` between slides and Morph turns the chain, each
+    gear the opposite way to its neighbour.
+    names: NAME_1 .. NAME_n (gears), NAME_hub_1 .. NAME_hub_n"""
+    name = el["name"]
+    radii = [float(r) for r in el.get("radii", [150, 110, 90])]
+    n = len(radii)
+    teeth = 6 if int(el.get("teeth", 9)) == 6 else 9
+    geom = "gear6" if teeth == 6 else "gear9"
+    mesh = float(el.get("mesh", 0.94))               # centre distance as a share of r1 + r2
+    centers = el.get("centers")
+    if not centers:
+        cx, cy = [float(v) for v in el["center"]]
+        angles = el.get("angles", [-25, 25])
+        centers = [(cx, cy)]
+        for i in range(1, n):
+            a = math.radians(float(angles[(i - 1) % len(angles)]))
+            d = (radii[i - 1] + radii[i]) * mesh
+            px, py = centers[-1]
+            centers.append((px + d * math.cos(a), py + d * math.sin(a)))
+    fills = el.get("fills") or ["$accent"]
+    labels = el.get("labels") or []
+    rot = float(el.get("rotate", 0))
+    hub_k = float(el.get("hub", 0.5))
+    out, anims = [], []
+    for i, ((x, y), r) in enumerate(zip(centers, radii)):
+        sign = 1 if i % 2 == 0 else -1
+        phase = 0 if i % 2 == 0 else 180.0 / teeth      # tooth between teeth
+        e = {"type": "shape", "shape": "prst:" + geom, "name": "%s_%d" % (name, i + 1),
+             "box": [x - r, y - r, 2 * r, 2 * r], "fill": fills[i % len(fills)],
+             "rotation": (sign * rot + phase) % 360}
+        out.append(_copy_style(el, e, ("line", "line_width", "shadow", "glow", "gradient", "tilt3d", "behind")))
+        if hub_k > 0:
+            h = r * hub_k
+            hub = {"type": "shape", "shape": "circle", "name": "%s_hub_%d" % (name, i + 1),
+                   "box": [x - h, y - h, 2 * h, 2 * h], "fill": el.get("hub_fill", "$bg")}
+            if i < len(labels) and labels[i]:
+                hub.update({"text": labels[i], "size": el.get("label_size", max(10, round(h / 3.2))),
+                            "font": el.get("label_font", "label"), "bold": el.get("label_bold", True),
+                            "color": el.get("label_color", "$text"), "align": "center", "valign": "middle",
+                            "inset": 4, "check_fit": False})
+            out.append(hub)
+        if el.get("spin"):
+            per_turn = float(el["spin"])
+            if el.get("speed_by_size"):                 # bigger gear, slower turn
+                per_turn *= r / radii[0]
+            anims.append({"target": "%s_%d" % (name, i + 1), "effect": "spin", "degrees": 360 * sign,
+                          "duration": round(per_turn, 2), "loop": True, "ease": "none", "start": "with"})
+    return out, anims
+
+
+def _parse_outline(el):
+    """Nested items from `items` ([{"text", "children"}] or strings) or an indented
+    `outline` string; returns a flat list of (level, text, parent_index)."""
+    flat = []
+    if el.get("items"):
+        def walk(items, level, parent):
+            for it in items:
+                txt = it if isinstance(it, str) else it.get("text", "")
+                flat.append((level, txt, parent))
+                if not isinstance(it, str) and it.get("children"):
+                    walk(it["children"], level + 1, len(flat) - 1)
+        walk(el["items"], 0, -1)
+        return flat
+    lines = [ln for ln in el["outline"].split("\n") if ln.strip()]
+    indents = sorted({len(ln.expandtabs(2)) - len(ln.expandtabs(2).lstrip()) for ln in lines})
+    stack = []
+    for ln in lines:
+        ind = len(ln.expandtabs(2)) - len(ln.expandtabs(2).lstrip())
+        level = indents.index(ind)
+        while stack and stack[-1][0] >= level:
+            stack.pop()
+        parent = stack[-1][1] if stack else -1
+        flat.append((level, ln.strip().lstrip("-•* ").strip(), parent))
+        stack.append((level, len(flat) - 1))
+    return flat
+
+
+def tree(el, ctx):
+    """Hierarchy chart from an indented outline (what SmartArt's hierarchy does):
+    an org chart, an attack tree, the structure of a fraud ring. Elbow connectors
+    run from each parent to its children; `reveal: "levels"` draws it level by
+    level. orient "down" (top to bottom) or "right" (left to right).
+    names: NAME_node_1 .. (outline order), NAME_link_i (into node i)"""
+    name = el["name"]
+    x, y, w, h = [float(v) for v in el.get("area", [128, 200, 1664, 760])]
+    flat = _parse_outline(el)
+    n = len(flat)
+    kids = {i: [] for i in range(-1, n)}
+    for i, (lv, _, par) in enumerate(flat):
+        kids[par].append(i)
+    depth = max(lv for lv, _, _ in flat) + 1
+    # leaves get slots in reading order; a parent sits over the middle of its children
+    pos, slot = {}, [0]
+
+    def place(i):
+        if not kids[i]:
+            pos[i] = slot[0] + 0.5
+            slot[0] += 1
+        else:
+            for c in kids[i]:
+                place(c)
+            pos[i] = (pos[kids[i][0]] + pos[kids[i][-1]]) / 2.0
+    for r in kids[-1]:
+        place(r)
+    leaves = max(1, slot[0])
+    down = el.get("orient", "down") != "right"
+    along, across = (w, h) if down else (h, w)        # leaves spread along, levels step across
+    step = across / depth
+    nw, nh = el.get("node_size", [None, None])
+    if down:
+        nw = float(nw or 360)                  # widest a node may get
+        nh = float(nh or min(110, step * 0.52))
+    else:
+        nw = float(nw or min(360, step * 0.62))
+        nh = float(nh or min(100, along / leaves * 0.78))
+    # a node is as wide as the room to its neighbours on the same level allows,
+    # so the root and the upper levels get wide boxes and the leaves share the row
+    room = {}
+    for lv in range(depth):
+        row = sorted((pos[i], i) for i, (l2, _, _) in enumerate(flat) if l2 == lv)
+        for j, (pv, i) in enumerate(row):
+            gaps = [abs(pv - row[j - 1][0])] if j else []
+            gaps += [abs(row[j + 1][0] - pv)] if j + 1 < len(row) else []
+            room[i] = (min(gaps) / leaves * along) if gaps else along
+    fills = el.get("fills") or ["$accent", "$card"]
+    colors = el.get("colors") or ["$on_accent", "$text"]
+    out, links, boxes = [], [], {}
+    for i, (lv, txt, par) in enumerate(flat):
+        if down:
+            cx, cy = x + pos[i] / leaves * w, y + step * lv + step / 2
+        else:
+            cx, cy = x + step * lv + step / 2, y + pos[i] / leaves * h
+        if down:
+            bw, bh = min(nw, room[i] * 0.9), nh
+        else:
+            bw, bh = nw, min(nh, room[i] * 0.85)
+        boxes[i] = [cx - bw / 2, cy - bh / 2, bw, bh]
+        e = {"type": "shape", "shape": el.get("shape", "round"), "radius": el.get("radius", 0.22),
+             "name": "%s_node_%d" % (name, i + 1), "box": boxes[i],
+             "fill": fills[min(lv, len(fills) - 1)], "text": txt,
+             "size": el.get("size", 18) if lv else el.get("root_size", el.get("size", 18) + 4),
+             "font": el.get("font", "label" if lv else "heading"), "bold": lv == 0 or el.get("bold", False),
+             "color": colors[min(lv, len(colors) - 1)], "align": "center", "valign": "middle", "inset": 10}
+        out.append(_copy_style(el, e, ("shadow", "glow", "line", "line_width")))
+    lc, lw = el.get("link_color", "$line"), float(el.get("link_width", 3))
+    for i, (lv, txt, par) in enumerate(flat):
+        if par < 0:
+            continue
+        pb, cb = boxes[par], boxes[i]
+        if down:
+            x0, y0 = pb[0] + pb[2] / 2, pb[1] + pb[3]
+            x1, y1 = cb[0] + cb[2] / 2, cb[1]
+            ym = (y0 + y1) / 2
+            pts = [(x0, y0), (x0, ym), (x1, ym), (x1, y1)]
+        else:
+            x0, y0 = pb[0] + pb[2], pb[1] + pb[3] / 2
+            x1, y1 = cb[0], cb[1] + cb[3] / 2
+            xm = (x0 + x1) / 2
+            pts = [(x0, y0), (xm, y0), (xm, y1), (x1, y1)]
+        bx, by = min(p[0] for p in pts) - 2, min(p[1] for p in pts) - 2
+        bw = max(4.0, max(p[0] for p in pts) - bx + 2)
+        bh = max(4.0, max(p[1] for p in pts) - by + 2)
+        cmds = [["M", pts[0][0] - bx, pts[0][1] - by]] + [["L", px - bx, py - by] for px, py in pts[1:]]
+        links.append({"type": "path", "name": "%s_link_%d" % (name, i + 1), "box": [bx, by, bw, bh],
+                      "commands": cmds, "fill": "none", "line": lc, "line_width": lw,
+                      "_level": lv})
+    anims = []
+    if el.get("reveal", "levels") == "levels":
+        stag = float(el.get("stagger", 0.45))
+        first = True
+        for lv in range(depth):
+            t0 = lv * stag
+            if lv:
+                for L in links:
+                    if L["_level"] == lv:
+                        anims.append({"target": L["name"], "effect": "wipe",
+                                      "direction": "up" if down else "left", "duration": 0.35,
+                                      "delay": round(t0, 2), "start": "with"})
+            for i, (l2, _, _) in enumerate(flat):
+                if l2 == lv:
+                    a = {"target": "%s_node_%d" % (name, i + 1), "effect": "zoom" if lv == 0 else "rise",
+                         "duration": 0.45, "delay": round(t0 + (0.25 if lv else 0), 2), "start": "with"}
+                    if first:
+                        a["start"], first = el.get("start", "after"), False
+                    anims.append(a)
+        if anims:      # the first effect starts the sequence; the rest count from it
+            d0 = anims[0]["delay"]
+            for a in anims:
+                a["delay"] = round(max(0.0, a["delay"] - d0), 2)
+            anims.sort(key=lambda a: a["delay"])
+            anims[0]["start"] = el.get("start", "after")
+            for a in anims[1:]:
+                a["start"] = "with"
+    for L in links:
+        L.pop("_level", None)
+    return links + out, anims
+
+
+def marquee(el, ctx):
+    """An endless row (logos, tags, cards) that slides sideways without a seam:
+    the set is repeated until it covers the slide plus one set, every piece
+    drifts exactly one set width, linear, and the loop restarts invisibly.
+    Loops play on click-advanced slides only.
+    names: NAME_1 .. NAME_k (pieces in order, repeated sets continue the count)"""
+    name = el["name"]
+    y = float(el.get("y", 860))
+    ht = float(el.get("height", 90))
+    gap = float(el.get("gap", 28))
+    items = [it if isinstance(it, dict) else {"text": it} for it in el["items"]]
+    size = el.get("size", 22)
+    widths = []
+    for it in items:
+        if it.get("width"):
+            widths.append(float(it["width"]))
+        elif it.get("src"):
+            widths.append(float(el.get("item_width", ht * 1.6)))
+        else:
+            widths.append(float(el.get("item_width", len(it.get("text", "")) * size * 1.1 + 64)))
+    S = sum(widths) + gap * len(items)
+    copies = int(math.ceil((GW + S) / S))
+    left = el.get("direction", "left") == "left"
+    x = float(el.get("x", 0)) - (0 if left else S)
+    speed = float(el.get("speed", 70))
+    dur = round(S / speed, 2)
+    out, anims, k = [], [], 0
+    for c in range(copies):
+        for it, wd in zip(items, widths):
+            k += 1
+            nm = "%s_%d" % (name, k)
+            if it.get("src"):
+                e = {"type": "image", "src": it["src"], "box": [x, y, wd, ht], "fit": it.get("fit", "cover")}
+                if el.get("mask"):
+                    e["mask"] = el["mask"]
+            else:
+                e = {"type": "shape", "shape": el.get("shape", "pill"), "box": [x, y, wd, ht],
+                     "fill": it.get("fill", el.get("fill", "$card")), "text": it.get("text", ""),
+                     "size": size, "font": el.get("font", "label"), "bold": el.get("bold", True),
+                     "color": it.get("color", el.get("color", "$text")), "align": "center",
+                     "valign": "middle", "inset": 8, "check_fit": False}
+                if el.get("line"):
+                    e["line"], e["line_width"] = el["line"], el.get("line_width", 2)
+            e["name"] = nm
+            out.append(_copy_style(el, e, ("shadow", "glow", "opacity", "alpha", "grayscale")))
+            anims.append({"target": nm, "effect": "drift", "dx": -S if left else S, "dy": 0,
+                          "duration": dur, "loop": True, "ease": "none", "start": "with"})
+            x += wd + gap
+    return out, anims
+
+
+def notebook(el, ctx):
+    """A spiral-bound notebook spread: a dark board, two rounded pages and coil
+    rings down the middle. Put the content on top; give the next spread the same
+    names and a "page_curl" transition for a page turn.
+    names: NAME_board, NAME_left, NAME_right, NAME_ring_1 .."""
+    name = el["name"]
+    x, y, w, h = [float(v) for v in el["box"]]
+    gap = float(el.get("gap", 40))
+    pad = float(el.get("pad", 14))
+    rad = el.get("radius", 0.06)
+    out = [{"type": "shape", "shape": "round", "radius": rad, "name": name + "_board",
+            "box": [x - pad, y - pad, w + 2 * pad, h + 2 * pad], "fill": el.get("board", "#111111")}]
+    pw = (w - gap) / 2
+    for side, px in (("left", x), ("right", x + pw + gap)):
+        e = {"type": "shape", "shape": "round", "radius": rad, "name": "%s_%s" % (name, side),
+             "box": [px, y, pw, h], "fill": el.get("page", "$card")}
+        out.append(_copy_style(el, e, ("shadow", "gradient", "line", "line_width")))
+    nr = int(el.get("rings", 9))
+    rw, rh = gap * 2.2, float(el.get("ring_height", 16))
+    for i in range(nr):
+        cy = y + h * (i + 0.5) / nr
+        out.append({"type": "shape", "shape": "pill", "name": "%s_ring_%d" % (name, i + 1),
+                    "box": [x + pw + gap / 2 - rw / 2, cy - rh / 2, rw, rh], "fill": "none",
+                    "line": el.get("ring_color", "$accent"), "line_width": el.get("ring_width", 6)})
+    return out, []
+
+
+def _petal_cmds(kind, R, r0, wk):
+    """Petal pointing up from the centre of a 2R x 2R box (local coordinates)."""
+    L = R - r0
+    W = wk * L
+    cx, top, base = R, 0.0, R - r0
+    k = 0.5523
+    if kind == "dart":                     # paper dart: tip out, notch at the base
+        return [["M", cx, top], ["L", cx + W / 2, base], ["L", cx, base - L * 0.28],
+                ["L", cx - W / 2, base], ["Z"]]
+    if kind == "leaf":                     # pointed at both ends
+        return [["M", cx, base], ["C", cx + W * 0.75, base - L * 0.25, cx + W * 0.75, top + L * 0.25, cx, top],
+                ["C", cx - W * 0.75, top + L * 0.25, cx - W * 0.75, base - L * 0.25, cx, base], ["Z"]]
+    # teardrop: point at the centre, round end outside
+    rr = W / 2
+    oy = top + rr                           # centre of the round end
+    return [["M", cx, base],
+            ["C", cx + rr * 0.35, base - L * 0.35, cx + rr, oy + rr * 1.1, cx + rr, oy],
+            ["C", cx + rr, oy - rr * k, cx + rr * k, top, cx, top],
+            ["C", cx - rr * k, top, cx - rr, oy - rr * k, cx - rr, oy],
+            ["C", cx - rr, oy + rr * 1.1, cx - rr * 0.35, base - L * 0.35, cx, base], ["Z"]]
+
+
+def petals(el, ctx):
+    """N petals, darts or leaves around a hub, each drawn in a box centred on the
+    hub so it turns about the hub: change `rotate` (or `active`) between slides
+    and Morph turns the flower like a wheel. `active` (0-based) gets `active_fill`.
+    names: NAME_1 .. NAME_n"""
+    name = el["name"]
+    cx, cy = [float(v) for v in el["center"]]
+    R = float(el["radius"])
+    r0 = float(el.get("inner", 0.25)) * R
+    n = int(el.get("count", 4))
+    kind = el.get("shape", "teardrop")
+    wk = float(el.get("width", 0.62 if kind == "teardrop" else 0.5))
+    rot = float(el.get("rotate", 0))
+    fills = el.get("fills") or ["$accent"]
+    act = el.get("active")
+    out = []
+    cmds = _petal_cmds(kind, R, r0, wk)
+    for i in range(n):
+        e = {"type": "path", "name": "%s_%d" % (name, i + 1), "box": [cx - R, cy - R, 2 * R, 2 * R],
+             "commands": cmds, "rotation": (rot + i * 360.0 / n) % 360,
+             "fill": el.get("active_fill", "$accent") if act is not None and i == int(act) else fills[i % len(fills)]}
+        out.append(_copy_style(el, e, ("line", "line_width", "shadow", "glow", "gradient", "alpha", "behind")))
+    if act is not None:                    # the active petal sits on top of its neighbours
+        out.append(out.pop(int(act) % n))
+    return out, []
+
+
+def _corner_piece(s, rr, corner):
+    """Square s x s with one rounded corner (tl, tr, br, bl), as path commands."""
+    k = 0.5523
+    pts = {"tl": [["M", 0, rr], ["C", 0, rr - k * rr, rr - k * rr, 0, rr, 0], ["L", s, 0], ["L", s, s],
+                  ["L", 0, s], ["Z"]],
+           "tr": [["M", 0, 0], ["L", s - rr, 0], ["C", s - rr + k * rr, 0, s, rr - k * rr, s, rr],
+                  ["L", s, s], ["L", 0, s], ["Z"]],
+           "br": [["M", 0, 0], ["L", s, 0], ["L", s, s - rr], ["C", s, s - rr + k * rr, s - rr + k * rr, s, s - rr, s],
+                  ["L", 0, s], ["Z"]],
+           "bl": [["M", 0, 0], ["L", s, 0], ["L", s, s], ["L", rr, s], ["C", rr - k * rr, s, 0, s - rr + k * rr, 0, s - rr],
+                  ["Z"]]}
+    return pts[corner]
+
+
+def quarters(el, ctx):
+    """An icon split into four pieces with a badge in the gap (a first-aid kit, a
+    shield, a toolbox): each piece flies in from its own side, then its number
+    or label fades up, then the badge pops. Put the explanations beside it.
+    names: NAME_1 .. NAME_4 (tl, tr, bl, br: reading order), NAME_t1 .. NAME_t4, NAME_badge"""
+    name = el["name"]
+    cx, cy = [float(v) for v in el["center"]]
+    S = float(el.get("size", 520))
+    gap = float(el.get("gap", 18))
+    s = (S - gap) / 2
+    rr = float(el.get("radius", 0.32)) * s
+    fills = el.get("fills") or ["$accent"]
+    texts = el.get("texts") or []
+    spots = [("tl", cx - S / 2, cy - S / 2, "left"), ("tr", cx + gap / 2, cy - S / 2, "up"),
+             ("bl", cx - S / 2, cy + gap / 2, "down"), ("br", cx + gap / 2, cy + gap / 2, "right")]
+    out, anims = [], []
+    for i, (corner, px, py, frm) in enumerate(spots):
+        nm = "%s_%d" % (name, i + 1)
+        e = {"type": "path", "name": nm, "box": [px, py, s, s], "commands": _corner_piece(s, rr, corner),
+             "fill": fills[i % len(fills)]}
+        out.append(_copy_style(el, e, ("shadow", "glow", "gradient", "line", "line_width")))
+        if el.get("animate", True):
+            anims.append({"target": nm, "effect": "fly_in", "direction": frm, "duration": 0.6,
+                          "delay": round(i * 0.15, 2), "start": el.get("start", "after") if i == 0 else "with"})
+    for i, (corner, px, py, frm) in enumerate(spots):
+        if i < len(texts) and texts[i]:
+            nm = "%s_t%d" % (name, i + 1)
+            out.append({"type": "text", "name": nm, "text": texts[i], "box": [px, py, s, s],
+                        "size": el.get("text_size", round(s / 5)), "font": el.get("font", "display"),
+                        "bold": True, "color": el.get("text_color", "$on_accent"), "align": "center",
+                        "valign": "middle", "inset": 0, "check_fit": False})
+            if el.get("animate", True):
+                anims.append({"target": nm, "effect": "fade", "duration": 0.4,
+                              "delay": round(0.75 + i * 0.12, 2), "start": "with"})
+    if el.get("badge", "+") is not None:
+        b = float(el.get("badge_size", 0.3)) * S
+        out.append({"type": "shape", "shape": el.get("badge_shape", "circle"), "name": name + "_badge",
+                    "box": [cx - b / 2, cy - b / 2, b, b], "fill": el.get("badge_fill", "$bg"),
+                    "text": el.get("badge", "+"), "size": el.get("badge_text_size", round(b / 2.6)),
+                    "font": "display", "bold": True, "color": el.get("badge_color", "$accent"),
+                    "align": "center", "valign": "middle", "inset": 0, "check_fit": False,
+                    "line": el.get("badge_line", el.get("badge_fill", "$bg")), "line_width": gap})
+        if el.get("animate", True):
+            anims.append({"target": name + "_badge", "effect": "zoom", "duration": 0.45,
+                          "delay": round(0.75 + 0.12 * len(texts) + 0.1, 2), "start": "with"})
+    return out, anims
+
+
+FUNCS.update({"gears": gears, "tree": tree, "marquee": marquee, "notebook": notebook, "petals": petals,
+              "quarters": quarters})
+MACROS |= {"gears", "tree", "marquee", "notebook", "petals", "quarters"}
 
 
 # --------------------------------------------------------------------------

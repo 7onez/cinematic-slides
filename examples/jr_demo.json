@@ -1,0 +1,1861 @@
+{
+ "title": "Kỹ thuật slide mới từ 42 reel (demo)",
+ "author": "cinematic-slides skill",
+ "lang": "vi",
+ "preset": "cyber",
+ "slides": [
+  {
+   "id": "cover",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Photo-filled title (text_image): the letters carry the same photo as the shaded panel on the right.",
+   "elements": [
+    {
+     "type": "image",
+     "name": "panel",
+     "src": "art/props/photo_dusk.jpg",
+     "box": [
+      960,
+      0,
+      960,
+      1080
+     ],
+     "window": "slide"
+    },
+    {
+     "type": "shape",
+     "name": "shade",
+     "shape": "rect",
+     "box": [
+      960,
+      0,
+      960,
+      1080
+     ],
+     "fill": "#000000",
+     "alpha": 0.62
+    },
+    {
+     "type": "text",
+     "name": "kick",
+     "text": "CHONGLUADAO · DEMO",
+     "box": [
+      140,
+      196,
+      900,
+      50
+     ],
+     "size": 18,
+     "font": "label",
+     "bold": true,
+     "tracking": 6,
+     "color": "$muted"
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": "LỪA ĐẢO\nKHÔNG CHỪA AI",
+     "box": [
+      130,
+      290,
+      1700,
+      480
+     ],
+     "size": 96,
+     "font": "display",
+     "bold": true,
+     "line_spacing": 0.9,
+     "text_image": {
+      "src": "art/props/photo_dusk.jpg",
+      "window": "slide"
+     }
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": "Nhận diện · Phòng tránh · Xử lý",
+     "box": [
+      140,
+      800,
+      1100,
+      80
+     ],
+     "size": 28,
+     "color": "$accent"
+    }
+   ],
+   "animations": [
+    {
+     "target": "sub",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "lineup_1",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Depth lineup: the active card sharp and big, the others small and blurred (image blur); tint changes per role.",
+   "elements": [
+    {
+     "type": "shape",
+     "name": "tint",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "#1B2B6B",
+     "alpha": 0.55
+    },
+    {
+     "type": "shape",
+     "name": "floor",
+     "shape": "ellipse",
+     "box": [
+      -200,
+      820,
+      2320,
+      600
+     ],
+     "fill": "#000000",
+     "alpha": 0.55
+    },
+    {
+     "type": "text",
+     "name": "l_title",
+     "text": "Ba vai diễn quen thuộc",
+     "box": [
+      128,
+      70,
+      1200,
+      70
+     ],
+     "size": 34,
+     "font": "heading",
+     "bold": true
+    },
+    {
+     "type": "image",
+     "name": "card_a",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      690,
+      160,
+      540,
+      720
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "shadow": {
+      "blur": 60,
+      "dist": 18,
+      "angle": 90,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "image",
+     "name": "card_b",
+     "src": "art/props/photo_dawn.jpg",
+     "box": [
+      240,
+      330,
+      330,
+      440
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "blur": 14,
+     "opacity": 0.85
+    },
+    {
+     "type": "image",
+     "name": "card_c",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      1350,
+      330,
+      330,
+      440
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "blur": 14,
+     "opacity": 0.85
+    },
+    {
+     "type": "text",
+     "name": "role",
+     "text": "GIẢ CÔNG AN",
+     "box": [
+      128,
+      900,
+      1664,
+      80
+     ],
+     "size": 40,
+     "font": "display",
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "cap",
+     "text": "Ảnh minh họa",
+     "box": [
+      1500,
+      1010,
+      300,
+      36
+     ],
+     "size": 13,
+     "color": "$muted",
+     "align": "right"
+    }
+   ],
+   "animations": [
+    {
+     "target": "role",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "lineup_2",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "notes": "Depth lineup: the active card sharp and big, the others small and blurred (image blur); tint changes per role.",
+   "elements": [
+    {
+     "type": "shape",
+     "name": "tint",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "#5A1B3B",
+     "alpha": 0.55
+    },
+    {
+     "type": "shape",
+     "name": "floor",
+     "shape": "ellipse",
+     "box": [
+      -200,
+      820,
+      2320,
+      600
+     ],
+     "fill": "#000000",
+     "alpha": 0.55
+    },
+    {
+     "type": "text",
+     "name": "l_title",
+     "text": "Ba vai diễn quen thuộc",
+     "box": [
+      128,
+      70,
+      1200,
+      70
+     ],
+     "size": 34,
+     "font": "heading",
+     "bold": true
+    },
+    {
+     "type": "image",
+     "name": "card_a",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      1350,
+      330,
+      330,
+      440
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "blur": 14,
+     "opacity": 0.85
+    },
+    {
+     "type": "image",
+     "name": "card_b",
+     "src": "art/props/photo_dawn.jpg",
+     "box": [
+      690,
+      160,
+      540,
+      720
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "shadow": {
+      "blur": 60,
+      "dist": 18,
+      "angle": 90,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "image",
+     "name": "card_c",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      240,
+      330,
+      330,
+      440
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "blur": 14,
+     "opacity": 0.85
+    },
+    {
+     "type": "text",
+     "name": "role",
+     "text": "GIẢ NHÂN VIÊN NGÂN HÀNG",
+     "box": [
+      128,
+      900,
+      1664,
+      80
+     ],
+     "size": 40,
+     "font": "display",
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "cap",
+     "text": "Ảnh minh họa",
+     "box": [
+      1500,
+      1010,
+      300,
+      36
+     ],
+     "size": 13,
+     "color": "$muted",
+     "align": "right"
+    }
+   ],
+   "animations": [
+    {
+     "target": "role",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "lineup_3",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "notes": "Depth lineup: the active card sharp and big, the others small and blurred (image blur); tint changes per role.",
+   "elements": [
+    {
+     "type": "shape",
+     "name": "tint",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fill": "#14513F",
+     "alpha": 0.55
+    },
+    {
+     "type": "shape",
+     "name": "floor",
+     "shape": "ellipse",
+     "box": [
+      -200,
+      820,
+      2320,
+      600
+     ],
+     "fill": "#000000",
+     "alpha": 0.55
+    },
+    {
+     "type": "text",
+     "name": "l_title",
+     "text": "Ba vai diễn quen thuộc",
+     "box": [
+      128,
+      70,
+      1200,
+      70
+     ],
+     "size": 34,
+     "font": "heading",
+     "bold": true
+    },
+    {
+     "type": "image",
+     "name": "card_a",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      240,
+      330,
+      330,
+      440
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "blur": 14,
+     "opacity": 0.85
+    },
+    {
+     "type": "image",
+     "name": "card_b",
+     "src": "art/props/photo_dawn.jpg",
+     "box": [
+      1350,
+      330,
+      330,
+      440
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "blur": 14,
+     "opacity": 0.85
+    },
+    {
+     "type": "image",
+     "name": "card_c",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      690,
+      160,
+      540,
+      720
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      10000
+     ],
+     "shadow": {
+      "blur": 60,
+      "dist": 18,
+      "angle": 90,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "text",
+     "name": "role",
+     "text": "GIẢ NGƯỜI QUEN",
+     "box": [
+      128,
+      900,
+      1664,
+      80
+     ],
+     "size": 40,
+     "font": "display",
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "cap",
+     "text": "Ảnh minh họa",
+     "box": [
+      1500,
+      1010,
+      300,
+      36
+     ],
+     "size": 13,
+     "color": "$muted",
+     "align": "right"
+    }
+   ],
+   "animations": [
+    {
+     "target": "role",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "gears",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Gears macro: three gears with hubs and labels, spinning in alternating directions (click-advanced slide).",
+   "elements": [
+    {
+     "type": "text",
+     "name": "g_title",
+     "text": "Cỗ máy của một đường dây",
+     "box": [
+      128,
+      110,
+      820,
+      210
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true,
+     "line_spacing": 0.95
+    },
+    {
+     "type": "text",
+     "name": "g_body",
+     "text": "Kịch bản soạn sẵn cho từng nạn nhân\nTổ gọi điện diễn đúng theo kịch bản\nTiền chạy vòng qua tài khoản thuê",
+     "box": [
+      128,
+      350,
+      700,
+      480
+     ],
+     "size": 24,
+     "bullet": "•",
+     "space_after": 14,
+     "color": "$text"
+    },
+    {
+     "type": "gears",
+     "name": "gear",
+     "center": [
+      1150,
+      400
+     ],
+     "radii": [
+      230,
+      170,
+      135
+     ],
+     "angles": [
+      42,
+      -50
+     ],
+     "fills": [
+      "$accent",
+      "$magenta",
+      "$amber"
+     ],
+     "labels": [
+      "KỊCH\nBẢN",
+      "GỌI\nĐIỆN",
+      "RỬA\nTIỀN"
+     ],
+     "hub": 0.56,
+     "hub_fill": "$bg",
+     "label_size": 20,
+     "spin": 12
+    }
+   ],
+   "animations": [
+    {
+     "target": "g_body",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.6
+    }
+   ]
+  },
+  {
+   "id": "tree",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Tree macro from an indented outline; links draw in level by level.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "t_title",
+     "text": "Sơ đồ một đường dây",
+     "box": [
+      128,
+      56,
+      1200,
+      104
+     ],
+     "size": 38,
+     "font": "heading",
+     "bold": true
+    },
+    {
+     "type": "text",
+     "name": "t_note",
+     "text": "Minh họa, không phải một vụ việc cụ thể",
+     "box": [
+      128,
+      160,
+      1200,
+      44
+     ],
+     "size": 16,
+     "color": "$muted"
+    },
+    {
+     "type": "tree",
+     "name": "ring",
+     "area": [
+      128,
+      230,
+      1664,
+      790
+     ],
+     "outline": "Kẻ cầm đầu\n  Tổ kịch bản\n    Soạn tin nhắn\n    Dựng web giả\n  Tổ gọi điện\n    Giả công an\n    Giả ngân hàng\n  Tổ rửa tiền\n    Tài khoản thuê\n    Ví tiền số",
+     "fills": [
+      "$magenta",
+      "$accent",
+      "$card"
+     ],
+     "colors": [
+      "#FFFFFF",
+      "$on_accent",
+      "$text"
+     ],
+     "size": 16,
+     "root_size": 22,
+     "node_size": [
+      300,
+      96
+     ],
+     "link_color": "$muted",
+     "link_width": 3,
+     "line": "$line",
+     "line_width": 2
+    }
+   ]
+  },
+  {
+   "id": "marquee",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Marquee macro: one set of tags repeated, drifting exactly one set width, linear, looping without a seam.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "m_title",
+     "text": "Những chiêu quen thuộc",
+     "box": [
+      128,
+      220,
+      1664,
+      145
+     ],
+     "size": 54,
+     "font": "display",
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "name": "m_sub",
+     "text": "Đổi tên liên tục, kịch bản thì gần như không đổi",
+     "box": [
+      128,
+      380,
+      1664,
+      70
+     ],
+     "size": 24,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "marquee",
+     "name": "tag",
+     "y": 560,
+     "height": 92,
+     "gap": 26,
+     "speed": 90,
+     "size": 22,
+     "items": [
+      "Giả công an",
+      "Việc nhẹ lương cao",
+      "Hoàn tiền đơn hàng",
+      "Trúng thưởng",
+      "Đầu tư tiền ảo",
+      "Khóa SIM"
+     ],
+     "fill": "$card",
+     "line": "$accent",
+     "line_width": 2,
+     "color": "$text"
+    }
+   ]
+  },
+  {
+   "id": "notebook_1",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Notebook macro; the second spread arrives with the page_curl transition.",
+   "elements": [
+    {
+     "type": "notebook",
+     "name": "nb",
+     "box": [
+      250,
+      150,
+      1420,
+      800
+     ],
+     "page": "#EEF3FA",
+     "board": "#02060E",
+     "ring_color": "$accent",
+     "gap": 44,
+     "rings": 9,
+     "shadow": {
+      "blur": 40,
+      "dist": 10,
+      "angle": 90,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "text",
+     "name": "nb_kick",
+     "text": "NHẬT KÝ PHÒNG VỆ · TRANG 1",
+     "box": [
+      320,
+      215,
+      600,
+      40
+     ],
+     "size": 13,
+     "font": "label",
+     "bold": true,
+     "tracking": 2,
+     "color": "#1F3B66"
+    },
+    {
+     "type": "text",
+     "name": "nb_title",
+     "text": "Một cuộc gọi lạ",
+     "box": [
+      320,
+      280,
+      580,
+      240
+     ],
+     "size": 32,
+     "font": "display",
+     "bold": true,
+     "color": "#0B1F3A",
+     "line_spacing": 0.95
+    },
+    {
+     "type": "text",
+     "name": "nb_body",
+     "text": "Người gọi xưng là cán bộ, đọc đúng tên và số căn cước của bạn.",
+     "box": [
+      320,
+      420,
+      560,
+      300
+     ],
+     "size": 22,
+     "color": "#25324A"
+    },
+    {
+     "type": "text",
+     "name": "nb_list",
+     "text": "Không làm theo lời người gọi\nGác máy, tự gọi lại số chính thức\nHỏi người thân trước khi chuyển tiền",
+     "box": [
+      1010,
+      240,
+      580,
+      640
+     ],
+     "size": 24,
+     "color": "#0B1F3A",
+     "bullet": "•",
+     "space_after": 16
+    }
+   ],
+   "animations": [
+    {
+     "target": "nb_list",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "notebook_2",
+   "transition": {
+    "type": "page_curl",
+    "duration": 1.4
+   },
+   "notes": "Notebook macro; the second spread arrives with the page_curl transition.",
+   "elements": [
+    {
+     "type": "notebook",
+     "name": "nb",
+     "box": [
+      250,
+      150,
+      1420,
+      800
+     ],
+     "page": "#EEF3FA",
+     "board": "#02060E",
+     "ring_color": "$accent",
+     "gap": 44,
+     "rings": 9,
+     "shadow": {
+      "blur": 40,
+      "dist": 10,
+      "angle": 90,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "text",
+     "name": "nb_kick",
+     "text": "NHẬT KÝ PHÒNG VỆ · TRANG 2",
+     "box": [
+      320,
+      215,
+      600,
+      40
+     ],
+     "size": 13,
+     "font": "label",
+     "bold": true,
+     "tracking": 2,
+     "color": "#1F3B66"
+    },
+    {
+     "type": "text",
+     "name": "nb_title",
+     "text": "Một đường link",
+     "box": [
+      320,
+      280,
+      580,
+      240
+     ],
+     "size": 32,
+     "font": "display",
+     "bold": true,
+     "color": "#0B1F3A",
+     "line_spacing": 0.95
+    },
+    {
+     "type": "text",
+     "name": "nb_body",
+     "text": "Tin nhắn báo tài khoản bị khóa, kèm đường link để \"xác minh\".",
+     "box": [
+      320,
+      420,
+      560,
+      300
+     ],
+     "size": 22,
+     "color": "#25324A"
+    },
+    {
+     "type": "text",
+     "name": "nb_list",
+     "text": "Không bấm link trong tin nhắn lạ\nKhông nhập mã OTP cho bất kỳ ai\nTra link trên chongluadao.vn",
+     "box": [
+      1010,
+      240,
+      580,
+      640
+     ],
+     "size": 24,
+     "color": "#0B1F3A",
+     "bullet": "•",
+     "space_after": 16,
+     "orphans": true
+    }
+   ],
+   "animations": [
+    {
+     "target": "nb_list",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "steps_1",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Petals macro (darts): the pinwheel turns 90 degrees per step with Morph; the active dart is coloured.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "s_title",
+     "text": "4 bước trước khi chuyển tiền",
+     "box": [
+      128,
+      110,
+      820,
+      210
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true,
+     "line_spacing": 0.95
+    },
+    {
+     "type": "text",
+     "name": "s_step",
+     "text": "DỪNG LẠI",
+     "box": [
+      128,
+      380,
+      760,
+      140
+     ],
+     "size": 54,
+     "font": "display",
+     "bold": true,
+     "color": "$accent"
+    },
+    {
+     "type": "text",
+     "name": "s_text",
+     "text": "Không quyết định khi đang bị hối thúc.",
+     "box": [
+      128,
+      530,
+      720,
+      160
+     ],
+     "size": 26,
+     "color": "$text"
+    },
+    {
+     "type": "petals",
+     "name": "dart",
+     "center": [
+      1330,
+      560
+     ],
+     "radius": 340,
+     "count": 4,
+     "shape": "dart",
+     "inner": 0.28,
+     "width": 0.5,
+     "rotate": 0,
+     "fills": [
+      "$card"
+     ],
+     "active": 0,
+     "active_fill": "$accent",
+     "line": "$line",
+     "line_width": 2
+    },
+    {
+     "type": "shape",
+     "name": "hub",
+     "shape": "circle",
+     "box": [
+      1255,
+      485,
+      150,
+      150
+     ],
+     "fill": "$bg",
+     "line": "$accent",
+     "line_width": 4,
+     "text": "01",
+     "size": 30,
+     "font": "display",
+     "bold": true,
+     "color": "$accent",
+     "align": "center",
+     "valign": "middle",
+     "inset": 0
+    }
+   ],
+   "animations": [
+    {
+     "target": "s_text",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "steps_2",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "notes": "Petals macro (darts): the pinwheel turns 90 degrees per step with Morph; the active dart is coloured.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "s_title",
+     "text": "4 bước trước khi chuyển tiền",
+     "box": [
+      128,
+      110,
+      820,
+      210
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true,
+     "line_spacing": 0.95
+    },
+    {
+     "type": "text",
+     "name": "s_step",
+     "text": "KIỂM TRA",
+     "box": [
+      128,
+      380,
+      760,
+      140
+     ],
+     "size": 54,
+     "font": "display",
+     "bold": true,
+     "color": "$accent"
+    },
+    {
+     "type": "text",
+     "name": "s_text",
+     "text": "Tự tìm số điện thoại chính thức để gọi lại.",
+     "box": [
+      128,
+      530,
+      720,
+      160
+     ],
+     "size": 26,
+     "color": "$text"
+    },
+    {
+     "type": "petals",
+     "name": "dart",
+     "center": [
+      1330,
+      560
+     ],
+     "radius": 340,
+     "count": 4,
+     "shape": "dart",
+     "inner": 0.28,
+     "width": 0.5,
+     "rotate": -90,
+     "fills": [
+      "$card"
+     ],
+     "active": 1,
+     "active_fill": "$accent",
+     "line": "$line",
+     "line_width": 2
+    },
+    {
+     "type": "shape",
+     "name": "hub",
+     "shape": "circle",
+     "box": [
+      1255,
+      485,
+      150,
+      150
+     ],
+     "fill": "$bg",
+     "line": "$accent",
+     "line_width": 4,
+     "text": "02",
+     "size": 30,
+     "font": "display",
+     "bold": true,
+     "color": "$accent",
+     "align": "center",
+     "valign": "middle",
+     "inset": 0
+    }
+   ],
+   "animations": [
+    {
+     "target": "s_text",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "kit",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Quarters macro: four pieces fly in from their own sides, numbers fade up, the badge pops; the list follows.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "q_title",
+     "text": "Bộ sơ cứu khi lỡ chuyển tiền",
+     "box": [
+      128,
+      60,
+      1400,
+      110
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true
+    },
+    {
+     "type": "quarters",
+     "name": "kit",
+     "center": [
+      560,
+      590
+     ],
+     "size": 560,
+     "gap": 20,
+     "fills": [
+      "$accent",
+      "$magenta",
+      "$amber",
+      "$lime"
+     ],
+     "texts": [
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "badge": "+"
+    },
+    {
+     "type": "text",
+     "name": "q_1",
+     "text": "1   Gọi ngân hàng khóa giao dịch",
+     "box": [
+      960,
+      320,
+      860,
+      128
+     ],
+     "size": 24,
+     "color": "$text",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "name": "q_2",
+     "text": "2   Báo công an nơi gần nhất",
+     "box": [
+      960,
+      460,
+      860,
+      128
+     ],
+     "size": 24,
+     "color": "$text",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "name": "q_3",
+     "text": "3   Lưu tin nhắn, sao kê giao dịch",
+     "box": [
+      960,
+      600,
+      860,
+      128
+     ],
+     "size": 24,
+     "color": "$text",
+     "valign": "middle"
+    },
+    {
+     "type": "text",
+     "name": "q_4",
+     "text": "4   Đổi mật khẩu, khóa SIM nếu bị lộ",
+     "box": [
+      960,
+      740,
+      860,
+      128
+     ],
+     "size": 24,
+     "color": "$text",
+     "valign": "middle"
+    }
+   ],
+   "animations": [
+    {
+     "target": "q_1",
+     "effect": "rise",
+     "start": "after",
+     "delay": 0,
+     "duration": 0.45
+    },
+    {
+     "target": "q_2",
+     "effect": "rise",
+     "start": "with",
+     "delay": 0.15,
+     "duration": 0.45
+    },
+    {
+     "target": "q_3",
+     "effect": "rise",
+     "start": "with",
+     "delay": 0.3,
+     "duration": 0.45
+    },
+    {
+     "target": "q_4",
+     "effect": "rise",
+     "start": "with",
+     "delay": 0.44999999999999996,
+     "duration": 0.45
+    }
+   ]
+  },
+  {
+   "id": "mosaic",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Triangle tiles in a chevron region, each a window onto one photo, building in diagonally.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "mo_title",
+     "box": [
+      128,
+      330,
+      720,
+      420
+     ],
+     "paragraphs": [
+      {
+       "text": "BƯỚC",
+       "size": 60,
+       "font": "display",
+       "bold": true,
+       "line_spacing": 0.9
+      },
+      {
+       "text": "TIẾP THEO",
+       "size": 60,
+       "font": "display",
+       "bold": true,
+       "line_spacing": 0.9,
+       "space_after": 18
+      },
+      {
+       "text": "Kiểm chứng trước khi tin",
+       "size": 28,
+       "color": "$accent"
+      }
+     ]
+    },
+    {
+     "type": "tiles",
+     "name": "tri",
+     "shape": "triangle",
+     "area": [
+      800,
+      190,
+      1000,
+      700
+     ],
+     "cols": 5,
+     "rows": 4,
+     "band": 6,
+     "src": "art/props/photo_dusk.jpg",
+     "region": "chevron",
+     "gap": 8,
+     "order": "diagonal",
+     "effect": "zoom",
+     "spread": 0.9,
+     "duration": 0.35,
+     "mode": "in"
+    }
+   ]
+  },
+  {
+   "id": "box",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Hand-grab reveal without the hand: the box lifts out on a click (path), then the next slide arrives with Fracture.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "bx_title",
+     "text": "Một món quà bất ngờ…",
+     "box": [
+      128,
+      100,
+      1664,
+      150
+     ],
+     "size": 54,
+     "font": "display",
+     "bold": true,
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "bx_body",
+     "shape": "rect",
+     "box": [
+      760,
+      560,
+      400,
+      300
+     ],
+     "fill": "$magenta"
+    },
+    {
+     "type": "shape",
+     "name": "bx_lid",
+     "shape": "rect",
+     "box": [
+      730,
+      500,
+      460,
+      80
+     ],
+     "fill": "#C82A6E"
+    },
+    {
+     "type": "shape",
+     "name": "bx_rib",
+     "shape": "rect",
+     "box": [
+      935,
+      500,
+      50,
+      360
+     ],
+     "fill": "$amber"
+    },
+    {
+     "type": "text",
+     "name": "bx_q",
+     "text": "?",
+     "box": [
+      760,
+      600,
+      400,
+      240
+     ],
+     "size": 120,
+     "font": "display",
+     "bold": true,
+     "color": "#FFFFFF",
+     "align": "center",
+     "valign": "middle"
+    }
+   ],
+   "animations": [
+    {
+     "target": "bx_body",
+     "effect": "path",
+     "points": [
+      [
+       0,
+       -760
+      ]
+     ],
+     "curve": false,
+     "start": "click",
+     "duration": 0.9,
+     "ease": "in"
+    },
+    {
+     "target": "bx_lid",
+     "effect": "path",
+     "points": [
+      [
+       0,
+       -760
+      ]
+     ],
+     "curve": false,
+     "start": "with",
+     "duration": 0.9,
+     "ease": "in"
+    },
+    {
+     "target": "bx_rib",
+     "effect": "path",
+     "points": [
+      [
+       0,
+       -760
+      ]
+     ],
+     "curve": false,
+     "start": "with",
+     "duration": 0.9,
+     "ease": "in"
+    },
+    {
+     "target": "bx_q",
+     "effect": "path",
+     "points": [
+      [
+       0,
+       -760
+      ]
+     ],
+     "curve": false,
+     "start": "with",
+     "duration": 0.9,
+     "ease": "in"
+    }
+   ]
+  },
+  {
+   "id": "reveal",
+   "transition": {
+    "type": "fracture",
+    "duration": 1.6
+   },
+   "notes": "Fracture transition; photo extend: the same photo blurred and darkened fills the slide behind the sharp one.",
+   "elements": [
+    {
+     "type": "image",
+     "name": "ext_bg",
+     "src": "art/props/photo_dawn.jpg",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "fit": "cover",
+     "blur": 40,
+     "brightness": -35
+    },
+    {
+     "type": "image",
+     "name": "ext_ph",
+     "src": "art/props/photo_dawn.jpg",
+     "box": [
+      1000,
+      270,
+      760,
+      428
+     ],
+     "fit": "cover",
+     "soft_edge": 30
+    },
+    {
+     "type": "text",
+     "name": "rv_title",
+     "text": "Không có món quà\nnào miễn phí",
+     "box": [
+      128,
+      280,
+      880,
+      260
+     ],
+     "size": 48,
+     "font": "display",
+     "bold": true,
+     "line_spacing": 0.95
+    },
+    {
+     "type": "text",
+     "name": "rv_body",
+     "text": "Đường link \"nhận quà\" thường dẫn tới trang giả để lấy mật khẩu và mã OTP.",
+     "box": [
+      128,
+      580,
+      780,
+      200
+     ],
+     "size": 24
+    }
+   ],
+   "animations": [
+    {
+     "target": "rv_body",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "where_1",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "notes": "Colour pop: native grayscale on the inactive pictures; Morph brings the next one forward in colour.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "w_title",
+     "text": "Kẻ gian tìm bạn ở đâu",
+     "box": [
+      128,
+      70,
+      1200,
+      110
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true
+    },
+    {
+     "type": "image",
+     "name": "w_1",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      128,
+      260,
+      760,
+      560
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      6000
+     ]
+    },
+    {
+     "type": "text",
+     "name": "wl_1",
+     "text": "MẠNG XÃ HỘI",
+     "box": [
+      128,
+      840,
+      760,
+      60
+     ],
+     "size": 26,
+     "font": "label",
+     "bold": true,
+     "color": "$accent"
+    },
+    {
+     "type": "image",
+     "name": "w_2",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      928,
+      390,
+      430,
+      320
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      6000
+     ],
+     "grayscale": true,
+     "opacity": 0.7
+    },
+    {
+     "type": "text",
+     "name": "wl_2",
+     "text": "TIN NHẮN",
+     "box": [
+      928,
+      730,
+      430,
+      60
+     ],
+     "size": 18,
+     "font": "label",
+     "bold": true,
+     "color": "$muted"
+    },
+    {
+     "type": "image",
+     "name": "w_3",
+     "src": "art/props/photo_dawn.jpg",
+     "box": [
+      1398,
+      390,
+      430,
+      320
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      6000
+     ],
+     "grayscale": true,
+     "opacity": 0.7
+    },
+    {
+     "type": "text",
+     "name": "wl_3",
+     "text": "CUỘC GỌI",
+     "box": [
+      1398,
+      730,
+      430,
+      60
+     ],
+     "size": 18,
+     "font": "label",
+     "bold": true,
+     "color": "$muted"
+    }
+   ]
+  },
+  {
+   "id": "where_2",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "notes": "Colour pop: native grayscale on the inactive pictures; Morph brings the next one forward in colour.",
+   "elements": [
+    {
+     "type": "text",
+     "name": "w_title",
+     "text": "Kẻ gian tìm bạn ở đâu",
+     "box": [
+      128,
+      70,
+      1200,
+      110
+     ],
+     "size": 40,
+     "font": "heading",
+     "bold": true
+    },
+    {
+     "type": "image",
+     "name": "w_1",
+     "src": "art/props/photo_day.jpg",
+     "box": [
+      128,
+      390,
+      430,
+      320
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      6000
+     ],
+     "grayscale": true,
+     "opacity": 0.7
+    },
+    {
+     "type": "text",
+     "name": "wl_1",
+     "text": "MẠNG XÃ HỘI",
+     "box": [
+      128,
+      730,
+      430,
+      60
+     ],
+     "size": 18,
+     "font": "label",
+     "bold": true,
+     "color": "$muted"
+    },
+    {
+     "type": "image",
+     "name": "w_2",
+     "src": "art/props/photo_night.jpg",
+     "box": [
+      598,
+      260,
+      760,
+      560
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      6000
+     ]
+    },
+    {
+     "type": "text",
+     "name": "wl_2",
+     "text": "TIN NHẮN",
+     "box": [
+      598,
+      840,
+      760,
+      60
+     ],
+     "size": 26,
+     "font": "label",
+     "bold": true,
+     "color": "$accent"
+    },
+    {
+     "type": "image",
+     "name": "w_3",
+     "src": "art/props/photo_dawn.jpg",
+     "box": [
+      1398,
+      390,
+      430,
+      320
+     ],
+     "fit": "cover",
+     "mask": "round",
+     "adj": [
+      6000
+     ],
+     "grayscale": true,
+     "opacity": 0.7
+    },
+    {
+     "type": "text",
+     "name": "wl_3",
+     "text": "CUỘC GỌI",
+     "box": [
+      1398,
+      730,
+      430,
+      60
+     ],
+     "size": 18,
+     "font": "label",
+     "bold": true,
+     "color": "$muted"
+    }
+   ]
+  },
+  {
+   "id": "end",
+   "transition": {
+    "type": "fade",
+    "duration": 0.8
+   },
+   "notes": "Bookend: the photo-filled title returns.",
+   "elements": [
+    {
+     "type": "image",
+     "name": "panel",
+     "src": "art/props/photo_dusk.jpg",
+     "box": [
+      960,
+      0,
+      960,
+      1080
+     ],
+     "window": "slide"
+    },
+    {
+     "type": "shape",
+     "name": "shade",
+     "shape": "rect",
+     "box": [
+      960,
+      0,
+      960,
+      1080
+     ],
+     "fill": "#000000",
+     "alpha": 0.62
+    },
+    {
+     "type": "text",
+     "name": "title",
+     "text": "CẢM ƠN",
+     "box": [
+      130,
+      330,
+      1700,
+      400
+     ],
+     "size": 150,
+     "font": "display",
+     "bold": true,
+     "text_image": {
+      "src": "art/props/photo_dusk.jpg",
+      "window": "slide"
+     }
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": "chongluadao.vn",
+     "box": [
+      140,
+      760,
+      1100,
+      80
+     ],
+     "size": 30,
+     "color": "$accent"
+    }
+   ]
+  }
+ ]
+}

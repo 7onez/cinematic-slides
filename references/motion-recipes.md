@@ -652,6 +652,129 @@ those steps if asked.
   mascot peeks a little higher from the bottom edge (`teeter`). Ends a talk on
   a laugh; keep the joke kind.
 
+## 49. Photo-filled lettering
+
+The letters carry a photo [JR12, JR15, JR29, JR34]: give a big, heavy title
+`text_image` with the photo. To make the word straddle a photo panel, put the
+panel image (`window: "slide"`) under a dark `rect` (alpha 0.5-0.65) and give
+the title the same `window`: over the panel the letters show the same part of
+the photo, brighter than the shaded panel; over the plain background they show
+the rest of it (`jr_demo` slide 1). Morph the panel or the title box on the next
+slide (crop the photo to half the slide, slide the word across). Bookend it: the
+closing slide brings the same photo-filled lettering back. LibreOffice previews
+draw these letters white; check them in PowerPoint. The reels build this with
+Merge Shapes › Intersect or Fragment, which turns the word into a shape;
+`text_image` keeps it editable text.
+
+```json
+{"type": "image", "name": "panel", "src": "art/photo.jpg", "box": [960, 0, 960, 1080], "window": "slide"},
+{"type": "shape", "name": "shade", "shape": "rect", "box": [960, 0, 960, 1080], "fill": "#000000", "alpha": 0.62},
+{"type": "text", "name": "title", "text": "LỪA ĐẢO\nKHÔNG CHỪA AI", "box": [130, 290, 1700, 480], "size": 96,
+ "font": "display", "bold": true, "text_image": {"src": "art/photo.jpg", "window": "slide"}}
+```
+
+## 50. Depth of field: lineup, rack focus, photo extend
+
+`blur` (px) makes depth without 3-D [JR14, JR16, JR36, JR48]:
+- Depth lineup: the active person or product big, sharp and in front; the
+  others smaller, behind and blurred (`blur` 10-16, `opacity` 0.8); a big dark
+  `ellipse` floor half off the bottom edge; a full-slide `tint` rect that
+  changes colour per item. Each next slide gives the next item the front spot
+  and no blur; Morph moves everyone and crossfades the sharp and blurred
+  copies (`jr_demo` slides 2-4). With cut-outs this is the fashion lookbook
+  [JR16]; add a column of product cards for a catalogue.
+- Rack focus: giant blurred copies of the subject in two corners, half off the
+  slide, in front of everything; a small sharp copy beside the title. On the
+  next slide the giants slide in from the corners (Morph) [JR14].
+- Photo extend [JR36]: a photo too small for the slide sits sharp with
+  `soft_edge` 20-40, over the same photo with `fit: "cover"`, `blur` 30-50 and
+  `brightness` -30 filling the slide; the title goes in the dark part. Never
+  stretch the small photo itself.
+
+## 51. Notebook spread and the page turn
+
+A spiral notebook [JR19]: `notebook` (board, two pages, coil rings), a title and
+a short note on the left page, bullets on the right. The next spread keeps the
+same names and arrives with `"transition": {"type": "page_curl", "duration":
+1.4}`, so the page turns over. Light pages on a dark slide read best; give the
+text a dark ink colour. For a book or diary look, `page_curl_single` turns one
+page; `peel_off` peels the whole slide away.
+
+## 52. Gears that drive each other
+
+`gears` [JR51] for a mechanism: how a fraud ring runs, how a process feeds the
+next. Three to four gears of different sizes, one label in each hub, the text
+beside them. `spin` 10-14 s per turn on a click-advanced slide keeps them
+turning, neighbours in opposite directions; or change `rotate` between two
+slides and Morph turns the chain once. Keep the labels short (two short lines
+in the hub).
+
+## 53. Hierarchy tree from an outline
+
+Type the structure as an indented outline and let `tree` lay it out [JR33]: an
+org chart, an attack tree, the structure of a fraud ring (illustrative, never a
+real person's name unless the person's own sourced case says so). Elbow
+connectors run from each parent to its children; `reveal: "levels"` shows the
+root, then each level's links wipe in and its nodes rise. Two levels below the
+root and up to about 8 leaves fit a slide; wider trees go `orient: "right"` or
+split over two slides. Over a photo background, add a `rect` shade first.
+
+## 54. Endless marquee
+
+A row of tags, logos or cards that slides sideways forever [JR40]: `marquee`.
+The set repeats until it covers the slide plus one set; every piece drifts
+exactly one set width, linear, and the loop restarts where the next copy
+already stands, so no seam shows. 60-100 px/s reads calmly. Two rows going
+opposite ways look rich but double the objects: keep the total under ~25 (use
+fewer, wider items). Click-advanced slides only.
+
+## 55. Petals, darts and a pointer that turns
+
+- Pinwheel of darts or a quatrefoil of teardrops [JR17, JR50]: `petals` with
+  `active` (coloured, on top) and a hub circle with the step number. The next
+  slide sets `rotate` 90° further and `active` to the next index, so the new
+  active petal turns to the top as the text changes (`jr_demo` slides 10-11).
+  A big circle photo in front of a quatrefoil, changing per slide, is the
+  travel version [JR50].
+- Compass pointer [JR41]: a slim `diamond` (or a `prst:triangle`, red half on
+  white half as two shapes) at the centre of a ring of slanted cards; the next
+  slide changes only its `rotation` to point at the next card. Morph turns it
+  the short way round, so keep the cards less than 180° apart in reading
+  order.
+
+## 56. Split icon: four pieces and a badge
+
+An icon cut into four [JR35]: `quarters` (pieces with rounded outer corners, a
+gap like a cross, a badge with "+" or an icon in the middle). The pieces fly in
+from their own sides, their numbers fade up, the badge pops; the four points sit
+beside it with matching numbers. A first-aid kit for "what to do right after a
+scam", a shield for four protections, a toolbox for four tools.
+
+## 57. Triangle mosaic
+
+A big shape made of triangles, each a window onto one photo [JR29]: `tiles`
+with `shape: "triangle"` and `src`; `region: "chevron"` keeps a band of
+`band` triangles per row that follows the grid lines, so the edges come out
+straight; `gap` 6-10 leaves thin dark seams. The tiles build in diagonally
+(`mode: "in"`). Keep it at four rows and a band of six (24 tiles) to stay under
+~25 objects; a title beside it in one text box with two paragraphs.
+
+## 58. Mystery box and the reveal
+
+A hand drops in from the top edge, grabs a box marked "?" and lifts it out,
+then the slide shatters into the reveal [JR52]. Hand art is the person's own or
+a generic cut-out; without it, lift the box alone: give every piece of the box
+the same `path` effect (`points` [[0, -760]], `ease: "in"`, the first on click,
+the rest `with`), and let the next slide arrive with `fracture` (or `crush`).
+Suits "free gift" scams: the gift goes, the trap shows.
+
+## 59. Colour pop
+
+The active item in colour and big, the others smaller and `grayscale: true`
+(`opacity` 0.7) [JR45]; the next slide swaps them and Morph brings the new one
+forward while its colour comes back. Works for photos, screenshots and product
+shots in a row; pair with a label that turns `$accent` on the active item.
+
 ## Pacing
 
 Intro under 10 s in total. Morph 1.5-3 s (longer for big camera moves). Entrances

@@ -1,6 +1,6 @@
 # Examples
 
-Seven working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
+Eight working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
 
 ```bash
 S="$SKILL_DIR/scripts"; mkdir -p work && cd work
@@ -26,6 +26,8 @@ python "$S/build_deck.py" effects_demo.json && python "$S/check_deck.py" effects
 # Alỏd-reel techniques (cyber preset, props pack + a gray copy of one demo photo)
 python "$S/art.py" tone art/props/photo_day.jpg art/props/photo_day_gray.png --mode gray --contrast 1.15 --grain 0.03
 python "$S/build_deck.py" alod_demo.json && python "$S/check_deck.py" alod_demo.pptx --out check_alod --morph-map
+# John Rey Bastida feed techniques (cyber preset, props pack)
+python "$S/build_deck.py" jr_demo.json && python "$S/check_deck.py" jr_demo.pptx --out check_jr --morph-map
 ```
 
 - `ink_demo.json` (8 slides): auto fly-through intro, scroll unroll with a
@@ -84,3 +86,16 @@ python "$S/build_deck.py" alod_demo.json && python "$S/check_deck.py" alod_demo.
 python "$S/retrofit.py" their_deck.pptx -o their_deck_motion.pptx --report retrofit.md
 python "$S/check_deck.py" their_deck_motion.pptx --out check_retro --morph-map
 ```
+- `jr_demo.json` (18 slides, Vietnamese, cyber preset; techniques from 42 more
+  videos of the John Rey Bastida page): a title in letters filled with the
+  photo of a shaded panel (`text_image`), a depth-of-field lineup with a tint per
+  role (image `blur`, Morph), meshed gears that spin in turn (`gears`), a fraud
+  ring drawn from an indented outline level by level (`tree`), an endless row of
+  scam tags (`marquee`), two notebook spreads joined by a page turn (`notebook`,
+  `page_curl`), a dart pinwheel that turns one step per slide (`petals`), a
+  first-aid kit split into four (`quarters`), a triangle mosaic chevron
+  (`tiles` `shape triangle`), a gift box lifted out before a `fracture` reveal
+  over a blurred photo extension, a colour pop with grayscale neighbours
+  (`grayscale`) and a photo-filled closing title. The renders show the
+  photo-filled letters white and skip the page curl and fracture: check those
+  slides in PowerPoint.

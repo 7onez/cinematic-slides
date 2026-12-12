@@ -70,6 +70,7 @@ PRST = {
     "star8": "star8", "star12": "star12", "starburst": "irregularSeal1", "callout": "wedgeRoundRectCallout",
     "speech": "wedgeEllipseCallout", "cross": "plus", "half_frame": "halfFrame", "corner": "corner",
     "stripe": "diagStripe", "heptagon": "heptagon", "decagon": "decagon", "dodecagon": "dodecagon",
+    "gear": "gear9", "gear6": "gear6", "gear9": "gear9", "triangle_down": "flowChartMerge",
 }
 # adjustment value names where they are not simply adj / adj1..n
 ADJ_NAMES = {
@@ -308,6 +309,11 @@ def _set_fill(shape, spec, preset):
             ln = spPr.find(A + "ln")
             clr = ln.find(A + "solidFill").find(A + "srgbClr")
             etree.SubElement(clr, A + "alpha", val=str(int(la * 100000)))
+        if spec.get("line_gradient"):
+            ln = spPr.find(A + "ln")
+            sf = ln.find(A + "solidFill")
+            sf.addprevious(_grad_fill(spec["line_gradient"], preset))
+            ln.remove(sf)
         if spec.get("dash"):
             ln = spPr.find(A + "ln")
             _insert_in_order(ln, etree.Element(A + "prstDash", val=spec["dash"]),
@@ -530,6 +536,16 @@ def _style_run(run, rs, spec, p, preset, fonts_override):
         sf = rPr.find(A + "solidFill")
         sf.addprevious(_grad_fill(grad, preset))
         rPr.remove(sf)
+    timg = spec.get("_text_image")
+    if timg and not rs.get("accent") and not grad:
+        rid, src = timg
+        bf = etree.Element(A + "blipFill", dpi="0", rotWithShape="1")
+        etree.SubElement(bf, A + "blip").set(qn("r:embed"), rid)
+        etree.SubElement(bf, A + "srcRect", **{k: str(int(round(v * 100000))) for k, v in src.items() if v})
+        etree.SubElement(etree.SubElement(bf, A + "stretch"), A + "fillRect")
+        sf = rPr.find(A + "solidFill")
+        sf.addprevious(bf)
+        rPr.remove(sf)
     outline = p.get("text_outline", spec.get("text_outline"))
     if outline:
         o = outline if isinstance(outline, dict) else {"color": outline}
@@ -561,7 +577,34 @@ def _style_run(run, rs, spec, p, preset, fonts_override):
             _insert_in_order(rPr, etree.Element(A + tag, typeface=fam), RPR_ORDER)
 
 
+def _text_image(shape, spec, box):
+    """Resolve `text_image` for a text box: the picture is embedded once and
+    stretched over the whole box (that is how PowerPoint fills text with a
+    picture), cropped so it covers `window` (default: the box itself). Give the
+    text box the same box as a photo panel, or the same window, and the letters
+    carry exactly the part of the photo that lies behind them."""
+    ti = spec.get("text_image")
+    if not ti:
+        return spec
+    if isinstance(ti, str):
+        ti = {"src": ti}
+    path = _resolve(_BASE[0], ti["src"])
+    path = _fx_copy(path, ti, box)
+    _, rid = shape.part.get_or_add_image_part(path)
+    with Image.open(path) as im:
+        iw, ih = im.size
+    win = ti.get("window", list(box))
+    wx, wy, ww, wh = [0, 0, GW, GH] if win == "slide" else win
+    sc = max(ww / iw, wh / ih)
+    pw, ph = iw * sc, ih * sc
+    px0, py0 = wx + (ww - pw) / 2, wy + (wh - ph) / 2
+    src = {"l": (box[0] - px0) / pw, "t": (box[1] - py0) / ph,
+           "r": 1 - (box[0] + box[2] - px0) / pw, "b": 1 - (box[1] + box[3] - py0) / ph}
+    return dict(spec, _text_image=(rid, src))
+
+
 def fill_text(shape, spec, preset, fonts_override, box, label):
+    spec = _text_image(shape, spec, box)
     tf = shape.text_frame
     tf.word_wrap = True
     tf.auto_size = MSO_AUTO_SIZE.NONE
@@ -696,9 +739,68 @@ def _img_box(path, box):
     return list(box)
 
 
+_FX_DIR = []
+_BASE = ["."]               # storyboard folder, for pictures named inside text specs
+
+
+def _fx_copy(path, spec, box):
+    """A blurred copy of a picture (cached): `blur` is the radius in design px at
+    the size the picture is placed, so the same number looks the same on any source.
+    Cut-outs keep their transparency and get soft edges, like a lens out of focus."""
+    r = float(spec.get("blur") or 0)
+    if r <= 0:
+        return path
+    if not _FX_DIR:
+        _FX_DIR.append(tempfile.mkdtemp(prefix="cslides_fx_"))
+    key = "%s_%s_%.1f_%d" % (os.path.basename(path), int(os.path.getmtime(path)), r, int(box[2]))
+    out = os.path.join(_FX_DIR[0], re.sub(r"[^A-Za-z0-9_.-]", "_", key) + ".png")
+    if not os.path.exists(out):
+        from PIL import ImageFilter
+        with Image.open(path) as im:
+            im = im.convert("RGBA")
+            rad = r * im.size[0] / max(1.0, float(box[2]))
+            if im.size[0] > 2600:          # big sources: blur at a smaller size, the result is soft anyway
+                k = 2600.0 / im.size[0]
+                im = im.resize((2600, int(im.size[1] * k)), Image.LANCZOS)
+                rad *= k
+            a = np.asarray(im)
+            if a[..., 3].min() == 255:     # opaque photo: pad by edge pixels so the borders stay solid
+                pad = int(rad * 3) + 2
+                big = Image.fromarray(np.pad(a, ((pad, pad), (pad, pad), (0, 0)), mode="edge"), "RGBA")
+                big = big.filter(ImageFilter.GaussianBlur(rad))
+                im = big.crop((pad, pad, pad + im.size[0], pad + im.size[1])).convert("RGB")
+            else:
+                # premultiply, so the transparent surround does not bleed dark into the subject
+                f = a.astype(np.float32) / 255.0
+                pm = np.dstack([f[..., :3] * f[..., 3:4], f[..., 3:4]])
+                pmi = Image.fromarray((pm * 255).astype(np.uint8), "RGBA").filter(ImageFilter.GaussianBlur(rad))
+                b = np.asarray(pmi).astype(np.float32) / 255.0
+                al = np.clip(b[..., 3:4], 1e-4, 1)
+                rgb = np.clip(b[..., :3] / al, 0, 1)
+                im = Image.fromarray((np.dstack([rgb, b[..., 3:4]]) * 255).astype(np.uint8), "RGBA")
+            im.save(out)
+    return out
+
+
+def _blip_effects(pic, spec):
+    """Native picture recolours PowerPoint keeps editable: grayscale, brightness, contrast."""
+    blip = pic._element.find(".//" + A + "blip")
+    if spec.get("grayscale"):
+        blip.insert(0, etree.Element(A + "grayscl"))
+    b, c = spec.get("brightness"), spec.get("contrast")
+    if b or c:
+        lum = etree.Element(A + "lum")
+        if b:
+            lum.set("bright", str(int(float(b) * 1000)))
+        if c:
+            lum.set("contrast", str(int(float(c) * 1000)))
+        blip.insert(0, lum)
+
+
 def add_image(slide, spec, box, base, preset):
     path = _resolve(base, spec["src"])
     box = _img_box(path, box)
+    path = _fx_copy(path, spec, box)
     pic = slide.shapes.add_picture(path, emu(box[0]), emu(box[1]), emu(box[2]), emu(box[3]))
     if spec.get("fit") == "cover":
         with Image.open(path) as im:
@@ -737,6 +839,7 @@ def add_image(slide, spec, box, base, preset):
     if spec.get("opacity") is not None and spec["opacity"] < 1:
         blip = pic._element.find(".//" + A + "blip")
         blip.insert(0, etree.Element(A + "alphaModFix", amt=str(int(spec["opacity"] * 100000))))
+    _blip_effects(pic, spec)
     if spec.get("rotation"):
         pic.rotation = spec["rotation"]
     if spec.get("flip"):
@@ -1161,6 +1264,7 @@ def adapt_template(prs, preset, fonts_override):
 
 def build(sb_path, out_path, lang=None):
     base = os.path.dirname(os.path.abspath(sb_path))
+    _BASE[0] = base
     with open(sb_path, encoding="utf-8") as f:
         sb = json.load(f)
     tmpdir = tempfile.mkdtemp(prefix="cslides_")
@@ -1214,7 +1318,8 @@ def build(sb_path, out_path, lang=None):
             if t == "image":
                 shp = add_image(slide, el, box, base, preset)
                 ipath = _resolve(base, el["src"])
-                _haze_check(ipath, label)
+                if not el.get("blur"):
+                    _haze_check(ipath, label)
                 if not any(el.get(k) for k in ("rotation", "crop", "window", "fit", "mask", "flip")):
                     placed.append((i, ipath, _img_box(ipath, box), el.get("name", os.path.basename(ipath))))
             elif t == "shape":
@@ -1311,6 +1416,8 @@ def build(sb_path, out_path, lang=None):
     prs.core_properties.author = sb.get("author", "")
     prs.save(out_path)
     shutil.rmtree(tmpdir, ignore_errors=True)
+    if _FX_DIR:
+        shutil.rmtree(_FX_DIR.pop(), ignore_errors=True)
     return out_path
 
 

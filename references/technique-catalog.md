@@ -6,7 +6,9 @@ of the Bí Kíp Slide page (Dec 2026; reel numbers and view counts in brackets, 
 Tricks land [TL1-TL10] Facebook pages (Dec 2026, the 10 reels each page shows
 without a login), and the 18 reels of the Alỏd page ("Học làm slide ppt cùng
 mình", Dec 2026) [AL1-AL18], four of them step-by-step tutorials [AL11, AL12,
-AL17, AL18]. Use it to pick techniques for a storyboard. Each entry says how to
+AL17, AL18], plus 42 more videos of the John Rey Bastida page's feed (Dec 2026,
+what a visitor without a login sees: 49 videos, 7 of them among JR1-JR10)
+[JR11-JR52]. Use it to pick techniques for a storyboard. Each entry says how to
 build it here: a **macro** or key (storyboard-spec.md), a **recipe** number
 (motion-recipes.md), or **manual** (plain elements; no helper yet).
 Learn the technique; never copy a reel's template, artwork or wording.
@@ -50,6 +52,20 @@ Learn the technique; never copy a reel's template, artwork or wording.
   Merge Shapes › Intersect for a photo card (picture first, then the shape),
   duplicate the slide, move or crop one thing, Morph.
 
+- **The trick-reel format, repeated** (John Rey Bastida feed, 42 videos): a
+  one-line hook ("Stop creating boring slides like this", "Picture too small?"),
+  the plain slide, 20-90 s of PowerPoint steps with one-word voice captions, the
+  result on a monitor or laptop in a dark room, then "Comment LINK to get this
+  template". A format that worked gets remade: the portrait donut [JR8] and the
+  corner wheels [JR10] return as JR25 and JR27. Five ideas recur across the feed:
+  **depth of field** (the active item sharp, the rest blurred) [JR14, JR16, JR36,
+  JR48], **letters filled with a photo** [JR12, JR15, JR29, JR34], **one object
+  that turns per slide** (orbit, pinwheel, quarter-pie, petals, needle) [JR17,
+  JR18, JR21, JR41, JR50], **colour per item** (the background floods with a new
+  tint for each person or product) [JR16, JR22, JR48] and **infographic shapes
+  built by cutting one shape** (an icon split in four, gears, a triangle mosaic)
+  [JR29, JR35, JR51].
+
 ## 1. Openings and section changes
 
 | technique | reels | build |
@@ -76,6 +92,11 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Zoom chain from space to a country, map outline lights up | AL15 | recipe 41 |
 | Zoom from a classroom photo into the board, chalk line art draws itself | AL4 | photo grows about the board (Morph), white line art `wipe` 2-3 s + `particles` `spark` |
 | Layered landscape fly-through with a moon portal into its night version | AL2 23K | scene kit + camera (recipe 1), recipe 41 |
+| Title in letters filled with a photo, straddling a shaded photo panel | JR12, JR15, JR34 | text `text_image` + panel with the same `window`, recipe 49; `jr_demo` slide 1 |
+| Small photo extended to the whole slide (blurred enlarged copy behind it) | JR36 | image `blur` + `brightness`, recipe 50 |
+| Mystery box lifted out, then the slide shatters into the reveal | JR52 | `path` effect up + `fracture` transition, recipe 58 |
+| Animated mascot dancing beside the title (plays in Normal view too) | JR37 | an animated `.gif` as an image (no `blur` on it); the person's own or a generic character |
+| Template tour: hook line, deck shown on a laptop in a dark room, CTA | JR28, JR43, JR49 | promo clip (SKILL.md step 8) |
 
 ## 2. Morph carousels and dials (one object turns, the content changes)
 
@@ -105,6 +126,12 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Colour-wheel menu: rainbow ring with avatars, ring moves to the edge and turns per item, slide floods with the item colour | AL13 1.4K | `wheel` 12-24 segments + `tint` rect, recipe 47 |
 | Character-select rail: thumbnails on the left, highlight frame moves down per member | AL14 | recipe 40 |
 | Zoomable timeline: camera flies node to node over one photo | AL12 | recipe 46 (Morph or scene camera); Slide Zoom is manual |
+| Big circle half off the left edge, portraits on its rim, active one at 3 o'clock, tint per person | JR18 | `orbit`/`wheel` with `center` off-slide, recipe 33 |
+| Ring of portraits that scales up until one member lands big at the side | JR32 | `orbit` with a bigger `radius` and moved `center` on the next slide |
+| Pinwheel of darts around a hub, active dart coloured, turns 90° per step | JR17 | `petals` `shape "dart"`, recipe 55; `jr_demo` slides 10-11 |
+| Quatrefoil of teardrop petals with a circle photo in front, turning per slide | JR50 | `petals` `shape "teardrop"` + a `mask circle` image, recipe 55 |
+| Compass needle turning to point at the active card | JR41 | a slim shape, only `rotation` changes, recipe 55 |
+| Depth lineup: active person big and sharp, the rest small and blurred, dark floor, tint per person | JR16, JR48 | image `blur`, recipe 50; `jr_demo` slides 2-4 |
 
 ## 3. Photo masks and windows (one photo, many shapes)
 
@@ -117,8 +144,8 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Diamond mosaic / diamond window | #18 82K, #115, #160 | images with `mask diamond` and a shared `window` |
 | Circle photo with concentric rings | #7 146K, #35 | `mask circle` + thin `ellipse` rings |
 | Diagonal capsule band mask | #10 122K, #113 | `mask pill` + `rotation` ±30°, shared `window` for two or three capsules |
-| Giant digits or letters as windows | #33, #128 | text knockout is manual (merge shapes in PowerPoint); a `counter` over a darkened copy of the photo is the quick version |
-| Text knocked out of a dark overlay | #142, #88 | manual (PowerPoint: Merge Shapes › Combine); alternative: big text with `text_gradient` sampled from the photo's colours |
+| Giant digits or letters as windows | #33, #128, JR34 | text `text_image` (recipe 49) |
+| Text knocked out of a dark overlay | #142, #88 | text `text_image` on a dark slide (recipe 49); the letters show the photo, the rest stays dark |
 | Wavy band holding photos | #21, #103 | `path` preset `wave_band` behind `photo_strips` |
 | Arch windows (rounded top) | #119, #162 | `photo_strips` `shape round_top`, or `mask round_top` |
 | Slide-background fill (photo shows through shapes) | #167 | images with `window "slide"` |
@@ -128,6 +155,9 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Sliding glass strip: a colour window glides across a gray copy of the photo | AL18 | image `window "slide"`, recipe 43 |
 | Mosaic swap: the new photo assembles tile by tile over the old | AL3 | `tiles` with `src`, recipe 38 |
 | Parting slanted panels reveal a subject between layers | AL17 | `parallelogram` shapes + Morph, recipe 44 |
+| Triangle mosaic forming a big chevron, photo through every triangle | JR29 | `tiles` `shape "triangle"`, `region "chevron"`, recipe 57; `jr_demo` slide 13 |
+| Torn-edge photo panel beside the title | JR13 | photo + a `path` preset `torn_right` in the slide colour over its edge |
+| Colour pop: active photo in colour, the others grayscale and smaller | JR45 | image `grayscale`, recipe 59; `jr_demo` slides 16-17 |
 
 ## 4. Kinetic typography
 
@@ -145,6 +175,7 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Setup line shrinks aside, punchline pops, mascot peeks from the bottom | AL1 13K | recipe 48 |
 | Concentric hearts or rings beating behind a line of lyrics | AL16 | `echo` macro, recipe 47 |
 | Typewriter text with flowers blooming one by one and hearts drifting up | AL4 | `typewriter`; flowers `zoom`/`grow_turn` staggered; `particles` with negative `fall` dy |
+| Huge word filled with a painting or photo (Merge Shapes in the reels) | JR12, JR15, JR29, JR34 | text `text_image`, recipe 49 |
 
 ## 5. Depth and 3-D
 
@@ -160,6 +191,8 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Paper-cut wave layers sliding in | #70 | three `path` `wave_top` layers in tints of one colour, `shadow`, `fly_in` from below, staggered |
 | Date digits with a cut-out object between the two rows (one behind, one in front) | AL8 | recipe 22 (`behind`) |
 | Faint line-art copy of the subject, large, behind the coloured one | AL4 | line-art PNG at `opacity` 0.15-0.25 |
+| Rack focus: giant blurred copies of the subject in the corners, a small sharp one by the title | JR14 | image `blur`, recipe 50 |
+| Statue breaking out of a thin ring on a radial-gradient vignette | JR39 | recipe 22 + a `gradient` backdrop |
 
 ## 6. Infographics that look designed
 
@@ -180,6 +213,13 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Spotlight hole: dark overlay, one card left lit, the hole moves | JR9 | `spotlight` macro, recipe 29 |
 | Drawer: panel with numbered tabs slides out; tabs emerge from behind a sidebar | JR7, TL6 403K | recipe 36 |
 | Dot grid / waffle ("3 of 10") | TL10 | one text box, rows of ● with `==●●●==` in the accent colour; only real numbers |
+| Gears meshed in a chain, spinning in opposite directions | JR51 | `gears` macro, recipe 52; `jr_demo` slide 5 |
+| Hierarchy chart typed as an indented outline (SmartArt) | JR33 | `tree` macro, recipe 53; `jr_demo` slide 6 |
+| Icon split into four pieces with a "+" between (first-aid kit), pieces fly in | JR35 | `quarters` macro, recipe 56; `jr_demo` slide 12 |
+| Panel at the edge with semicircle bumps holding numbers, slides out per item | JR24 | recipe 36 (drawer) |
+| 3-D cylinder podiums of different heights with icons on top | JR43 | `can` shapes with a `gradient`, `float_up` staggered; only real values |
+| Portrait circles with gradient rings | JR47 | `mask circle` image + a `circle` behind it with `line_gradient` |
+| Wave divider between a dark and a light half that flows between slides | JR46 | `path` preset `wave_top`, change `phase` on the next slide (Morph) |
 
 ## 7. Collage and editorial texture
 
@@ -210,17 +250,22 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Game-show quiz: start screen, loading bar with a rolling mascot, reaction stickers, colour per question | AL5, AL9 | recipe 45 |
 | Rapid montage of many items, 0.3-0.6 s each, ending on one symbol | AL3 | recipe 48 |
 | Silhouette flash before a character appears | AL13 | `art.py silhouette`, recipe 47 |
+| Endless row of cards or logos sliding by (duplicated set, seamless loop) | JR40 | `marquee` macro, recipe 54; `jr_demo` slide 7 |
+| Spiral notebook spreads that turn like pages | JR19 | `notebook` macro + `page_curl` transition, recipe 51; `jr_demo` slides 8-9 |
+| "Exciting" transitions: page curl, fracture, crush, peel off, curtains | JR19, JR52 | `page_curl`, `fracture`, `crush`, `peel_off`, `curtains`, ... (storyboard-spec.md, Transitions) |
 
 ## Not reproducible from here (say so if asked)
 
-- Effects that need a merged custom shape across a whole word (true text
-  knockout, Merge Shapes › Fragment): describe the manual PowerPoint steps.
+- A word split by a curved edge where each part gets a different fill (Merge
+  Shapes › Fragment, [JR12, JR15]): describe the manual PowerPoint steps.
+  Letters filled with a photo are `text_image` (recipe 49), still editable.
 - "20,000 animations" particle storms [#8, #40]: keep particles under ~40 per
   slide; heavier storms belong in a video (`premium-film`) placed on the slide.
 - Waving flags, rain streaks and fire [#19, #44, #122]: use a short looping
   video element (recipe 12), labelled as illustration where it depicts events.
 - Real brands, real people's portraits and copyrighted characters seen in some
-  reels [#98, #102, JR4, TL2, TL10, AL7, AL8, AL9, AL10, AL13, AL14]: never
+  reels [#98, #102, JR4, TL2, TL10, AL7, AL8, AL9, AL10, AL13, AL14, JR20,
+  JR21, JR38, JR40, JR48, JR49, JR52]: never
   reproduce; use generic subjects. A remake of a real product's launch intro
   [AL7] keeps only the generic moves (a letter turning into an icon, pixel
   tiles, rings bursting from a point).

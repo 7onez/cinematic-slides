@@ -84,6 +84,14 @@ _BODIES = {
     "shred": '<p14:shred pattern="strip" dir="in"/>',
 }
 _DIRS = {"left": "l", "right": "r", "up": "u", "down": "d", "l": "l", "r": "r", "u": "u", "d": "d"}
+# PowerPoint 2013+ "Exciting" transitions (p15:prstTrans); older versions fall back to a fade
+P15 = "http://schemas.microsoft.com/office/powerpoint/2012/main"
+PRESET_TRANS = {
+    "page_curl": "pageCurlDouble", "page_curl_single": "pageCurlSingle", "peel_off": "peelOff",
+    "fracture": "fracture", "crush": "crush", "curtains": "curtains", "wind": "wind",
+    "airplane": "airplane", "origami": "origami", "fall_over": "fallOver", "drape": "drape",
+    "prestige": "prestige",
+}
 
 
 def _transition_attrs(duration, advance, click, with_p14):
@@ -107,6 +115,12 @@ def transition_xml(kind="morph", duration=2.0, advance=None, click=True,
         choice = ('<mc:Choice xmlns:p159="%s" Requires="p159">'
                   '<p:transition%s><p159:morph option="%s"/></p:transition></mc:Choice>'
                   % (NS["p159"], _transition_attrs(duration, advance, click, True), option))
+        fallback_body = _BODIES["fade"]
+    elif kind in PRESET_TRANS:
+        inv = ' invX="1"' if d == "r" else ""
+        choice = ('<mc:Choice xmlns:p15="%s" Requires="p15"><p:transition%s><p15:prstTrans prst="%s"%s/>'
+                  '</p:transition></mc:Choice>'
+                  % (P15, _transition_attrs(duration, advance, click, True), PRESET_TRANS[kind], inv))
         fallback_body = _BODIES["fade"]
     else:
         if kind not in _BODIES:

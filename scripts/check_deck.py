@@ -53,8 +53,11 @@ NS = {
     "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006",
     "p14": "http://schemas.microsoft.com/office/powerpoint/2010/main",
     "p159": "http://schemas.microsoft.com/office/powerpoint/2015/09/main",
+    "p15": "http://schemas.microsoft.com/office/powerpoint/2012/main",
 }
 MAX_OBJECTS = 25
+PRESET_NAMES = {"pageCurlDouble", "pageCurlSingle", "peelOff", "fracture", "crush", "curtains", "wind",
+                "airplane", "origami", "fallOver", "drape", "prestige"}
 ISO_PREFIX = "http://schemas.openxmlformats.org/"
 SCHEMA_GLOBS = [
     "/mnt/skills/public/pptx/scripts/office/schemas/ISO-IEC29500-4_2016/pml.xsd",
@@ -128,6 +131,8 @@ def slide_transition(root):
         return None
     kids = [c for c in tr if isinstance(c.tag, str)]
     kind = etree.QName(kids[0]).localname if kids else "none"
+    if kind == "prstTrans":             # PowerPoint 2013+ preset transition: name it by its preset
+        kind = kids[0].get("prst", "prstTrans")
     dur = tr.get("{%s}dur" % NS["p14"])
     adv = tr.get("advTm")
     return {"kind": kind,
@@ -355,6 +360,10 @@ def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, z
         if rec["transition"] == "morph":
             line += ", Morph (%d named object(s) shared with previous slide" % len(rec["paired"])
             line += ", %d fade out, %d fade in)" % (len(rec["fade_out"]), len(rec["fade_in"]))
+        if root.find(".//p:cSld//a:rPr/a:blipFill", NS) is not None:
+            line += "; photo-filled text: the renders draw it flat, judge it in PowerPoint"
+        if tr and tr["kind"] in PRESET_NAMES:
+            line += "; %s transition (PowerPoint 2013+, a fade elsewhere)" % tr["kind"]
         notes.append(line)
         if show_map and rec["transition"] == "morph":
             notes.append("    moves: %s" % (", ".join(x[2:] for x in rec["moves"]) or "-"))
