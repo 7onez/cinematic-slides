@@ -128,6 +128,32 @@ behind the ridge.
 Short (5-15 s), H.264 .mp4, 1080p at most, muted. Frame it with a shape behind it.
 Label simulations as such ("MÔ PHỎNG").
 
+**Full-screen demo clip** (a screen recording, a deepfake demo, a news clip). Show
+only the part the slide is about: trim with
+`ffmpeg -ss <start> -i in.mp4 -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -c:a aac clip.mp4`
+(look at a frame sheet first: `ffmpeg -i in.mp4 -vf "fps=1/3,scale=480:-1,tile=5x6" sheet.jpg`)
+and let the poster be the clip's first frame, so the slide does not flash a
+different picture as it starts. Keep the slide's title off the video: a lower
+third in a corner the clip leaves empty in its first seconds, in on arrival,
+out after about 3 s.
+
+```json
+{"type": "video", "name": "vid", "src": "media/demo.mp4", "box": [0, 0, 1920, 1080]},
+{"type": "shape", "name": "lt_card", "shape": "round", "radius": 0.1, "box": [128, 856, 1100, 136],
+ "fill": "$bg", "alpha": 0.86, "line": "$accent", "line_width": 2, "line_alpha": 0.55, "align": "left", "inset": 48,
+ "paragraphs": [{"text": "VIDEO DEMO · PASSKEY", "font": "label", "size": 11.5, "bold": true, "color": "$accent", "tracking": 2},
+                {"text": "Cùng một trang giả — passkey không bị lừa", "font": "heading", "size": 22, "bold": true}]},
+{"type": "shape", "name": "lt_bar", "shape": "pill", "box": [150, 882, 8, 84], "fill": "$accent"}
+```
+```json
+{"target": "lt_bar", "effect": "wipe", "direction": "down", "start": "with", "delay": 0.2, "duration": 0.35},
+{"target": "lt_card", "effect": "wipe", "direction": "left", "start": "with", "delay": 0.3, "duration": 0.5},
+{"target": "lt_card", "effect": "wipe_out", "direction": "right", "start": "with", "delay": 3.3, "duration": 0.45},
+{"target": "lt_bar", "effect": "wipe_out", "direction": "up", "start": "with", "delay": 3.6, "duration": 0.3}
+```
+Size the card to its title (about 22 px a character at 22 pt, plus the insets).
+The slide after such a video shares nothing with it: give it a `fade`, not Morph.
+
 ## 13. Doors bookend (gate opens the deck, closes it at the end)
 
 Slide 1 holds the closed doors; slide 2 opens them with a Morph; the last two

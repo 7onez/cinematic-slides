@@ -64,6 +64,7 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Countdown "03-02-01" | #81 | `counter` macro, recipe 18 |
 | Zoom into a picture region (camera to a face, a flower) | #54, #105, #16 | scene camera zoom, recipe 3 |
 | Pixel dissolve / blur dissolve | #124, #17 | `"transition": {"type": "dissolve"}` |
+| Full-screen demo clip, title as a lower third that leaves after ~3 s | (talk decks) | `video` + `round` card, recipe 12; trim the clip to the part the slide is about |
 | Film reel / clapperboard intro | #57, #144, #160 | `film_strip` prop + `drift` loop |
 | Diagonal light streaks over a photo, Ken Burns zoom | #41, #133 | `parallelogram` shapes with white gradient + `drift`; photo `grow` loop |
 | Before → after hook (plain slide with a red ✕, then the cinematic one) | JR2 3.3M, JR3 2.6M, JR7 | recipe 30; `tricks_demo` slides 1-2 |

@@ -28,6 +28,10 @@ Aliases: typewriter (appear by letter), word_by_word (fade by word),
 pop (zoom with a short ease), sweep (wipe from the left), letter_rise (rise by
 letter), letter_drop (float_down by letter), word_pop (zoom by word),
 drop_in (bounce), heartbeat (pulse, looping), erase (wipe_out from the left)
+Videos: add_media() puts a clip's play cue in the timeline. A click group that
+plays a video is written with every effect "With Previous" and an absolute
+delay: PowerPoint times "After Previous" from the end of the step before, and a
+play cue lasts the whole clip, so an "after" effect could wait for the clip.
 Options: direction (left|right|up|down), scale (grow), dx/dy (drift and
 paths), loop (repeat until end of slide), repeat (play n times), autorev,
 ease (out|in_out|none), by ("letter"|"word" for text, with step = seconds
@@ -538,6 +542,19 @@ class Timeline:
             rev = 2 if (o.get("autorev") or it["effect"] == "flash_color") else 1
             span = 0 if (o.get("loop") or it["kind"] == "media") else it["delay"] + int(it["dur"] * rev * reps)
             end = max(end, offset + span)
+        if len(slots) > 1 and any(it["kind"] == "media" for it in group_items):
+            # PowerPoint times an "After Previous" effect from the end of the step before
+            # it, and a video's play cue lasts the whole clip, so an effect set "after" a
+            # video can wait until the clip has played (a caption meant to leave after 3 s
+            # stays on the video). In a group that plays a video, every effect is written
+            # "With Previous" with its start counted from the start of the group: the same
+            # timing, with nothing for PowerPoint to chain behind the clip.
+            flat = []
+            for offset, slot_items in slots:
+                for it in slot_items:
+                    flat.append(dict(it, start="click" if it["start"] == "click" else "with",
+                                     delay=offset + it["delay"]))
+            slots = [[0, flat]]
         out = ['<p:par><p:cTn id="%d" fill="hold"><p:stCondLst>%s</p:stCondLst><p:childTnLst>'
                % (outer_id, outer_conds)]
         first = True

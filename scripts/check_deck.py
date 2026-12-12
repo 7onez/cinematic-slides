@@ -13,7 +13,10 @@
    also morphs (it starts hidden, so it vanishes and re-enters instead of
    moving), a looping effect on an auto-advancing slide, macro pieces whose
    count changes between keyframes (extra pieces fade), duplicate '!!' names,
-   and slides over ~25 objects. Writes check/morph_map.md and check/manifest.json
+   'After Previous' effects queued behind a video's play cue (PowerPoint can
+   wait for the clip to end, so a caption meant to leave stays on the video;
+   fix_video_timing.py rewrites them) and
+   slides over ~25 objects. Writes check/morph_map.md and check/manifest.json
    (expected transitions and effect counts, read back by powerpoint_check.ps1).
    --morph-map also prints the per-slide lists; --strict makes warnings fail.
 2. Schema: each slide's XML (Office extensions reduced to their ISO fallback)
@@ -150,6 +153,32 @@ def slide_effects(root):
     return out
 
 
+def media_waits(root, by_id):
+    """'After Previous' effects that follow a video's play cue in the same click group
+    (decks built before 1.2.1, or edited by hand). PowerPoint times After Previous from
+    the end of the step before, and a play cue lasts the whole clip, so these can wait
+    for the clip to end: a caption meant to leave after 3 s stays on the video."""
+    out = []
+    for cmd in root.iterfind(".//p:timing//p:cTn[@presetClass='mediacall']", NS):
+        slot_par = cmd.getparent().getparent().getparent().getparent()
+        slots = [p for p in slot_par.getparent() if etree.QName(p).localname == "par"]
+        if slot_par not in slots:
+            continue
+        clip = cmd.find(".//p:cBhvr/p:cTn", NS)
+        secs = int(clip.get("dur", "0")) / 1000.0 if clip is not None and clip.get("dur", "").isdigit() else 0
+        late = []
+        for s in slots[slots.index(slot_par) + 1:]:
+            for c in s.iterfind(".//p:cTn[@nodeType='afterEffect']", NS):
+                tgt = c.find(".//p:spTgt", NS)
+                if tgt is not None:
+                    late.append((by_id.get(int(tgt.get("spid"))) or "id %s" % tgt.get("spid")).lstrip("!"))
+        if late:
+            out.append("'After Previous' effect(s) on %s follow a video's play cue, so PowerPoint can hold "
+                       "them until the %.0f s clip ends. Rebuild with build_deck.py, or run "
+                       "fix_video_timing.py (With Previous + delay)" % (", ".join(sorted(set(late))[:6]), secs))
+    return out
+
+
 def family(name):
     """'!!wheel_seg_3' -> '!!wheel_seg' (macro pieces share a family)."""
     return re.sub(r"[_-]?\d+$", "", name)
@@ -186,6 +215,7 @@ def morph_audit(n, root, prev, tr, effects):
         w.append("duplicate '!!' names (Morph pairs only one of each): %s" % ", ".join(dups[:6]))
     if len(objs) > MAX_OBJECTS:
         w.append("%d objects (keep under ~%d; particles count)" % (len(objs), MAX_OBJECTS))
+    w.extend(media_waits(root, by_id))
     if tr and tr["advance"] is not None and any(e["loop"] for e in effects):
         w.append("looping effect on a slide that advances by itself after %.1f s "
                  "(loops belong on click-advanced slides)" % tr["advance"])

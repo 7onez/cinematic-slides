@@ -112,6 +112,11 @@ clip. Add any missing package with the environment's own package manager.
    Remotion-based film skill), render the clips with it; otherwise build simple
    loops with ffmpeg. Label simulations ("Motion illustration"). Use the clip's
    real layout (gate positions, safe areas) to place labels over it.
+   A demo clip over the whole slide (a screen recording, a deepfake demo) shows
+   only the part the slide is about: look at a frame sheet, trim it with ffmpeg
+   and use its first frame as the poster. Its title is a lower third that leaves
+   after about 3 s, never a band over the top of the video (motion-recipes.md,
+   recipe 12).
 7. **Deliver.** Zip the .pptx with its `fonts/` folder and send it. Tell the person:
    install the fonts first, on their own computer and on the one that will
    present (a venue's or organiser's machine), then turn on embedding before
@@ -205,6 +210,9 @@ Keep their wording, layout and brand; the deck stays theirs.
 - Text: nothing runs past its card or touches its border; no one-word last
   line in a title, header, label or chip; the boxes in one row break their
   titles into the same number of lines.
+- Videos: a full-screen clip shows only the part the slide is about, its
+  title is a lower third that leaves after about 3 s, and check_deck reports no
+  "After Previous" effect waiting behind a video.
 - Facts: every number is sourced or marked as a demo/placeholder.
 
 ## Rules that keep the motion working
@@ -216,6 +224,11 @@ Keep their wording, layout and brand; the deck stays theirs.
 - Entrance animations play after the Morph; objects with an entrance effect start hidden.
 - Use `loop: true` (drift, spin, pulse) only on slides advanced by a click, never
   on auto-advancing intro slides.
+- A video's play cue lasts the whole clip, and PowerPoint times "After Previous"
+  from the end of the step before. The builder therefore writes every effect on a
+  slide that plays a video as "With Previous" with a delay from the slide's start.
+  check_deck warns when an older or hand-edited deck still has an "After
+  Previous" effect behind a video; `fix_video_timing.py` rewrites those.
 - Keep each slide under about 25 objects and layer images at 2600 px or less.
 - Pacing: Morph 1.5-3 s, entrances 0.4-0.8 s, stagger 0.15-0.25 s, whole intro under 10 s.
 
@@ -242,13 +255,17 @@ Keep their wording, layout and brand; the deck stays theirs.
   (entrance, exit, emphasis, motion paths) plus aliases (used by the builder)
 - `scripts/retrofit.py`: adds Morph pairs and staggered entrances to an
   existing .pptx
+- `scripts/fix_video_timing.py`: in an existing .pptx, turns effects that wait
+  behind a video ("After Previous" after its play cue) into "With Previous" with
+  the same start times
 - `scripts/art.py`: procedural kits (ink, heritage, editorial, cyber, edu), props,
   camera preview, cut-outs, tone (gray, sepia, duotone, one colour kept) and
   silhouettes
 - `scripts/brand.py`: brand preset, clean logos and an icon from a logo or colours
 - `scripts/fonts.py`: fetches and installs preset or storyboard fonts
-- `scripts/check_deck.py`: structure, schema, Morph-map audit and render check;
-  writes `morph_map.md` and `manifest.json`
+- `scripts/check_deck.py`: structure, schema, Morph-map audit (also effects
+  waiting behind a video) and render check; writes `morph_map.md` and
+  `manifest.json`
 - `scripts/powerpoint_check.ps1`: Windows + PowerPoint: opens the deck in real
   PowerPoint, compares what loaded with `manifest.json`, exports the MP4 and PDF
 - `scripts/promo_clip.py`: 9:16 promo from a PowerPoint export or from renders

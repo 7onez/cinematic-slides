@@ -181,8 +181,14 @@ the background; 60-120 for a big photo on black).
 `src` (.mp4, H.264), `poster` (optional; otherwise a frame at 1 s), `autoplay`
 (default true), `loop` (true), `mute` (true), `volume` (0-100). Autoplay videos
 start with the slide and never hold up the slide's `after` effects: text or
-images set to `after` appear on time while the video plays. To show something
-only once a clip has ended, give that effect a `delay` of the clip's length.
+images set to `after` appear on time while the video plays. PowerPoint times
+"After Previous" from the end of the step before, and a play cue lasts the whole
+clip, so on a slide that plays a video the builder writes every effect as "With
+Previous" with its start counted from the slide's start (the same timing; the
+Animation Pane shows "With Previous" and a delay). To show something only once a
+clip has ended, give that effect a `delay` of the clip's length. A demo clip
+over the whole slide gets its title as a lower third that leaves after about
+3 s (motion-recipes.md, recipe 12), never a band across the top of the video.
 
 ### path
 A freeform shape. `commands` are relative to the box, in px:
