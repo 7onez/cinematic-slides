@@ -65,6 +65,27 @@ def families_for(preset):
     return sorted(set(PRESETS[preset]["fonts"].values()))
 
 
+ROLES = {"display", "heading", "body", "label", "mono"}
+
+
+def named_families(node, found=None):
+    """Every bundled family a storyboard names on an element ("font": "Alfa Slab One")
+    or in a per-slide / per-language "fonts" override, anywhere in the JSON."""
+    found = set() if found is None else found
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in ("font", "hub_font", "label_font", "title_font") and isinstance(v, str) and v not in ROLES:
+                found.add(v)
+            elif k == "fonts" and isinstance(v, dict):
+                found |= {f for f in v.values() if isinstance(f, str)}
+            else:
+                named_families(v, found)
+    elif isinstance(node, list):
+        for v in node:
+            named_families(v, found)
+    return {f for f in found if f in FONT_FILES} | {f for f in found if f not in FONT_FILES and f not in ROLES}
+
+
 def install(families, out=None):
     os.makedirs(LOCAL, exist_ok=True)
     for fam in families:
@@ -107,7 +128,7 @@ def main():
         with open(a.storyboard, encoding="utf-8") as f:
             sb = json.load(f)
         pre = register_brand(sb["brand"]) if sb.get("brand") else sb.get("preset", "ink")
-        fams |= set(families_for(pre)) | set((sb.get("fonts") or {}).values())
+        fams |= set(families_for(pre)) | set((sb.get("fonts") or {}).values()) | named_families(sb)
     if a.all:
         fams |= set(FONT_FILES)
     if a.preset:

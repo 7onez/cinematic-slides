@@ -1,6 +1,7 @@
 # Style presets
 
-Set `"preset"` in the storyboard (`ink`, `cyber`, `edu`, `heritage`, `editorial`),
+Set `"preset"` in the storyboard (`ink`, `cyber`, `edu`, `heritage`, `editorial`,
+`retro`, `keynote`),
 or a `brand` block for a client's look. Colours are used as `"$name"`. All fonts are
 SIL OFL Google Fonts with full Vietnamese support and static weights (PowerPoint
 handles static fonts reliably; variable fonts can fall back to Calibri).
@@ -87,6 +88,40 @@ that should feel modern, airy and data-literate.
 - Layout: big numbered kickers ("KỸ THUẬT 1"), one hero visual per slide (strips,
   wheel, dial, odometer), white cards with soft shadows, a progress bar as chrome.
 
+## retro: vintage poster (cổ điển, hoài niệm)
+
+For a warm, nostalgic intro, a culture or history talk, an anniversary, a
+friendly team deck: the 9Slide "intro vintage retro" look [9S69, 9S120, 9S137,
+9S288].
+
+- Fonts: display `Alfa Slab One` (heavy slab, titles 80 pt and up), heading
+  `Chonburi` (Vietnamese display serif), body `Taviraj`, label `Bungee`
+  (caps kickers).
+- Colours: `cream` F2E6CC (background), `paper` E8D7B4, `navy` 1F2F4A
+  (`shadow`), `red` C4452E (accent), `mustard` E3A531 (accent2), `olive`
+  6B7A45, `teal` 2F7F7A, `brown` 5A3A22, `text` 2B2118, `muted` 6E5C45,
+  `card` FBF3E2, `line` C9B48C, `on_accent` FFF6E5.
+- Texture and type: a full-slide `rect` with `texture` paper (`art.py texture
+  --kind paper`), titles with `long_shadow` in `$navy`, `plaque` and `banner`
+  labels, a turning `sunburst` behind a badge, a `memphis` or `halftone`
+  pattern band. Recipe 74.
+- Pair with `Pattaya` (bundled) for a loose brush-script word.
+
+## keynote: Apple-keynote dark (tối giản, sang)
+
+For a launch, a keynote talk, an AI or product story: black, huge clean type,
+vivid gradient accents [9S278].
+
+- Fonts: every role `Be Vietnam Pro` (bold for titles; one weight change does
+  the hierarchy).
+- Colours: `bg` 0A0A0C (background), `bg2` 16161A, `card` 1C1C1E, `line`
+  2C2C30, `text` F5F5F7, `muted` 8E8E93, `blue` 0A84FF (accent), `purple`
+  BF5AF2 (accent2), `pink` FF375F, `teal` 40C8E0, `orange` FF9F0A, `green`
+  30D158, `glass` FFFFFF, `on_accent` FFFFFF.
+- Layout: one line of text per slide, lots of black, a gradient ring with
+  `glow`, blurred gradient blobs (recipe 72), `glass` cards, `orbits`, the
+  search-bar opener (recipe 61). `nineslide_demo` uses it.
+
 ## Brand presets (a client's or your organisation's own look)
 
 1. Get the brand's real colours: brand book, website CSS, or the logo. The Canva
@@ -110,7 +145,8 @@ that should feel modern, airy and data-literate.
 | feel | families |
 |---|---|
 | script / calligraphy | Great Vibes, Charmonman, Charm, Pinyon Script, Lobster, Pacifico |
-| serif | Taviraj, Philosopher |
+| serif | Taviraj, Philosopher, Chonburi (display) |
+| slab / retro display | Alfa Slab One, Bungee (caps), Pattaya (brush) |
 | sans, modern | Be Vietnam Pro, Kanit, Prompt, Sarabun, Mitr, Bai Jamjuree, Barlow |
 | condensed / impact | Barlow Condensed, Anton |
 | tech | Chakra Petch, Play |

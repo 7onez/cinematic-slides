@@ -14,6 +14,8 @@ line (fix those in titles, headers, labels and chips).
     python build_deck.py storyboard.json --lang all       # every language: NAME_VI.pptx, NAME_EN.pptx
 """
 import argparse
+import copy
+import hashlib
 import json
 import math
 import os
@@ -71,6 +73,8 @@ PRST = {
     "speech": "wedgeEllipseCallout", "cross": "plus", "half_frame": "halfFrame", "corner": "corner",
     "stripe": "diagStripe", "heptagon": "heptagon", "decagon": "decagon", "dodecagon": "dodecagon",
     "gear": "gear9", "gear6": "gear6", "gear9": "gear9", "triangle_down": "flowChartMerge",
+    "star4": "star4", "sparkle": "star4", "star7": "star7", "star10": "star10", "star16": "star16",
+    "star24": "star24", "puzzle_tab": "flowChartPunchedTape",
 }
 # adjustment value names where they are not simply adj / adj1..n
 ADJ_NAMES = {
@@ -546,6 +550,11 @@ def _style_run(run, rs, spec, p, preset, fonts_override):
         sf = rPr.find(A + "solidFill")
         sf.addprevious(bf)
         rPr.remove(sf)
+    ttex = p.get("text_texture", spec.get("text_texture"))
+    if ttex and not rs.get("accent") and not grad and not timg:
+        sf = rPr.find(A + "solidFill")
+        sf.addprevious(_tile_blip(run.part, ttex, _BASE[0]))
+        rPr.remove(sf)
     outline = p.get("text_outline", spec.get("text_outline"))
     if outline:
         o = outline if isinstance(outline, dict) else {"color": outline}
@@ -606,7 +615,7 @@ def _text_image(shape, spec, box):
 def fill_text(shape, spec, preset, fonts_override, box, label):
     spec = _text_image(shape, spec, box)
     tf = shape.text_frame
-    tf.word_wrap = True
+    tf.word_wrap = spec.get("wrap", True) is not False
     tf.auto_size = MSO_AUTO_SIZE.NONE
     ins = spec.get("inset")
     if ins is not None:
@@ -637,7 +646,10 @@ def fill_text(shape, spec, preset, fonts_override, box, label):
             # caps are typed in, not cap="all": LibreOffice drops words of transparent all-caps runs
             run.text = txt.upper() if p.get("caps", spec.get("caps")) else txt
             _style_run(run, rs, spec, p, preset, fonts_override)
-    if spec.get("check_fit", True):
+    _text_warp(shape, spec)
+    if spec.get("long_shadow"):
+        _long_shadow(tf._txBody.find(A + "bodyPr"), spec, preset)
+    if spec.get("check_fit", True) and not spec.get("text_warp"):
         _fit_check(spec, paras, lambda p: font_family(p.get("font", spec.get("font", "body")), preset,
                                                       fonts_override), box, label)
 
@@ -884,7 +896,12 @@ def add_shape(slide, spec, box, preset, fonts_override, label):
     if spec.get("flip"):
         shp._element.spPr.find(A + "xfrm").set("flipH" if spec["flip"] == "h" else "flipV", "1")
     _set_fill(shp, spec, preset)
+    _texture_shape(shp, spec)
+    _photo_fill(shp, spec, box)
+    _sketch(shp, spec, preset)
     _tilt3d(shp._element.spPr, spec.get("tilt3d"))
+    if not (spec.get("text") or spec.get("paragraphs")):
+        _long_shadow(shp._element.spPr, spec, preset, SPPR_ORDER)
     if spec.get("text") or spec.get("paragraphs"):
         s = dict(spec)
         s["glow"] = spec.get("text_glow")  # shape glow stays on the shape, not its text
@@ -906,7 +923,7 @@ def add_text(slide, spec, box, preset, fonts_override, label):
     return tb
 
 
-def add_path(slide, spec, box, preset):
+def add_path(slide, spec, box, preset, fonts_override=None, label="path"):
     """Freeform shape from commands relative to its box:
     [["M",x,y], ["L",x,y], ["C",x1,y1,x2,y2,x,y], ["Q",x1,y1,x,y], ["Z"]] (design px)."""
     shp = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, emu(box[0]), emu(box[1]), emu(box[2]), emu(box[3]))
@@ -920,7 +937,7 @@ def add_path(slide, spec, box, preset):
     etree.SubElement(cg, A + "rect", l="0", t="0", r="r", b="b")
     pl = etree.SubElement(cg, A + "pathLst")
     path = etree.SubElement(pl, A + "path", w=str(int(box[2] * k)), h=str(int(box[3] * k)))
-    if spec.get("fill") in (None, "none") and not spec.get("gradient"):
+    if spec.get("fill") in (None, "none") and not any(spec.get(k) for k in ("gradient", "photo", "texture")):
         path.set("fill", "none")
 
     def pt(parent, x, y):
@@ -946,15 +963,301 @@ def add_path(slide, spec, box, preset):
     if spec.get("rotation"):
         shp.rotation = spec["rotation"]
     _set_fill(shp, spec, preset)
+    _texture_shape(shp, spec)
+    _photo_fill(shp, spec, box)
+    _long_shadow(spPr, spec, preset, SPPR_ORDER)
+    if spec.get("text") or spec.get("paragraphs"):
+        s = dict(spec)
+        s["glow"] = spec.get("text_glow")
+        s.setdefault("valign", "middle")
+        s.setdefault("align", "center")
+        fill_text(shp, s, preset, fonts_override, box, label)
     if spec.get("line"):
         ln = spPr.find(A + "ln")
         ln.set("cap", spec.get("cap", "rnd"))
         _insert_in_order(ln, etree.Element(A + "round"), ["noFill", "solidFill", "gradFill", "pattFill",
                                                             "prstDash", "custDash", "round", "bevel", "miter",
                                                             "headEnd", "tailEnd", "extLst"])
+    _sketch(shp, spec, preset)
     _tilt3d(spPr, spec.get("tilt3d"))
     return shp
 
+
+
+# --------------------------------------------------------------------------
+# 9Slide reels (Dec 2026): text warp, long shadow, sketched lines, tiled
+# textures, pivot groups and master-slide watermarks
+# --------------------------------------------------------------------------
+WARPS = {"circle": "textCircle", "arch_up": "textArchUp", "arch_down": "textArchDown",
+         "button": "textButton", "wave": "textWave1", "wave2": "textWave2", "double_wave": "textDoubleWave1",
+         "inflate": "textInflate", "bulge": "textInflate", "deflate": "textDeflate",
+         "triangle": "textTriangle", "triangle_down": "textTriangleInverted", "chevron": "textChevron",
+         "chevron_down": "textChevronInverted", "slant_up": "textSlantUp", "slant_down": "textSlantDown",
+         "curve_up": "textCurveUp", "curve_down": "textCurveDown", "can_up": "textCanUp",
+         "can_down": "textCanDown", "fade_right": "textFadeRight", "fade_left": "textFadeLeft",
+         "fade_up": "textFadeUp", "fade_down": "textFadeDown", "stop": "textStop", "ring": "textRingInside"}
+
+
+def _text_warp(shape, spec):
+    """WordArt Transform (Text Effects > Transform): `text_warp` "circle" (text round a circle,
+    the box should be square), "arch_up", "wave", ... Optional `warp_adj` list (raw units)."""
+    w = spec.get("text_warp")
+    if not w:
+        return
+    prst = WARPS.get(w, w)
+    bp = shape.text_frame._txBody.find(A + "bodyPr")
+    tw = etree.Element(A + "prstTxWarp", prst=prst)
+    av = etree.SubElement(tw, A + "avLst")
+    for i, v in enumerate(spec.get("warp_adj") or []):
+        etree.SubElement(av, A + "gd", name="adj" if i == 0 and len(spec["warp_adj"]) == 1 else "adj%d" % (i + 1),
+                         fmla="val %d" % int(v))
+    bp.insert(0, tw)
+
+
+_OBLIQUE = {"br": "obliqueBottomRight", "bl": "obliqueBottomLeft", "tr": "obliqueTopRight",
+            "tl": "obliqueTopLeft", "b": "obliqueBottom", "r": "obliqueRight", "l": "obliqueLeft",
+            "t": "obliqueTop"}
+
+
+def _long_shadow(parent, spec, preset, order=None):
+    """Long shadow the way the reels build it: a very deep 3-D extrusion in a flat, darker colour
+    seen through an oblique camera (PowerPoint 2010+). `long_shadow`: true or {"color", "length" px,
+    "direction": br|bl|tr|tl}. On text it goes into the text body, so the letters cast it."""
+    ls = spec.get("long_shadow")
+    if not ls:
+        return
+    ls = ls if isinstance(ls, dict) else {}
+    sc = etree.Element(A + "scene3d")
+    etree.SubElement(sc, A + "camera", prst=_OBLIQUE.get(ls.get("direction", "br"), "obliqueBottomRight"))
+    etree.SubElement(sc, A + "lightRig", rig="flat", dir="t")
+    sp3d = etree.Element(A + "sp3d", extrusionH=str(int(float(ls.get("length", 600)) * PX)),
+                         prstMaterial="flat")
+    ec = etree.SubElement(sp3d, A + "extrusionClr")
+    ec.append(_srgb(pcolor(ls.get("color", "000000"), preset), ls.get("alpha")))
+    if order:
+        _insert_in_order(parent, sc, order)
+        _insert_in_order(parent, sp3d, order)
+    else:
+        parent.append(sc)
+        parent.append(sp3d)
+
+
+SKETCH_NS = "http://schemas.microsoft.com/office/drawing/2018/sketchyshapes"
+SKETCH_TYPES = {"curved": "lineSketchCurved", "freehand": "lineSketchFreehand",
+                "scribble": "lineSketchScribble", "none": "lineSketchNone"}
+
+
+def _sketch(shape, spec, preset):
+    """PowerPoint 365 'Sketched' outline (Format Shape > Line > Sketched style): hand-drawn look.
+    `sketch`: "curved" | "freehand" | "scribble". Older PowerPoint and LibreOffice draw the plain line."""
+    kind = spec.get("sketch")
+    if not kind:
+        return
+    spPr = shape._element.spPr
+    ln = spPr.find(A + "ln")
+    if ln is None or ln.find(A + "noFill") is not None:
+        shape.line.color.rgb = RGBColor.from_string(pcolor(spec.get("line", "$text"), preset))
+        shape.line.width = emu(spec.get("line_width", 3))
+        ln = spPr.find(A + "ln")
+    geom = spPr.find(A + "prstGeom")
+    if geom is None:
+        geom = spPr.find(A + "custGeom")
+    ext_lst = ln.find(A + "extLst")
+    if ext_lst is None:
+        ext_lst = etree.SubElement(ln, A + "extLst")
+    ext = etree.SubElement(ext_lst, A + "ext", uri="{C807C97D-BFC1-408E-A445-0C87EB9F89A2}")
+    seed = int(hashlib.md5(str(spec.get("name", id(spec))).encode()).hexdigest()[:7], 16)
+    props = etree.SubElement(ext, "{%s}lineSketchStyleProps" % SKETCH_NS, nsmap={"ask": SKETCH_NS},
+                             sd=str(seed))
+    if geom is not None:
+        props.append(copy.deepcopy(geom))
+    typ = etree.SubElement(props, "{%s}type" % SKETCH_NS)
+    etree.SubElement(typ, "{%s}%s" % (SKETCH_NS, SKETCH_TYPES.get(kind, "lineSketchCurved")))
+
+
+def _tile_blip(part, spec_tex, base):
+    """a:blipFill that tiles a picture (Fill > Picture or texture > Tile): patterns, gold foil, paper."""
+    t = spec_tex if isinstance(spec_tex, dict) else {"src": spec_tex}
+    path = _resolve(base, t["src"])
+    _, rid = part.get_or_add_image_part(path)
+    sc = float(t.get("scale", 0.5))
+    bf = etree.Element(A + "blipFill", dpi="0", rotWithShape="1")
+    bl = etree.SubElement(bf, A + "blip")
+    bl.set(qn("r:embed"), rid)
+    if t.get("alpha") is not None and float(t["alpha"]) < 1:
+        etree.SubElement(bl, A + "alphaModFix", amt=str(int(float(t["alpha"]) * 100000)))
+    etree.SubElement(bf, A + "srcRect")
+    etree.SubElement(bf, A + "tile", tx="0", ty="0", sx=str(int(sc * 100000)), sy=str(int(sc * 100000)),
+                     flip=t.get("flip", "none"), algn="tl")
+    return bf
+
+
+def _texture_shape(shape, spec):
+    tex = spec.get("texture")
+    if not tex:
+        return
+    spPr = shape._element.spPr
+    for tag in ("noFill", "solidFill", "gradFill", "blipFill", "pattFill"):
+        for e in spPr.findall(A + tag):
+            spPr.remove(e)
+    _insert_in_order(spPr, _tile_blip(shape.part, tex, _BASE[0]), SPPR_ORDER)
+
+
+def _pivot_point(spec, box):
+    pv = spec.get("pivot")
+    x, y, w, h = box
+    if isinstance(pv, str):
+        return {"top": (x + w / 2, y), "bottom": (x + w / 2, y + h), "left": (x, y + h / 2),
+                "right": (x + w, y + h / 2), "center": (x + w / 2, y + h / 2),
+                "top_left": (x, y), "top_right": (x + w, y), "bottom_left": (x, y + h),
+                "bottom_right": (x + w, y + h)}[pv]
+    return float(pv[0]), float(pv[1])
+
+
+def pivot_group(slide, shp, spec, box):
+    """Turn about a chosen point (a clock hand about the dial centre, a lamp about its hook, an arm
+    about the shoulder): the reels' trick, done for you. The element goes in a group with an
+    invisible copy of its box mirrored through the pivot, so the group's centre IS the pivot; Spin,
+    Teeter, `swing` and a Morph change of `rotation` then turn it about that point. The group takes
+    the element's name and rotation."""
+    px, py = _pivot_point(spec, box)
+    x, y, w, h = box
+    grp = slide.shapes.add_group_shape([shp])
+    cw = grp.shapes.add_shape(MSO_SHAPE.RECTANGLE, emu(2 * px - x - w), emu(2 * py - y - h), emu(w), emu(h))
+    _strip_style(cw)
+    cw.fill.background()
+    cw.line.fill.background()
+    nm = spec.get("name", "pivot")
+    shp.name = "!!%s_body" % nm
+    cw.name = "!!%s_pivot" % nm
+    rot = spec.get("rotation")
+    if rot:
+        shp.rotation = 0
+        grp._element.grpSpPr.find(A + "xfrm").set("rot", str(int(round((float(rot) % 360) * 60000))))
+    return grp
+
+
+def add_master_elements(prs, sb, base, preset, fonts_override):
+    """Deck-level `master`: elements drawn on the slide master, so they sit on every slide and
+    cannot be clicked, moved or deleted from Normal view (a watermark or a logo that protects
+    the deck, 9Slide #139). Edit them in View > Slide Master."""
+    m = sb.get("master")
+    if not m:
+        return
+    master = prs.slide_master
+    tmp = prs.slides.add_slide(prs.slide_layouts[6])      # built here, then moved onto the master
+    tree = master.shapes._spTree
+    for i, el in enumerate(m.get("elements", [])):
+        box = el.get("box", [0, 0, GW, GH])
+        t = el.get("type", "text")
+        label = "master %s" % el.get("name", t + str(i))
+        shp = add_any(tmp, el, box, base, preset, fonts_override, label)
+        shp.name = "master " + el.get("name", t + str(i))
+        xml = shp._element
+        for node in xml.iter():
+            for att in (qn("r:embed"), qn("r:link")):
+                rid = node.get(att)
+                if rid:
+                    node.set(att, master.part.relate_to(tmp.part.related_part(rid), tmp.part.rels[rid].reltype))
+        ext = tree.find(qn("p:extLst"))
+        if ext is not None:
+            ext.addprevious(xml)
+        else:
+            tree.append(xml)
+    sld_ids = prs.slides._sldIdLst
+    for sid in list(sld_ids):
+        if prs.part.related_part(sid.rId) is tmp.part:
+            prs.part.drop_rel(sid.rId)
+            sld_ids.remove(sid)
+
+
+def _photo_crop(path, win, box):
+    """The part of a picture that a shape at `box` shows when the picture covers `win`, as its
+    own file (cached). Areas past the picture's edge repeat its edge pixels."""
+    if not _FX_DIR:
+        _FX_DIR.append(tempfile.mkdtemp(prefix="cslides_fx_"))
+    key = "%s_%d_win%s_box%s" % (os.path.basename(path), int(os.path.getmtime(path)),
+                                 "_".join("%d" % v for v in win), "_".join("%d" % v for v in box))
+    out = os.path.join(_FX_DIR[0], re.sub(r"[^A-Za-z0-9_.-]", "_", key) + ".png")
+    if os.path.exists(out):
+        return out
+    with Image.open(path) as im:
+        im = im.convert("RGBA")
+        iw, ih = im.size
+        wx, wy, ww, wh = win
+        sc = max(ww / float(iw), wh / float(ih))          # cover the window
+        px0, py0 = wx + (ww - iw * sc) / 2, wy + (wh - ih * sc) / 2
+        l, t = (box[0] - px0) / sc, (box[1] - py0) / sc   # box in source pixels
+        r, btm = l + box[2] / sc, t + box[3] / sc
+        pad = int(max(0, -l, -t, r - iw, btm - ih)) + 2
+        a = np.asarray(im)
+        if pad > 2:
+            a = np.pad(a, ((pad, pad), (pad, pad), (0, 0)), mode="edge")
+        big = Image.fromarray(a, "RGBA")
+        crop = big.crop((int(round(l + pad if pad > 2 else l)), int(round(t + pad if pad > 2 else t)),
+                         int(round(r + pad if pad > 2 else r)), int(round(btm + pad if pad > 2 else btm))))
+        k = min(1.0, 2600.0 / max(crop.size))
+        if k < 1:
+            crop = crop.resize((int(crop.size[0] * k), int(crop.size[1] * k)), Image.LANCZOS)
+        if np.asarray(crop)[..., 3].min() == 255:
+            crop = crop.convert("RGB")
+        crop.save(out)
+    return out
+
+
+def _photo_fill(shape, spec, box):
+    """`photo` on a shape or path: the picture fills it, laid out to cover `window` (default the
+    box), so several pieces with the same window show one continuous photo (jigsaw pieces, shards,
+    hexagon cells). Each piece gets its own cropped copy, which PowerPoint and LibreOffice draw
+    the same way, and which travels with the piece when Morph moves it."""
+    ph = spec.get("photo")
+    if not ph:
+        return
+    ph = ph if isinstance(ph, dict) else {"src": ph}
+    path = _resolve(_BASE[0], ph["src"])
+    path = _fx_copy(path, ph, box)
+    win = ph.get("window", list(box))
+    win = [0, 0, GW, GH] if win == "slide" else [float(v) for v in win]
+    path = _photo_crop(path, win, [float(v) for v in box])
+    _, rid = shape.part.get_or_add_image_part(path)
+    spPr = shape._element.spPr
+    for tag in ("noFill", "solidFill", "gradFill", "blipFill", "pattFill"):
+        for e in spPr.findall(A + tag):
+            spPr.remove(e)
+    bf = etree.Element(A + "blipFill", dpi="0", rotWithShape="1")
+    bl = etree.SubElement(bf, A + "blip")
+    bl.set(qn("r:embed"), rid)
+    etree.SubElement(etree.SubElement(bf, A + "stretch"), A + "fillRect")
+    _insert_in_order(spPr, bf, SPPR_ORDER)
+
+
+def add_any(slide, el, box, base, preset, fonts_override, label):
+    """One plain element (image, shape, text, path) or a nested group."""
+    t = el.get("type", "text")
+    if t == "image":
+        return add_image(slide, el, box, base, preset)
+    if t == "shape":
+        return add_shape(slide, el, box, preset, fonts_override, label)
+    if t == "path":
+        return add_path(slide, el, box, preset, fonts_override, label)
+    if t == "group":
+        return add_group(slide, el, base, preset, fonts_override, label)
+    return add_text(slide, el, box, preset, fonts_override, label)
+
+
+def add_group(slide, el, base, preset, fonts_override, label):
+    """`group`: its `elements` built and grouped, so they move, spin and Morph as one object
+    (rings of `orbits`, a logo built from shapes). Children keep their own names (!!-prefixed)."""
+    kids = []
+    for j, c in enumerate(el.get("elements", [])):
+        shp = add_any(slide, c, c.get("box", [0, 0, GW, GH]), base, preset, fonts_override,
+                      "%s/%s" % (label, c.get("name", j)))
+        shp.name = ("!!" + c["name"]) if c.get("name") else "%s part %d" % (el.get("name", "group"), j + 1)
+        kids.append(shp)
+    grp = slide.shapes.add_group_shape(kids)
+    if el.get("rotation"):
+        grp._element.grpSpPr.find(A + "xfrm").set("rot", str(int(round((float(el["rotation"]) % 360) * 60000))))
+    return grp
 
 def _media_seconds(path):
     try:
@@ -1273,6 +1576,7 @@ def build(sb_path, out_path, lang=None):
     prs = Presentation()
     prs.slide_width, prs.slide_height = Emu(GW * PX), Emu(GH * PX)
     adapt_template(prs, preset, fonts_override)
+    add_master_elements(prs, sb, base, preset, fonts_override)
     blank = prs.slide_layouts[6]
     scenes = load_scenes(sb, base)
     slides_by_id, pending_links = {}, []
@@ -1329,12 +1633,16 @@ def build(sb_path, out_path, lang=None):
             elif t == "text":
                 shp = add_text(slide, el, box, preset, fonts_override, label)
             elif t == "path":
-                shp = add_path(slide, el, box, preset)
+                shp = add_path(slide, el, box, preset, fonts_override, label)
+            elif t == "group":
+                shp = add_group(slide, el, base, preset, fonts_override, label)
             elif t == "video":
                 shp, ms = add_video(slide, el, box, base, tmpdir)
                 el = dict(el, _media_ms=ms)
             else:
                 raise SystemExit("%s: unknown element type %r" % (label, t))
+            if el.get("pivot") and t != "video":
+                shp = pivot_group(slide, shp, el, box)
             for e in FIT_PENDING:
                 e.update(i=i, self_visible=_visible(el))
                 fits.append(e)
@@ -1389,7 +1697,7 @@ def build(sb_path, out_path, lang=None):
                                                         "ease", "by", "step", "distance", "orient", "degrees",
                                                         "points", "curve", "repeat", "height", "width",
                                                         "radius", "count", "clockwise", "color", "drop",
-                                                        "bounces")}
+                                                        "bounces", "spokes")}
             if a.get("effect") == "pulse":
                 opts.setdefault("autorev", True)
             if "color" in opts:

@@ -31,6 +31,9 @@
    check/zoom/: the contact sheet is too small to show text running past a
    card, one-word last lines, a figure half outside a searchlight beam or a
    faint box around a cut-out, so open every new or changed slide there.
+Renders show each slide's end state: objects whose last effect is an exit are
+hidden (--show-exits draws them).
+
 Exit code 1 when a structural or schema error is found (or any warning, with
 --strict).
 """
@@ -296,38 +299,67 @@ def write_map(records, out, deck):
 FS_VIEW = re.compile(r"^!!.+_fs(_bg|_card|_bar)?$")
 
 
-def without_fullscreen_views(path, tmp):
-    """A copy of the deck for rendering, without the full-screen views of small
-    clips (build_deck / video_fullscreen.py): drawn on top, they would hide the
-    slide in every render. Returns (path to render, slide numbers changed)."""
+def exit_last(root):
+    """Shape ids whose last effect in the main sequence is an exit (typing dots, scramble
+    frames, tiles that clear, a caption that leaves): gone by the end of the slide."""
+    last = {}
+    for e in slide_effects(root):
+        if e["spid"] is not None and e["seq"] == "main" and e["cls"] in ("entr", "exit", "emph", "path"):
+            last[e["spid"]] = e["cls"]
+    return {k for k, v in last.items() if v == "exit"}
+
+
+def render_copy(path, tmp, show_exits=False):
+    """A copy of the deck for rendering, as the audience sees each slide at its end:
+    without the full-screen views of small clips (drawn on top, they would hide the slide
+    in every render) and, unless show_exits, with every object whose last effect is an exit
+    hidden. Returns (path to render, slides with views left out, {slide: hidden count})."""
     z = zipfile.ZipFile(path)
     order = slide_order(z)
-    changed, hidden = {}, []
+    changed, views, gone = {}, [], {}
     for n, part in enumerate(order, 1):
         data = z.read(part)
-        if b"_fs" not in data:
-            continue
         root = etree.fromstring(data)
-        drop = [c.getparent().getparent() for c in root.iterfind(".//p:cSld//p:cNvPr", NS)
-                if FS_VIEW.match(c.get("name") or "")]
-        if not drop:
-            continue
-        for el in drop:
-            el.getparent().remove(el)
-        for t in root.findall("p:timing", NS):
-            root.remove(t)
-        changed[part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
-        hidden.append(n)
+        touched = False
+        if b"_fs" in data:
+            drop = [c.getparent().getparent() for c in root.iterfind(".//p:cSld//p:cNvPr", NS)
+                    if FS_VIEW.match(c.get("name") or "")]
+            if drop:
+                for el in drop:
+                    el.getparent().remove(el)
+                for t in root.findall("p:timing", NS):
+                    root.remove(t)
+                views.append(n)
+                touched = True
+        if not show_exits and root.find("p:timing", NS) is not None:
+            ids = exit_last(root)
+            k = 0
+            for c in root.iterfind(".//p:cSld//p:cNvPr", NS):
+                if c.get("id") and int(c.get("id")) in ids:
+                    c.set("hidden", "1")
+                    k += 1
+            if k:
+                gone[n] = k
+                touched = True
+        if touched:
+            changed[part] = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     if not changed:
-        return path, []
+        return path, [], {}
     dst = os.path.join(tmp, "render_" + os.path.basename(path))
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zo:
         for info in z.infolist():
             zo.writestr(info, changed.get(info.filename, z.read(info.filename)))
-    return dst, hidden
+    return dst, views, gone
 
 
-def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, zoom_dpi=110):
+def without_fullscreen_views(path, tmp):
+    """Kept for older callers: the render copy with every object shown."""
+    dst, views, _ = render_copy(path, tmp, show_exits=True)
+    return dst, views
+
+
+def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, zoom_dpi=110,
+          show_exits=False):
     errors, notes, warnings, records = [], [], [], []
     schema = None
     xsd = find_schema(xsd)
@@ -362,6 +394,13 @@ def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, z
             line += ", %d fade out, %d fade in)" % (len(rec["fade_out"]), len(rec["fade_in"]))
         if root.find(".//p:cSld//a:rPr/a:blipFill", NS) is not None:
             line += "; photo-filled text: the renders draw it flat, judge it in PowerPoint"
+        raw = etree.tostring(root)
+        if b"lineSketchStyleProps" in raw:
+            line += "; hand-drawn outlines (sketch): PowerPoint 365 only, the renders draw them smooth"
+        if b"extrusionH" in raw and b"oblique" in raw:
+            line += "; long shadows (3-D extrusion): the renders draw them flat, judge them in PowerPoint"
+        if b"prstTxWarp" in raw:
+            line += "; warped text (text_warp): check the curve in PowerPoint"
         if tr and tr["kind"] in PRESET_NAMES:
             line += "; %s transition (PowerPoint 2013+, a fade elsewhere)" % tr["kind"]
         notes.append(line)
@@ -382,11 +421,15 @@ def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, z
         os.makedirs(out, exist_ok=True)
         tmp = tempfile.mkdtemp(prefix="ccheck_")
         try:
-            src, hidden = without_fullscreen_views(path, tmp)
+            src, hidden, gone = render_copy(path, tmp, show_exits)
             if hidden:
                 notes.append("full-screen video views on slide(s) %s are left out of the renders (they "
                              "cover the slide until clicked); play them in PowerPoint"
                              % ", ".join(map(str, hidden)))
+            if gone:
+                notes.append("renders show each slide's end state: objects that leave (exit last) are hidden "
+                             "(%s); pass --show-exits to see them"
+                             % ", ".join("slide %d: %d" % kv for kv in sorted(gone.items())))
             r = subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, src],
                                capture_output=True, text=True, timeout=600)
             pdf = os.path.join(tmp, os.path.splitext(os.path.basename(src))[0] + ".pdf")
@@ -463,10 +506,12 @@ def main():
     ap.add_argument("--morph-map", action="store_true", help="print which objects move, fade out and fade in")
     ap.add_argument("--strict", action="store_true", help="fail on warnings too")
     ap.add_argument("--xsd", help="path to an ECMA-376 pml.xsd for the schema check (searched for if omitted)")
+    ap.add_argument("--show-exits", action="store_true",
+                    help="render objects that leave (typing dots, scramble frames, captions) instead of hiding them")
     a = ap.parse_args()
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.deck)), "check")
     errors, notes, warnings = check(a.deck, out, not a.no_render, a.dpi, a.morph_map, a.xsd,
-                                    parse_slides(a.slides), a.zoom_dpi)
+                                    parse_slides(a.slides), a.zoom_dpi, a.show_exits)
     for n in notes:
         print("  ", n)
     if warnings:

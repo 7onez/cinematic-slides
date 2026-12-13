@@ -1,6 +1,6 @@
 # Examples
 
-Eight working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
+Nine working decks. Each storyboard expects its art next to it in `art/<preset>/` (and `art/props/`).
 
 ```bash
 S="$SKILL_DIR/scripts"; mkdir -p work && cd work
@@ -28,6 +28,15 @@ python "$S/art.py" tone art/props/photo_day.jpg art/props/photo_day_gray.png --m
 python "$S/build_deck.py" alod_demo.json && python "$S/check_deck.py" alod_demo.pptx --out check_alod --morph-map
 # John Rey Bastida feed techniques (cyber preset, props pack)
 python "$S/build_deck.py" jr_demo.json && python "$S/check_deck.py" jr_demo.pptx --out check_jr --morph-map
+# 9Slide-reel techniques (keynote preset, props pack + generated textures, patterns and GIFs)
+python "$S/art.py" fx --kind snow --out art/fx/snow.gif
+python "$S/art.py" fx --kind coins --out art/fx/coins.gif
+python "$S/art.py" texture --kind gold --out art/fx/gold.jpg
+python "$S/art.py" texture --kind paper --out art/fx/paper.jpg
+python "$S/art.py" pattern --kind memphis --colors C4452E,E3A531,2F7F7A,1F2F4A --bg F2E6CC --out art/fx/memphis.png
+python "$S/art.py" mandala --color E9C46A --size 1000 --out art/fx/mandala.png
+python "$S/fonts.py" --storyboard nineslide_demo.json
+python "$S/build_deck.py" nineslide_demo.json && python "$S/check_deck.py" nineslide_demo.pptx --out check_9s --morph-map
 ```
 
 - `ink_demo.json` (8 slides): auto fly-through intro, scroll unroll with a
@@ -99,3 +108,19 @@ python "$S/check_deck.py" their_deck_motion.pptx --out check_retro --morph-map
   (`grayscale`) and a photo-filled closing title. The renders show the
   photo-filled letters white and skip the page curl and fracture: check those
   slides in PowerPoint.
+- `nineslide_demo.json` (12 slides, Vietnamese, keynote preset; techniques from
+  the 300 reels of the 9Slide page): a search-bar opener whose glow grows into
+  the next slide (`search`), a decode title beside spinning orbits (`decode`,
+  `orbits`), a scam conversation that plays message by message (`chat`), a
+  jigsaw process row (`puzzle`), a bento grid that reflows with Morph
+  (`bento`), capsule bars marked as illustrative figures (`bars`), a clock and
+  a pendulum lamp turning about their pivots (`pivot`, `group`, `pendulum`),
+  liquid glass on mesh-gradient blobs (`glass`, `hover`), a retro slide with
+  paper and Memphis textures, a long-shadow title, sketched outlines and
+  circular badge text (`retro` fonts, `texture`, `long_shadow`, `sketch`,
+  `text_warp`), a loading ring and bar over a snow GIF (`wheel`, `stretch`,
+  `art.py fx`), and a gold-foil thank-you with fireworks, coins, sparkles and a
+  turning mandala (`text_texture`, `firework`, `star4` + `twinkle`); a master
+  watermark on every slide. The renders draw the gold letters white, the long
+  shadow flat and the sketched outline smooth: check slides 10 and 12 in
+  PowerPoint.

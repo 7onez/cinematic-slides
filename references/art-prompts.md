@@ -34,6 +34,10 @@ Confirm before generating more than 6 images, then say what the run cost.
   clean vector-like shapes, high contrast"
 - edu: "flat vector illustration for children, rounded friendly shapes, bright
   pastel palette, soft shading"
+- retro: "vintage 1970s poster illustration, limited palette of navy, brick red,
+  mustard and olive on cream paper, subtle halftone grain, flat shapes"
+- keynote: "abstract 3D render of smooth glossy gradient shapes, vivid blue,
+  purple and pink light on pure black, soft glow, minimal"
 
 ## Templates (English prompts work best; keep Vietnamese names as nouns)
 
@@ -46,6 +50,23 @@ Confirm before generating more than 6 images, then say what the run cost.
 | neon object | "[a glowing shield icon / a phone with a warning symbol] made of neon light lines, on a pure black background" | `--mode glow --trim` |
 | white object | "[a white cloud / a white envelope] on a pure #00FF00 green background" | `--mode chroma --key 00ff00 --trim` |
 | full background plate | "[a calm river valley at dawn], wide 16:9 landscape, empty sky in the upper half for text" | none; use as an opaque layer with depth 0.05 |
+
+## Made here, no image model needed
+
+`art.py` draws these itself (seamless or looping, transparent where it helps):
+
+| need | command | recipe |
+|---|---|---|
+| weather and party overlays (snow, rain, leaves, petals, confetti, hearts, sparkle, coins, fireworks, lightning, bubbles) | `art.py fx --kind snow --out art/fx/snow.gif` | 77 |
+| a looping character from 2-6 poses | `art.py gif pose_*.png --fps 6 --pingpong --out art/fx/wave.gif` | 77 |
+| seamless pattern tiles (dots, halftone, grid, stripes, checker, waves, zigzag, plus, memphis) | `art.py pattern --kind memphis --colors C4452E,E3A531,2F7F7A --bg F2E6CC --out art/fx/memphis.png` | 74, 76 |
+| textures (gold, silver, rose_gold, marble, paper, kraft, linen, grain) | `art.py texture --kind gold --out art/fx/gold.jpg` | 76 |
+| double exposure (a cut-out filled with a landscape) | `art.py double portrait.png forest.jpg --out art/double.png` | 78 |
+| mandala ornament | `art.py mandala --color E9C46A --out art/fx/mandala.png` | 79 |
+
+GIFs keep 1-bit transparency (hard edges), so they read best as small bright
+particles over a darker scene. The default 960 × 540, stretched over the slide,
+is 150-400 KB a loop; full HD is about four times that for little gain.
 
 ## Placing generated images
 

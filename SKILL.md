@@ -1,6 +1,6 @@
 ---
 name: cinematic-slides
-description: Builds cinematic, animated PowerPoint (.pptx) decks with Morph transitions - fly-through intros, door openings, ink and cloud wipes, photo wheels, dial timelines, odometers, photo windows and masks, soft-edge and photo-filled titles, spotlight and searchlight focus, target-lock reticles, pixel and triangle tiles, glitch titles, depth-of-field lineups, gears, org-chart trees, marquees, notebook page turns, pinwheels, branch and split-icon infographics, team spotlights, drawers, journey timelines, 3-D tilts, polaroids, kinetic quotes, quizzes, clickable menus and video clips - in ink-painting, heritage, editorial, cyber, education or the user's own brand style, in Vietnamese, English or both, plus a 9:16 promo clip. Use when someone asks for an animated, cinematic, Morph or interactive PowerPoint, "slide hiệu ứng", slides like Bí Kíp Slide, Alỏd, Tricks land or John Rey Bastida reels, a deck in their brand kit, a TikTok/Reels clip of a deck, or to animate an existing deck.
+description: Builds cinematic, animated PowerPoint (.pptx) decks with Morph transitions - fly-through intros, door openings, ink and cloud wipes, photo wheels, dial timelines, photo windows and masks, photo-filled titles, spotlights, searchlights, reticles, pixel, triangle and jigsaw tiles, glitch and decode titles, depth-of-field lineups, gears, org-chart trees, marquees, page turns, pinwheels, infographics, bento grids, chat bubbles, bar charts, orbits, clocks and pendulums, fireworks, search-bar intros, liquid glass, circular badge text, long shadows, GIF overlays, quizzes, menus and video clips - in ink-painting, heritage, editorial, cyber, education, retro, keynote or the user's own brand style, in Vietnamese, English or both, plus a 9:16 promo clip. Use when someone asks for an animated, cinematic, Morph or interactive PowerPoint, "slide hiệu ứng", slides like Bí Kíp Slide, Alỏd, Tricks land, John Rey Bastida or 9Slide reels, a deck in their brand kit, a TikTok/Reels clip of a deck, or to animate an existing deck.
 license: MIT
 compatibility: Needs a shell with Python 3.9+ (python-pptx, lxml, Pillow, numpy); LibreOffice and ffmpeg for checks and promo clips. Works in Claude (claude.ai, Claude Code, API) and OpenAI Codex / ChatGPT. Morph plays in PowerPoint 2019, 2021 and 365.
 ---
@@ -21,7 +21,7 @@ clip. Add any missing package with the environment's own package manager.
 ## Workflow
 
 1. **Brief.** Topic, audience, talk length, style (`ink`, `heritage`, `editorial`,
-   `cyber`, `edu`, or a brand), language (default Vietnamese; "both" = one
+   `cyber`, `edu`, `retro`, `keynote`, or a brand), language (default Vietnamese; "both" = one
    bilingual storyboard, two decks), the person's own images or logos,
    interactive parts (quiz, menu) and whether a promo clip is wanted. Ask once,
    only for what is missing; otherwise pick sensible defaults and say which.
@@ -67,19 +67,36 @@ clip. Add any missing package with the environment's own package manager.
      the session has (a connector in Claude, image generation in ChatGPT/Codex),
      one subject per image on a flat background, then cut out.
      Confirm before generating more than 6 images, and say what it cost.
+   - Made here without an image model (art-prompts.md, "Made here"): looping
+     transparent GIF overlays `art.py fx --kind snow` (rain, leaves, petals,
+     confetti, hearts, sparkle, coins, fireworks, lightning, bubbles), a
+     character GIF from poses `art.py gif pose_*.png --pingpong`, seamless
+     `art.py pattern --kind memphis` (dots, halftone, stripes, ...) and
+     `art.py texture --kind gold` (silver, marble, paper, kraft, linen, grain)
+     tiles for `texture` and `text_texture`, `art.py double` (double exposure)
+     and `art.py mandala`.
 4. **Fonts.** `python $S/fonts.py --storyboard work/storyboard.json --out work/deck/fonts`
-   once the storyboard exists (or `--preset ink`). Vietnamese OFL fonts; also
+   once the storyboard exists (or `--preset ink`): the preset's fonts plus any
+   family the storyboard names on an element. Vietnamese OFL fonts; also
    installs them here so checks render correctly.
 5. **Build.** Write `work/storyboard.json` per `references/storyboard-spec.md`
    (macros: `photo_strips`, `wheel`, `orbit`, `counter`, `particles`, `polaroid`,
    `split`, `qr`, `spotlight`, `searchlight`, `branches`, `tiles` (also
    triangle mosaics in a `region`), `reticle`, `glitch`, `echo`, `gears`,
-   `tree`, `marquee`, `notebook`, `petals`, `quarters`; `path` shapes;
+   `tree`, `marquee`, `notebook`, `petals`, `quarters`, and from the 9Slide
+   reels `search` (search-bar opener), `chat`, `puzzle` (jigsaw), `bento`,
+   `bars`, `orbits`, `decode`, `glass`, `firework`; `path` shapes and presets
+   such as `sunburst`; `group` elements; `pivot` (clock hands, pendulums,
+   limbs turn about a point); `text_warp` (text on a circle or an arch),
+   `long_shadow`, `sketch` outlines, tiled `texture` / `text_texture` fills
+   and shared-window `photo` fills; a deck `master` for a watermark;
    `soft_edge`, `blur`, `grayscale` and `brightness` on photos; photo-filled
    letters with `text_image`; `line_gradient`; arrowheads with `line_end`;
    `chrome` for page numbers; transitions incl. `page_curl` and `fracture`;
    `languages` for two languages; effects such as `bounce`, `swivel`,
-   `grow_turn`, `letter_rise`, `teeter`, `blink`, `flash_color`, `erase` and the motion
+   `grow_turn`, `letter_rise`, `teeter`, `blink`, `flash_color`, `erase`,
+   `wheel` (a ring drawing itself clockwise), `stretch`, `swing`, `pendulum`,
+   `hover`, `twinkle` and the motion
    paths `arc`, `circle_path`, `zigzag`, `wave`, `figure8` are in the spec's
    Animations table), then `python $S/build_deck.py work/storyboard.json -o work/deck/<Name>.pptx`
    (`--lang all` for every language). Fix every warning and rebuild. The
@@ -103,10 +120,12 @@ clip. Add any missing package with the environment's own package manager.
    half outside a beam or a faint box around a cut-out, so also open every
    render in `work/check/zoom/` (the `--slides` list, at 110 dpi) before saying
    the deck is done; "no warnings" from the builder is not enough on its own.
-   Renders show each slide's end state (all animated
-   objects visible, Morph not played; tiles and glitch bars that exit still
-   show); LibreOffice draws `tilt3d` flat, text
-   outlines filled and photo-filled text (`text_image`) white, and plays
+   Renders show each slide's end state: entrances shown, Morph not played,
+   and objects whose last effect is an exit (typing dots, scramble frames,
+   tiles that clear, a caption that leaves) hidden; `--show-exits` draws them.
+   LibreOffice draws `tilt3d` and `long_shadow` flat, `sketch` outlines
+   smooth, text outlines filled and photo- or texture-filled text
+   (`text_image`, `text_texture`) white, and plays
    `page_curl`, `fracture` and the other PowerPoint 2013+ transitions as
    nothing, so judge those from the XML settings and check_deck's notes, not
    the render.
@@ -141,6 +160,11 @@ clip. Add any missing package with the environment's own package manager.
    powerpoint_check.ps1 -Deck <Name>.pptx -Manifest manifest.json`. It opens the
    deck in their own PowerPoint, fails if PowerPoint would ask to repair it, and
    confirms every transition, auto-advance and effect loaded.
+   When it fits, add the 9Slide delivery tips (motion-recipes.md, recipe 92):
+   present from Presenter View (Alt+F5 on Windows, Option+Return on a Mac);
+   turn on File › Options › Advanced › "Do not compress images in file"; if
+   Morph stutters on the presenting laptop, set PowerPoint to the
+   high-performance GPU (Windows Settings › System › Display › Graphics).
 8. **Promo clip** (when asked). Real motion needs PowerPoint's own export. On
    Windows the same script makes it: add `-Video <Name>.mp4` to that command
    (1080p, 30 fps, 4 s for slides without their own timing; `-SecondsPerSlide`
@@ -235,6 +259,16 @@ Keep their wording, layout and brand; the deck stays theirs.
 - Depth of field: blurred items stay behind and smaller than the sharp one;
   never blur text or the item the slide is about.
 - Facts: every number is sourced or marked as a demo/placeholder.
+- Design rules from the 9Slide reels [9S105, 9S112, 9S129, 9S136, 9S142,
+  9S187, 9S261]: two font families at most, a clear size step between title and
+  body, body text left-aligned (never justified), line spacing 1.1-1.3 and no
+  more than about 12 words a line; colours from the palette only, no pair
+  without contrast, red kept for danger, gradients between neighbouring hues
+  (not red to blue through grey); text on a photo gets one of a shade, a soft
+  dark fade, a card, a glow or a shadow; a play triangle or arrow inside a
+  circle is nudged toward its point (optical centre); pictures never stretched
+  (`fit: "cover"`); one illustration style per deck; align to a grid and leave
+  space.
 
 ## Rules that keep the motion working
 
@@ -271,9 +305,10 @@ Keep their wording, layout and brand; the deck stays theirs.
   that cut-outs keep, which shows as a box on a beam, card or photo
 - `scripts/macros.py`: photo_strips, wheel, orbit, counter, particles, polaroid,
   split, qr, spotlight, searchlight, branches, tiles, reticle, glitch, echo,
-  gears, tree, marquee, notebook, petals, quarters and path presets (expanded by
-  the builder)
-- `scripts/motion.py`: Morph/transition and animation XML: 32 native effects
+  gears, tree, marquee, notebook, petals, quarters, search, chat, puzzle, bento,
+  bars, orbits, decode, glass, firework and path presets (expanded by the
+  builder)
+- `scripts/motion.py`: Morph/transition and animation XML: 36 native effects
   (entrance, exit, emphasis, motion paths) plus aliases (used by the builder)
 - `scripts/retrofit.py`: adds Morph pairs and staggered entrances to an
   existing .pptx
@@ -284,22 +319,28 @@ Keep their wording, layout and brand; the deck stays theirs.
   full-screen view (click to open, click to close), with optional captions
 - `scripts/art.py`: procedural kits (ink, heritage, editorial, cyber, edu), props,
   camera preview, cut-outs, tone (gray, sepia, duotone, one colour kept) and
-  silhouettes
+  silhouettes; with `scripts/fx.py`: looping GIF overlays, GIFs from frames,
+  seamless patterns and textures, double exposure and mandalas
 - `scripts/brand.py`: brand preset, clean logos and an icon from a logo or colours
 - `scripts/fonts.py`: fetches and installs preset or storyboard fonts
 - `scripts/check_deck.py`: structure, schema, Morph-map audit (also effects
-  waiting behind a video) and render check; writes `morph_map.md` and
-  `manifest.json`
+  waiting behind a video) and end-state render check; writes `morph_map.md`
+  and `manifest.json`
 - `scripts/powerpoint_check.ps1`: Windows + PowerPoint: opens the deck in real
   PowerPoint, compares what loaded with `manifest.json`, exports the MP4 and PDF
 - `scripts/promo_clip.py`: 9:16 promo from a PowerPoint export or from renders
 - `scripts/presets.py`: palettes and fonts per style
-- `references/`: storyboard spec, technique catalogue (248 reference reels),
+- `references/`: storyboard spec, technique catalogue (548 reference reels),
   motion recipes, style presets, art prompts
-- `examples/`: eight working storyboards (ink, cyber, edu, a bilingual showcase,
+- `examples/`: nine working storyboards (ink, cyber, edu, a bilingual showcase,
   `tricks_demo` with the trick-reel techniques, `effects_demo` with the newer
   native effects, `alod_demo` with tiles, reticle, glitch, echo, the sliding
   strip, parting panels, a game-show quiz and a led-wipe ending, and `jr_demo`
   with photo-filled titles, a depth-of-field lineup, gears, a tree, a marquee,
   notebook page turns, a dart pinwheel, a split-icon kit, a triangle mosaic, a
-  fracture reveal and a colour pop); see `examples/README.md`
+  fracture reveal and a colour pop, and `nineslide_demo` with a search-bar
+  opener, a decode title with orbits, a scam chat, a jigsaw process row, a
+  bento grid that reflows, growing bars, a clock and a pendulum lamp, liquid
+  glass, a retro slide with circular badge text, a loading ring over a snow
+  GIF, and a gold-foil thank-you with fireworks and a mandala); see
+  `examples/README.md`

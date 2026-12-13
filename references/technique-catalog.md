@@ -8,7 +8,9 @@ without a login), and the 18 reels of the Alỏd page ("Học làm slide ppt cù
 mình", Dec 2026) [AL1-AL18], four of them step-by-step tutorials [AL11, AL12,
 AL17, AL18], plus 42 more videos of the John Rey Bastida page's feed (Dec 2026,
 what a visitor without a login sees: 49 videos, 7 of them among JR1-JR10)
-[JR11-JR52]. Use it to pick techniques for a storyboard. Each entry says how to
+[JR11-JR52], and the 300 reels of the 9Slide page (a Vietnamese PowerPoint
+design course, Dec 2026, what a visitor without a login sees) [9S1-9S300]. Use
+it to pick techniques for a storyboard. Each entry says how to
 build it here: a **macro** or key (storyboard-spec.md), a **recipe** number
 (motion-recipes.md), or **manual** (plain elements; no helper yet).
 Learn the technique; never copy a reel's template, artwork or wording.
@@ -66,6 +68,21 @@ Learn the technique; never copy a reel's template, artwork or wording.
   built by cutting one shape** (an icon split in four, gears, a triangle mosaic)
   [JR29, JR35, JR51].
 
+- **9Slide: an intro built from plain shapes, then a 40-60 s tutorial.** The
+  most-watched 9Slide reels are 10-15 s openers made only of shapes on one
+  colour, each ending on a logo: a giant paper-cut flower the camera flies
+  through [9S3 1M], a staircase of tiles that floods the slide [9S234 648K], a
+  red sun that shrinks behind the title before a torn band opens [9S2 590K], a
+  glowing ring that collapses into a dot [9S266 332K]. The rest of the feed
+  teaches one trick per reel (a pivot for clock hands, long shadows, text on a
+  circle, a jigsaw from merged shapes, GIF snow), filmed on a monitor in a
+  dark room, and seasonal templates (Tết, 20/11, Mid-Autumn, Halloween,
+  Christmas) reuse the same tricks. Sixteen reels teach design rules
+  (typography, colour, layout, composition, picking photos [9S105, 9S112,
+  9S129, 9S136, 9S187, 9S261]); they are in SKILL.md's QA list. About thirty
+  more are tool and asset tips (stock sites, add-ins, font finders), not
+  techniques.
+
 ## 1. Openings and section changes
 
 | technique | reels | build |
@@ -97,6 +114,17 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Mystery box lifted out, then the slide shatters into the reveal | JR52 | `path` effect up + `fracture` transition, recipe 58 |
 | Animated mascot dancing beside the title (plays in Normal view too) | JR37 | an animated `.gif` as an image (no `blur` on it); the person's own or a generic character |
 | Template tour: hook line, deck shown on a laptop in a dark room, CTA | JR28, JR43, JR49 | promo clip (SKILL.md step 8) |
+| Search-bar intro: the query types itself, a pointer clicks, a glow grows into the result | 9S91, 9S237, 9S173, 9S199 | `search` macro + a `halo` Morph, recipe 61; `nineslide_demo` slides 1-2 |
+| Staircase cover: tiles sweep in diagonally until the slide is one colour, rings turn | 9S234 648K, 9S235 | `tiles` `order "diagonal"` over the slide + `echo` rings, recipe 62 |
+| Glowing ring grows, a dot bounces, the ring collapses to a dot, logo in an orbit | 9S266 332K, 9S276 | glowing `circle` keyframes + `orbits`, recipe 63 |
+| Giant paper-cut flower; the camera flies through its petals to the title | 9S3 1M | three `petals` layers scaled ×5 on the next slide, recipe 64 |
+| Red sun shrinks behind the title; a torn-paper band opens onto the next topic | 9S2 590K | Morph `circle` + two `torn_sheet` props, recipe 65 |
+| White light burst floods the slide (flash cut) | 9S100, 9S200, 9S223 | `circle` with `soft_edge` + `glow` zooming past the edges, recipe 88 |
+| Jagged red, black and white slashes sweep across a sports title | 9S102 | `parallelogram` or jagged `path` shards, recipe 88 |
+| Small icons scattered over the slide gather into the logo | 9S123, 9S257, 9S167, 9S44 | Morph to one point, recipe 84 |
+| Snow, rain, leaves or lightning over a flat scene (transparent GIF) | 9S16, 9S83, 9S160 | `art.py fx`, recipe 77; `nineslide_demo` slide 11 |
+| Goo blobs grow and flood the slide | 9S43 | `path` `preset "blob"` shapes with `zoom`, staggered, then a full `rect` in that colour |
+| Five staff lines wipe in from alternating sides, then regroup into a logo | 9S80 | thin `rect` lines with `wipe`, staggered; Morph into the logo layout |
 
 ## 2. Morph carousels and dials (one object turns, the content changes)
 
@@ -132,6 +160,10 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Quatrefoil of teardrop petals with a circle photo in front, turning per slide | JR50 | `petals` `shape "teardrop"` + a `mask circle` image, recipe 55 |
 | Compass needle turning to point at the active card | JR41 | a slim shape, only `rotation` changes, recipe 55 |
 | Depth lineup: active person big and sharp, the rest small and blurred, dark floor, tint per person | JR16, JR48 | image `blur`, recipe 50; `jr_demo` slides 2-4 |
+| Bento grid of rounded cards that reshuffles; the active card grows into the hero spot | 9S88, 9S251, 9S264, 9S228 | `bento` macro, recipe 68; `nineslide_demo` slides 5-6 |
+| One screen turns laptop → phone → tablet with its content | 9S12 | recipe 90 |
+| Title words swap letter by letter (TRÍ TUỆ NHÂN TẠO → ROBOT), anagram thank-you | 9S10, 9S232, 9S104 | Morph `option "byChar"`, recipe 83 |
+| Clock whose hands turn about the centre; Morph to a new time | 9S4, 9S131, 9S150 | `pivot`, recipe 60; `nineslide_demo` slide 8 |
 
 ## 3. Photo masks and windows (one photo, many shapes)
 
@@ -158,6 +190,12 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Triangle mosaic forming a big chevron, photo through every triangle | JR29 | `tiles` `shape "triangle"`, `region "chevron"`, recipe 57; `jr_demo` slide 13 |
 | Torn-edge photo panel beside the title | JR13 | photo + a `path` preset `torn_right` in the slide colour over its edge |
 | Colour pop: active photo in colour, the others grayscale and smaller | JR45 | image `grayscale`, recipe 59; `jr_demo` slides 16-17 |
+| Jigsaw pieces with tabs: a process row, a photo puzzle, pieces removed click by click to reveal a picture | 9S48, 9S274, 9S58 | `puzzle` macro (`src`, `mode "cover"`), recipe 67; `nineslide_demo` slide 4 |
+| Heart (or any outline) of small tiles over a picture, cleared at random click by click | 9S58 | `tiles` `region "heart"`, `mode "out"`, `per_click`, recipe 67 |
+| Hexagon cut into six triangles, a photo through each | 9S148 | `tiles` `shape "triangle"`, `region "hexagon"`, `cols` 2, `src` |
+| Shapes sharing one photo (shards, cells, pieces) | 9S191, 9S148 | `photo` {`src`, `window`} on shapes and paths |
+| Double exposure: a portrait filled with a forest | 9S244 | `art.py double`, recipe 78 |
+| Organic rounded photo frames (Edit Points) | 9S38, 9S164 | image `mask` or a `path` `preset "blob"` with `photo` |
 
 ## 4. Kinetic typography
 
@@ -176,6 +214,12 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Concentric hearts or rings beating behind a line of lyrics | AL16 | `echo` macro, recipe 47 |
 | Typewriter text with flowers blooming one by one and hearts drifting up | AL4 | `typewriter`; flowers `zoom`/`grow_turn` staggered; `particles` with negative `fall` dy |
 | Huge word filled with a painting or photo (Merge Shapes in the reels) | JR12, JR15, JR29, JR34 | text `text_image`, recipe 49 |
+| Scrambled letters decode into the name | 9S171 | `decode` macro, recipe 71; `nineslide_demo` slide 2 |
+| Text round a circle badge, turning slowly | 9S28, 9S70, 9S271 | `text_warp "circle"` + `spin`, recipe 73; `nineslide_demo` slide 10 |
+| Long diagonal shadow behind a title or icon | 9S111, 9S288 | `long_shadow`, recipe 74 |
+| Gold-foil or patterned letters (Text Fill › Picture, tiled) | 9S163, 9S287, 9S158 | `text_texture` + `art.py texture` / `pattern`, recipe 76; `nineslide_demo` slide 12 |
+| Typing inside a chat window, bubbles pop in | 9S255, 9S65, 9S197 | `chat` macro, recipe 66; `nineslide_demo` slide 3 |
+| Gen-Z sticker typography: words in pills, doodles, emoji and hand stickers | 9S20, 9S29, 9S92, 9S243, 9S7 | `pill` shapes with text, `sketch` doodles; emoji typed as text (Win + . on Windows) |
 
 ## 5. Depth and 3-D
 
@@ -193,6 +237,8 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Faint line-art copy of the subject, large, behind the coloured one | AL4 | line-art PNG at `opacity` 0.15-0.25 |
 | Rack focus: giant blurred copies of the subject in the corners, a small sharp one by the title | JR14 | image `blur`, recipe 50 |
 | Statue breaking out of a thin ring on a radial-gradient vignette | JR39 | recipe 22 + a `gradient` backdrop |
+| A snake weaves over some letters and under others | 9S272 | recipe 87 |
+| Neumorphic shapes: same colour, light shadow top-left, dark shadow bottom-right | 9S24, 9S194 | two stacked copies with opposite `shadow`s (as #138) |
 
 ## 6. Infographics that look designed
 
@@ -220,6 +266,14 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | 3-D cylinder podiums of different heights with icons on top | JR43 | `can` shapes with a `gradient`, `float_up` staggered; only real values |
 | Portrait circles with gradient rings | JR47 | `mask circle` image + a `circle` behind it with `line_gradient` |
 | Wave divider between a dark and a light half that flows between slides | JR46 | `path` preset `wave_top`, change `phase` on the next slide (Morph) |
+| Capsule bars growing to their values, value labels, a gradient | 9S67, 9S285, 9S198 | `bars` macro, recipe 69; `nineslide_demo` slide 7 |
+| Concentric orbits, each ring turning at its own speed, dots travelling | 9S94, 9S184 | `orbits` macro, recipe 70 |
+| Frosted glass cards over colour blobs (Liquid Glass), mesh gradient | 9S26, 9S118, 9S1 | `glass` macro + `soft_edge` blobs, recipe 72; `nineslide_demo` slide 9 |
+| A route draws itself along a map, a pin drops, a ring pulses | 9S215 | recipe 86 |
+| Loading ring drawn clockwise round a countdown | 9S242 | `wheel` entrance (`spokes` 1), recipe 81 |
+| Loading bar that stretches out | 9S245, 9S213 | `stretch` entrance, recipe 81; `nineslide_demo` slide 11 |
+| Pendulum lamp or a sign swinging from a hook; limbs turning at a joint | 9S41, 9S22, 9S53 | `pivot` + `pendulum`, recipe 60 |
+| Icons, cupcakes or a robot hovering up and down | 9S11, 9S35 | `hover` loop, recipe 82 |
 
 ## 7. Collage and editorial texture
 
@@ -234,6 +288,14 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Neon city / red alert palette for security | #87, #67 | `cyber` preset or a brand with `danger` red |
 | Archive photo in black and white with one colour kept, flag-colour bands, film streaks | AL8 | `art.py tone`, recipe 42 |
 | Brick wall, coloured light and caution tape for a lineup | AL10 | photo bg + `tint` + `hazard_tape` prop, recipe 39 |
+| Vintage / retro: navy, brick red, mustard, olive on cream paper, slab titles with offset shadows | 9S69, 9S120, 9S137, 9S288, 9S115 | `retro` preset + paper `texture` + `long_shadow`, recipe 74; `nineslide_demo` slide 10 |
+| Apple-keynote look: black, one line of big type, a vivid gradient ring with glow | 9S278 | `keynote` preset, recipe 91 |
+| Sketched, hand-drawn outlines on shapes (doodle look) | 9S154, 9S217, 9S283 | `sketch`, recipe 75 |
+| Memphis, dot or halftone patterns tiled into shapes and letters | 9S158, 9S206 | `art.py pattern` + `texture`, recipe 76 |
+| Mandala ornament turning slowly behind a title | 9S212 | `art.py mandala` + `spin`, recipe 79 |
+| Sunburst rays turning behind a badge | 9S66, 9S120, 9S256 | `path` `preset "sunburst"` + `spin`, recipe 79 |
+| Four-point star sparkles twinkling round a title | 9S192, 9S199, 9S70 | `star4` + `twinkle`, recipe 80 |
+| Oriental clouds from stacked pills | 9S110, 9S175 | recipe 89 |
 
 ## 8. Structure, navigation and endings
 
@@ -253,6 +315,11 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Endless row of cards or logos sliding by (duplicated set, seamless loop) | JR40 | `marquee` macro, recipe 54; `jr_demo` slide 7 |
 | Spiral notebook spreads that turn like pages | JR19 | `notebook` macro + `page_curl` transition, recipe 51; `jr_demo` slides 8-9 |
 | "Exciting" transitions: page curl, fracture, crush, peel off, curtains | JR19, JR52 | `page_curl`, `fracture`, `crush`, `peel_off`, `curtains`, ... (storyboard-spec.md, Transitions) |
+| Fireworks for Tết or a closing: bursts of rays grow and fade, staggered | 9S292 | `firework` macro, recipe 80; `nineslide_demo` slide 12 |
+| Logo or watermark on the slide master, so it cannot be clicked or deleted | 9S139 | deck `master`, recipe 92 |
+| Theme fonts, so text added later is not Calibri | 9S152 | automatic (the builder writes the theme fonts) |
+| A talking, waving or exercising character (pose-to-pose GIF) | 9S34, 9S247 | `art.py gif`, recipe 77 |
+| Countdown in big two-tone offset digits on a halftone band | 9S206, 9S273 | `counter` (two copies offset 8-12 px in two colours) + `texture` halftone |
 
 ## Not reproducible from here (say so if asked)
 
@@ -278,3 +345,25 @@ Learn the technique; never copy a reel's template, artwork or wording.
   true merged shape describe the PowerPoint steps.
 - A whole website made in PowerPoint [TL1]: out of scope; a clickable menu
   (recipe 9) covers the navigation idea.
+- Office 3D models (Insert › 3D Models › Stock 3D Models) with the Turntable,
+  Swing or Jump animations: a turning Earth, falling 3D leaves or coins, a
+  pumpkin, balloon letters [9S15, 9S19, 9S39, 9S40, 9S68, 9S86, 9S133, 9S146,
+  9S253, 9S293]. The builder cannot place .glb models; describe the steps, or
+  substitute a turntable GIF (`art.py gif` from rendered frames) or a short
+  looping clip, and `art.py fx --kind leaves` / `coins` for the falling ones.
+- Ink Replay, handwriting that writes itself (Draw › pen, then Animations ›
+  Replay) [9S14, 9S130]: describe the steps; recipe 85 draws line art stroke by
+  stroke instead.
+- Music that plays across slides (Insert › Audio › Audio on My PC, then
+  Playback › Play in Background) [9S103]: describe the steps; music is the
+  person's own or licensed.
+- Slide Zoom albums [9S196] and Designer layouts [9S241]: PowerPoint features
+  to describe, not build.
+- A native PowerPoint chart animated By Category [9S198]: `bars` draws the same
+  look in shapes; for an editable chart, describe Insert › Chart and Wipe ›
+  Effect Options › By Category.
+- Merge Shapes › Fragment shatter of a photo [9S191]: approximate with
+  `path` shards that share one `photo` window and fly apart.
+- Real brands, singers and athletes in 9Slide reels (logo drawing, MV and
+  sports intros) [9S47, 9S73, 9S79, 9S98, 9S149, 9S171, 9S172, 9S176, 9S190,
+  9S258, 9S280, 9S281]: never reproduce; keep only the generic move.

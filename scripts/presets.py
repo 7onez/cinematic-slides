@@ -45,6 +45,11 @@ FONT_FILES = {
     "Patrick Hand": ("patrickhand", {"regular": "PatrickHand-Regular.ttf"}),
     "Pinyon Script": ("pinyonscript", {"regular": "PinyonScript-Regular.ttf"}),
     "Itim": ("itim", {"regular": "Itim-Regular.ttf"}),
+    # retro / vintage (9Slide reels, Dec 2026): checked for ệỗữẫằĐƯơ
+    "Alfa Slab One": ("alfaslabone", {"regular": "AlfaSlabOne-Regular.ttf"}),
+    "Chonburi": ("chonburi", {"regular": "Chonburi-Regular.ttf"}),
+    "Bungee": ("bungee", {"regular": "Bungee-Regular.ttf"}),
+    "Pattaya": ("pattaya", {"regular": "Pattaya-Regular.ttf"}),
 }
 
 PRESETS = {
@@ -98,6 +103,29 @@ PRESETS = {
             "good": "2FB36B", "bad": "E5484D",
         },
         "background": "cream",
+    },
+    # Retro / vintage poster look: cream paper, navy, brick red, mustard, olive (9Slide #69 #120 #288)
+    "retro": {
+        "fonts": {"display": "Alfa Slab One", "heading": "Chonburi", "body": "Taviraj", "label": "Bungee"},
+        "colors": {
+            "cream": "F2E6CC", "paper": "E8D7B4", "navy": "1F2F4A", "red": "C4452E", "mustard": "E3A531",
+            "olive": "6B7A45", "teal": "2F7F7A", "brown": "5A3A22", "text": "2B2118", "muted": "6E5C45",
+            "accent": "C4452E", "accent2": "E3A531", "card": "FBF3E2", "line": "C9B48C", "on_accent": "FFF6E5",
+            "shadow": "1F2F4A",
+        },
+        "background": "cream",
+    },
+    # Keynote look: near-black stage, vivid gradients, clean sans (9Slide #278, Liquid Glass #26 #118)
+    "keynote": {
+        "fonts": {"display": "Be Vietnam Pro", "heading": "Be Vietnam Pro", "body": "Be Vietnam Pro",
+                  "label": "Be Vietnam Pro"},
+        "colors": {
+            "bg": "0A0A0C", "bg2": "16161A", "card": "1C1C1E", "line": "2C2C30", "text": "F5F5F7",
+            "muted": "8E8E93", "pink": "FF375F", "purple": "BF5AF2", "blue": "0A84FF", "teal": "40C8E0",
+            "orange": "FF9F0A", "green": "30D158", "accent": "0A84FF", "accent2": "BF5AF2", "on_accent": "FFFFFF",
+            "glass": "FFFFFF",
+        },
+        "background": "bg",
     },
 }
 

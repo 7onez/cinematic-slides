@@ -24,6 +24,16 @@ Cut-outs for AI-generated or supplied images:
     python art.py cutout in.png out.png --mode chroma --key 00ff00
     add --trim to crop to the visible pixels, --max 2400 to cap the long side.
 
+9Slide additions (fx.py): animated GIF overlays, patterns, textures, frames -> GIF,
+double exposure, ornament rings:
+    python art.py fx --kind snow --out art/snow.gif      # rain leaves petals confetti hearts sparkle
+                                                         # coins fireworks lightning bubbles
+    python art.py pattern --kind memphis --out art/memphis.png
+    python art.py texture --kind gold --out art/gold.jpg
+    python art.py gif f1.png f2.png f3.png --out flip.gif --fps 8 [--pingpong]
+    python art.py double cutout.png forest.jpg --out double.png
+    python art.py mandala --out art/mandala.png --color C8922E
+
 Tone and silhouettes:
     python art.py tone in.jpg out.png --mode gray|sepia|duotone|keep
         [--dark 1A1206 --light F2D24B] [--keep-hue 0 --hue-width 22] [--contrast 1.2 --grain 0.04]
@@ -1052,7 +1062,11 @@ def main():
     si.add_argument("dst")
     si.add_argument("--color", default="FFFFFF")
     si.add_argument("--glow", type=int, default=0, help="halo px (canvas grows by this on every side)")
+    import fx                                   # overlays, patterns, textures, gif, double, mandala
+    fx.add_cli(sub)
     a = ap.parse_args()
+    if fx.run_cli(a):
+        return
     if a.cmd == "tone":
         tone(a.src, a.dst, a.mode, a.dark.lstrip("#"), a.light.lstrip("#"), a.keep_hue, a.hue_width,
              contrast=a.contrast, grain=a.grain)

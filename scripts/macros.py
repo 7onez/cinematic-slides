@@ -50,8 +50,20 @@ generated names (listed per macro).
                 names: NAME_1 .. NAME_n
   quarters      an icon split into four pieces with a badge between them
                 names: NAME_1 .. NAME_4, NAME_t1 .. NAME_t4, NAME_badge
+  chat          message bubbles that play one by one, typing pill first (9Slide)
+  puzzle        jigsaw pieces with tabs that interlock; photo through them; cover game
+  bento         bento grid of rounded cards; `active` grows into the hero spot (Morph)
+  bars          bar chart of capsules/blocks growing from the baseline, value labels
+  firework      bursts of rays (one path each) that grow and fade, staggered
+  orbits        rings round a hub, each a spinning group carrying dots or icons
+  decode        scrambled characters that resolve into the title
+  glass         frosted glass card: blurred crop of the picture behind + translucent rim
+  search        search-bar opener: pill, magnifier, typed query, pointer click
   path presets  {"type": "path", "preset": "wave_top" | "wave_band" | "torn_right"
-                | "blob" | "swoosh" | "ribbon"} becomes a path with generated points
+                | "blob" | "swoosh" | "ribbon" | "sunburst"} becomes a path with generated points
+                (sunburst: `rays`, `ray_width` 0-1, `cx`/`cy`, `phase`)
+  tile regions  `region` on tiles: "chevron", "arrow", "diamond", "triangle", "hexagon",
+                "heart", "circle" or a list of [x, y] points
 """
 import hashlib
 import math
@@ -209,6 +221,66 @@ def orbit(el, ctx):
                     "align": "center", "valign": "top", "font": el.get("font", "heading"), "inset": 0,
                     "line_spacing": 0.95, "check_fit": False})
     return out, []
+
+
+def _family_of(ctx, font):
+    return ctx["family"](font) if font in ("display", "heading", "body", "label", "mono") else font
+
+
+def _shrink(ctx, text, font, size, width, bold=False, words=False):
+    """Largest size <= `size` at which every line (or, with words=True, every word) of `text`
+    fits `width` design px. The builder measures the same way (1 pt = 2 px)."""
+    path = ctx["font_path"](_family_of(ctx, font), bold, False)
+    if not path or not text:
+        return size
+    parts = text.replace("\n", " ").split() if words else text.split("\n")
+    f = ImageFont.truetype(path, 100)
+    widest = max(f.getlength(p) for p in parts) / 100.0 * 2      # px per pt of size
+    if widest * size <= width:
+        return size
+    return max(8, math.floor(width / widest * 2) / 2.0)
+
+
+def _balance(ctx, text, font, size, width, bold=False, shrink=0.88):
+    """(text, size) for a title that must not end on a one-word line. Moves a line break
+    so that no line is a single word ("Việc nhẹ lương / cao" -> "Việc nhẹ / lương cao") while
+    every line keeps at least two words; when that is impossible ("Mua bán / online"), shrinks
+    the size (down to `shrink` x) if that puts the paragraph on one line, and otherwise leaves it
+    for the builder's one-word-line warning (reword it). Lines are wrapped the
+    way the builder measures them; text that already reads well comes back unchanged."""
+    path = ctx["font_path"](_family_of(ctx, font), bold, False)
+    if not path or not text:
+        return text, size
+
+    def wrap(para, sz):
+        f = ImageFont.truetype(path, max(1, int(round(sz * 2))))
+        lines = []
+        for w in para.split():
+            if lines and f.getlength(lines[-1] + " " + w) <= width:
+                lines[-1] += " " + w
+            else:
+                lines.append(w)
+        return lines, f
+
+    out, best = [], size
+    for para in text.split("\n"):
+        lines, f = wrap(para, size)
+        if len(para.split()) < 3 or len(lines) < 2 or len(lines[-1].split()) > 1:
+            out.append(para)
+            continue
+        if len(lines[-2].split()) >= 3:
+            head, moved = lines[-2].rsplit(" ", 1)
+            if f.getlength(moved + " " + lines[-1]) <= width:
+                lines[-2], lines[-1] = head, moved + " " + lines[-1]
+                out.append("\n".join(lines))
+                continue
+        sz = size
+        while sz > size * shrink and len(wrap(para, sz)[0]) > 1:
+            sz -= 0.5
+        if len(wrap(para, sz)[0]) == 1:
+            best = min(best, sz)
+        out.append(para)
+    return "\n".join(out), best
 
 
 def _digit_strip(ctx, chars, family, bold, px, color):
@@ -614,7 +686,20 @@ REGIONS = {   # outlines in fractions of the area
     "arrow": [(0, 0.28), (0.6, 0.28), (0.6, 0), (1, 0.5), (0.6, 1), (0.6, 0.72), (0, 0.72)],
     "diamond": [(0.5, 0), (1, 0.5), (0.5, 1), (0, 0.5)],
     "triangle": [(0.5, 0), (1, 1), (0, 1)],
+    "hexagon": [(0.25, 0), (0.75, 0), (1, 0.5), (0.75, 1), (0.25, 1), (0, 0.5)],
 }
+
+
+def _heart_outline(n=60):
+    pts = []
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        pts.append((16 * math.sin(t) ** 3, -(13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))))
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return [((px - min(xs)) / (max(xs) - min(xs)), (py - min(ys)) / (max(ys) - min(ys))) for px, py in pts]
+
+
+REGIONS["heart"] = _heart_outline()
 
 
 def _region(spec, x, y, w, h):
@@ -670,12 +755,14 @@ def tiles(el, ctx):
         band = int(el.get("band", 6))
         band += band % 2
     poly = None if band else _region(el.get("region"), x, y, w, h)
+    # `flip` swaps which triangles point up; a hexagon of six triangles needs the swap
+    flip = int(el.get("flip", 1 if el.get("region") == "hexagon" else 0))
     cells = []
     for r in range(rows):
         for c in range(cols * 2 + 1 if tri else cols):
             if tri:
                 bx0, by0 = x + (c - 1) * size / 2, y + r * th
-                up = (c + r) % 2 == 0
+                up = (c + r + flip) % 2 == 0
                 ccx, ccy = bx0 + size / 2, by0 + th * (2 / 3.0 if up else 1 / 3.0)
             else:
                 ccx, ccy = x + (c + 0.5) * size, y + (r + 0.5) * size
@@ -695,7 +782,7 @@ def tiles(el, ctx):
     for i, (k, r, c) in enumerate(cells):
         nm = "%s_%d" % (name, i + 1)
         if tri:
-            up = (c + r) % 2 == 0
+            up = (c + r + flip) % 2 == 0
             g = gap * 0.85
             bx, by, bw, bh = x + (c - 1) * size / 2 + g, y + r * th + g * 0.6, size - 2 * g, th - 1.4 * g
             if gap == 0:
@@ -765,6 +852,14 @@ def tiles(el, ctx):
     if mode == "inout":
         for a in t_out:
             a["delay"] = round(a["delay"] + el.get("delay", 0), 3)
+    if mode == "out" and el.get("per_click"):
+        # a guessing game: the slide arrives covered, each click clears `per_click` tiles
+        # (in play order: set order "random" for a scatter), the presenter stops when someone guesses
+        per = max(1, int(el["per_click"]))
+        t_out = []
+        for i, (nm, k) in enumerate(names):
+            t_out.append({"target": nm, "effect": out_eff, "duration": dur, "_append": True,
+                          "start": "click" if i % per == 0 else "with", "delay": 0})
     anims = t_in + t_out
     return out, anims
 
@@ -1314,6 +1409,569 @@ FUNCS.update({"gears": gears, "tree": tree, "marquee": marquee, "notebook": note
 MACROS |= {"gears", "tree", "marquee", "notebook", "petals", "quarters"}
 
 
+
+# --------------------------------------------------------------------------
+# macros learned from the 9Slide reels (Dec 2026)
+# --------------------------------------------------------------------------
+TEXT_KEYS = ("text", "paragraphs", "font", "size", "bold", "italic", "color", "align", "valign", "inset",
+             "line_spacing", "tracking", "caps", "text_gradient", "text_shadow", "glow", "text_glow",
+             "text_outline", "accent_color", "check_fit", "orphans")
+
+
+def _est_lines(text, size_pt, width_px):
+    """Rough line count for a bubble or a card (Vietnamese averages ~1.1 x size pt px per char)."""
+    lines = 0
+    for para in str(text).split("\n"):
+        lines += max(1, int(math.ceil(len(para) * 1.1 * size_pt / max(40.0, width_px))))
+    return lines
+
+
+def chat(el, ctx):
+    """A chat conversation that plays message by message (an AI assistant, a scam chat on a
+    messaging app, a customer support thread): their bubbles on the left with an avatar dot, yours
+    on the right in the accent colour, a typing pill before each of theirs.
+    messages: [{"from": "them"|"me", "text": "..."}]
+    names: NAME_1 .. NAME_n (bubbles), NAME_t1 .. (typing pills), NAME_av (avatar), NAME_head (header)"""
+    name = el["name"]
+    x0, y0, aw, ah = [float(v) for v in el.get("area", [560, 140, 800, 820])]
+    size = float(el.get("size", 22))
+    gap = float(el.get("gap", 22))
+    pad = float(el.get("pad", 22))
+    maxw = float(el.get("bubble_width", 0.72)) * aw
+    av = float(el.get("avatar_size", 64)) if el.get("avatar", True) else 0
+    step = float(el.get("step", 0.9))
+    out, anims = [], []
+    y = y0
+    head = el.get("header")
+    if head:
+        hh = 96
+        out.append({"type": "shape", "shape": "round", "radius": 0.25, "name": name + "_head",
+                    "box": [x0, y, aw, hh], "fill": el.get("header_fill", "$card"),
+                    "text": head if isinstance(head, str) else head.get("title", ""), "size": size + 2,
+                    "bold": True, "font": el.get("font", "body"), "color": el.get("them_color", "$text"),
+                    "align": "left", "valign": "middle", "inset": 28 + av, "check_fit": False})
+        if av:
+            out.append({"type": "shape", "shape": "circle", "name": name + "_av",
+                        "box": [x0 + 18, y + (hh - av) / 2, av, av], "fill": el.get("avatar_fill", "$accent"),
+                        "text": el.get("avatar_text", "?"), "size": av / 2.6, "bold": True,
+                        "color": el.get("avatar_color", "$on_accent"), "align": "center", "valign": "middle",
+                        "inset": 0, "check_fit": False})
+        y += hh + gap
+    first = True
+    for i, msg in enumerate(el["messages"]):
+        me = msg.get("from", "them") == "me"
+        txt = msg.get("text", "")
+        tw = min(maxw, len(max(txt.split("\n"), key=len)) * 1.1 * size + 2 * pad + 4)
+        tw = max(tw, 120)
+        lines = _est_lines(txt, size, tw - 2 * pad)
+        bh = lines * size * 2.4 + 2 * pad - size * 0.4
+        bx = x0 + aw - tw if me else x0
+        nm = "%s_%d" % (name, i + 1)
+        tail = el.get("tail", True)
+        e = {"type": "shape", "shape": "callout" if tail else "round", "name": nm, "box": [bx, y, tw, bh],
+             "fill": msg.get("fill", el.get("me_fill" if me else "them_fill", "$accent" if me else "$card")),
+             "text": txt, "size": size, "font": el.get("font", "body"),
+             "color": msg.get("color", el.get("me_color" if me else "them_color",
+                                               "$on_accent" if me else "$text")),
+             "align": "left", "valign": "middle", "inset": pad, "check_fit": False}
+        if tail:
+            e["adj"] = [(38000 if me else -38000), 62000, 30000]
+        else:
+            e["radius"] = 0.3
+        out.append(_copy_style(el, e, ("shadow", "line", "line_width")))
+        if el.get("animate", True):
+            if not me and el.get("typing", True):
+                tn = "%s_t%d" % (name, i + 1)
+                out.append({"type": "shape", "shape": "pill", "name": tn, "box": [x0, y, 120, 64],
+                            "fill": el.get("them_fill", "$card"), "text": "• • •", "size": size,
+                            "bold": True, "color": "$muted", "align": "center", "valign": "middle",
+                            "inset": 0, "check_fit": False})
+                anims.append({"target": tn, "effect": "zoom", "duration": 0.25,
+                              "start": el.get("start", "after") if first else "after",
+                              "delay": 0 if first else round(step * 0.4, 2)})
+                anims.append({"target": tn, "effect": "blink", "duration": 0.5, "start": "after", "repeat": 2})
+                anims.append({"target": tn, "effect": "fade_out", "duration": 0.15, "start": "after"})
+                anims.append({"target": nm, "effect": "zoom", "duration": 0.3, "start": "with"})
+            else:
+                anims.append({"target": nm, "effect": "zoom", "duration": 0.3,
+                              "start": el.get("start", "after") if first else "after",
+                              "delay": 0 if first else round(step * 0.6, 2)})
+            first = False
+        y += bh + gap
+    if y > y0 + ah + 1:
+        print("  note: chat %s runs %d px below its area; fewer or shorter messages" % (name, y - y0 - ah))
+    for a in anims:
+        a["_append"] = True
+    return out, anims
+
+
+def _knob(p0, p1, nrm, sg, tab, s):
+    """Jigsaw edge from p0 to p1: flat when sg == 0, else a knob of height tab*s out (+1) or in (-1)."""
+    if not sg:
+        return [["L", p1[0], p1[1]]]
+    def P(u, v):
+        return (p0[0] + (p1[0] - p0[0]) * u + nrm[0] * v * s * sg * tab,
+                p0[1] + (p1[1] - p0[1]) * u + nrm[1] * v * s * sg * tab)
+    a, b1, b2, c, d1, d2, e = P(0.37, 0), P(0.40, 0.25), P(0.28, 1.0), P(0.5, 1.0), P(0.72, 1.0), P(0.60, 0.25), P(0.63, 0)
+    return [["L", a[0], a[1]], ["C", b1[0], b1[1], b2[0], b2[1], c[0], c[1]],
+            ["C", d1[0], d1[1], d2[0], d2[1], e[0], e[1]], ["L", p1[0], p1[1]]]
+
+
+def puzzle(el, ctx):
+    """Jigsaw pieces with tabs and blanks that interlock: a timeline or process row (rows 1), a grid
+    for a photo that assembles, or a cover over a hidden photo for a picture-guessing game
+    (`mode: "cover"`: each click removes `per_click` random pieces).
+    names: NAME_1 .. NAME_n (reading order)"""
+    name = el["name"]
+    x0, y0, aw, ah = [float(v) for v in el.get("area", [260, 340, 1400, 400])]
+    cols = int(el.get("cols", 4))
+    rows = int(el.get("rows", 1))
+    s = min(aw / cols, ah / rows)
+    ox, oy = x0 + (aw - s * cols) / 2, y0 + (ah - s * rows) / 2
+    tab = float(el.get("tab", 0.22))
+    gap = float(el.get("gap", 0))
+    rnd = random.Random(el.get("seed", 7))
+    hs = [[rnd.choice((1, -1)) for _ in range(cols)] for _ in range(rows - 1)]      # below row r
+    vs = [[rnd.choice((1, -1)) for _ in range(cols - 1)] for _ in range(rows)]      # right of col c
+    fills = el.get("fills") or _palette(ctx)
+    texts = el.get("texts") or []
+    t = tab * s
+    out, anims, names = [], [], []
+    mode = el.get("mode", "build")
+    k = 0
+    for r in range(rows):
+        for c in range(cols):
+            k += 1
+            top = 0 if r == 0 else -hs[r - 1][c]
+            bottom = 0 if r == rows - 1 else hs[r][c]
+            left = 0 if c == 0 else -vs[r][c - 1]
+            right = 0 if c == cols - 1 else vs[r][c]
+            g = gap / 2.0
+            TL, TR, BR, BL = (t + g, t + g), (t + s - g, t + g), (t + s - g, t + s - g), (t + g, t + s - g)
+            cmds = [["M", TL[0], TL[1]]]
+            cmds += _knob(TL, TR, (0, -1), top, tab, s)
+            cmds += _knob(TR, BR, (1, 0), right, tab, s)
+            cmds += _knob(BR, BL, (0, 1), bottom, tab, s)
+            cmds += _knob(BL, TL, (-1, 0), left, tab, s)
+            cmds.append(["Z"])
+            nm = "%s_%d" % (name, k)
+            box = [ox + c * s - t, oy + r * s - t, s + 2 * t, s + 2 * t]
+            e = {"type": "path", "name": nm, "box": box, "commands": cmds}
+            if el.get("src"):
+                e["photo"] = {"src": el["src"], "window": el.get("window", [ox, oy, s * cols, s * rows])}
+            else:
+                e["fill"] = fills[(k - 1) % len(fills)]
+            if k - 1 < len(texts) and texts[k - 1]:
+                e.update({"text": texts[k - 1], "size": el.get("text_size", round(s / 7)),
+                          "font": el.get("font", "display"), "bold": True,
+                          "color": el.get("text_color", _ink_on(ctx, e.get("fill", "$accent"))),
+                          "align": "center", "valign": "middle", "inset": t + 10, "check_fit": False})
+            out.append(_copy_style(el, e, ("line", "line_width", "shadow", "glow", "sketch", "texture")))
+            names.append(nm)
+    if mode == "build" and el.get("animate", True):
+        sides = ("down", "up", "left", "right")
+        for i, nm in enumerate(names):
+            anims.append({"target": nm, "effect": "fly_in", "direction": sides[i % 4] if rows > 1 else "down",
+                          "duration": 0.55, "start": el.get("start", "after") if i == 0 else "with",
+                          "delay": round(i * float(el.get("stagger", 0.22)), 2), "_append": True})
+    elif mode == "cover":
+        order = names[:]
+        rnd.shuffle(order)
+        per = max(1, int(el.get("per_click", 2)))
+        for i, nm in enumerate(order):
+            anims.append({"target": nm, "effect": el.get("exit", "zoom_out"), "duration": 0.35,
+                          "start": "click" if i % per == 0 else "with", "_append": True})
+    return out, anims
+
+
+BENTO_LAYOUTS = ("hero_left", "hero_right", "hero_top", "grid")
+
+
+def _bento_spans(n, cols, rows, layout, active):
+    grid = [[None] * cols for _ in range(rows)]
+    spans = [None] * n
+    order = list(range(n))
+    if layout != "grid" and n:
+        a = active % n
+        hw, hh = (2, 2) if rows >= 2 else (2, 1)
+        if layout == "hero_top":
+            hw, hh = min(cols, 2 if cols < 4 else cols // 2 + 1), 1 if rows < 3 else 2
+        hc = 0 if layout in ("hero_left", "hero_top") else cols - hw
+        spans[a] = [hc, 0, hw, hh]
+        for rr in range(hh):
+            for cc in range(hw):
+                grid[rr][hc + cc] = a
+        order.remove(a)
+    free = [(r, c) for r in range(rows) for c in range(cols) if grid[r][c] is None]
+    left_items = len(order)
+    i = 0
+    while order and i < len(free):
+        r, c = free[i]
+        if grid[r][c] is not None:
+            i += 1
+            continue
+        it = order.pop(0)
+        w = 1
+        remaining_cells = sum(1 for (rr, cc) in free[i:] if grid[rr][cc] is None)
+        if remaining_cells - 1 > len(order) and c + 1 < cols and grid[r][c + 1] is None:
+            w = 2
+        for cc in range(w):
+            grid[r][c + cc] = it
+        spans[it] = [c, r, w, 1]
+        i += 1
+    for k in range(n):
+        if spans[k] is None:
+            spans[k] = [0, 0, 1, 1]
+    return spans
+
+
+def bento(el, ctx):
+    """Bento grid: rounded cards of different sizes in one tidy grid (Apple-style overview, a team,
+    product features, a sports recap). Keep `name` and change `active` (or `layout`) on the next
+    slide: Morph reflows the grid and the active card grows into the hero spot.
+    items: [{"title", "text", "fill", "src", "color"}]   names: NAME_1 .. NAME_n"""
+    name = el["name"]
+    x0, y0, aw, ah = [float(v) for v in el.get("area", [128, 160, 1664, 800])]
+    cols, rows = int(el.get("cols", 4)), int(el.get("rows", 3))
+    gap = float(el.get("gap", 24))
+    items = el["items"]
+    spans = el.get("spans") or _bento_spans(len(items), cols, rows, el.get("layout", "hero_left"),
+                                            int(el.get("active", 0)))
+    cw, ch = (aw - gap * (cols - 1)) / cols, (ah - gap * (rows - 1)) / rows
+    fills = el.get("fills") or ["$card"]
+    out = []
+    for i, (it, sp) in enumerate(zip(items, spans)):
+        c, r, w, h = sp
+        box = [x0 + c * (cw + gap), y0 + r * (ch + gap), w * cw + (w - 1) * gap, h * ch + (h - 1) * gap]
+        nm = "%s_%d" % (name, i + 1)
+        rad = float(el.get("radius", 0.1))
+        if it.get("src"):
+            e = {"type": "image", "src": it["src"], "box": box, "fit": "cover", "mask": "round",
+                 "adj": [int(rad * 100000)]}
+        else:
+            hero = w * h >= 4 or (w >= 2 and h >= 2)
+            tw = box[2] - 2 * (28 + min(box[2], box[3]) * rad * 0.29289)    # the builder's text width
+            paras = []
+            if it.get("title"):
+                ts = it.get("title_size", 40 if hero else 26)
+                tf = el.get("title_font", "heading")
+                tt, ts = _balance(ctx, it["title"], tf, ts, tw, True)
+                paras.append({"text": tt, "size": ts,
+                              "bold": True, "font": tf})
+            if it.get("text"):
+                xs = it.get("text_size", 22 if hero else 17)
+                xt, xs = _balance(ctx, it["text"], el.get("font", "body"), xs, tw)
+                paras.append({"text": xt, "size": xs})
+            e = {"type": "shape", "shape": "round", "radius": rad, "box": box,
+                 "fill": it.get("fill", fills[i % len(fills)]), "paragraphs": paras or [{"text": ""}],
+                 "color": it.get("color", el.get("color", _ink_on(ctx, it.get("fill", fills[i % len(fills)])))),
+                 "align": el.get("align", "left"), "valign": it.get("valign", "bottom"), "inset": 28,
+                 "font": el.get("font", "body")}
+        e["name"] = nm
+        out.append(_copy_style(el, e, ("shadow", "line", "line_width", "glow", "sketch")))
+    return out, []
+
+
+def bars(el, ctx):
+    """Bar chart made of shapes (rounded capsules or blocks) that grow from the baseline one after
+    another, with value labels; change `values` on the next slide and Morph grows the bars.
+    Only real, sourced numbers. names: NAME_1 .. NAME_n, NAME_v1 .., NAME_l1 .., NAME_base"""
+    name = el["name"]
+    x0, y0, aw, ah = [float(v) for v in el.get("area", [260, 260, 1400, 600])]
+    vals = [float(v) for v in el["values"]]
+    n = len(vals)
+    vmax = float(el.get("max", max(vals) if vals else 1)) or 1
+    labels = el.get("labels") or []
+    horiz = el.get("orient", "v") == "h"
+    lab_h = 0 if not labels else float(el.get("label_height", 56))
+    val_h = 0 if el.get("value_labels", True) is False else float(el.get("value_height", 52))
+    gapf = float(el.get("gap", 0.38))
+    fills = el.get("fills") or [el.get("fill", "$accent")]
+    fmt = el.get("format", "{:g}")
+    shape = el.get("shape", "pill")
+    out, anims = [], []
+    for i, v in enumerate(vals):
+        nm = "%s_%d" % (name, i + 1)
+        if not horiz:
+            slot = aw / n
+            bw = slot * (1 - gapf)
+            usable = ah - lab_h - val_h
+            bh = max(bw if shape == "pill" else 4, usable * v / vmax)
+            bx = x0 + i * slot + (slot - bw) / 2
+            by = y0 + val_h + usable - bh
+            box = [bx, by, bw, bh]
+            vbox = [x0 + i * slot, by - val_h, slot, val_h]
+            lbox = [x0 + i * slot, y0 + ah - lab_h + 8, slot, lab_h]
+            wdir = "down"
+        else:
+            slot = ah / n
+            bh = slot * (1 - gapf)
+            lw = 0 if not labels else float(el.get("label_width", 260))
+            usable = aw - lw - float(el.get("value_width", 140))
+            bw = max(bh if shape == "pill" else 4, usable * v / vmax)
+            by = y0 + i * slot + (slot - bh) / 2
+            box = [x0 + lw, by, bw, bh]
+            vbox = [x0 + lw + bw + 12, y0 + i * slot, 160, slot]
+            lbox = [x0, y0 + i * slot, lw - 16, slot]
+            wdir = "left"
+        e = {"type": "shape", "shape": shape, "name": nm, "box": box, "fill": fills[i % len(fills)]}
+        if el.get("gradient"):
+            g = el["gradient"]
+            e["gradient"] = [g[0], g[1], 90 if not horiz else 0]
+        out.append(_copy_style(el, e, ("shadow", "glow", "line", "line_width", "alpha")))
+        if el.get("value_labels", True) is not False:
+            out.append({"type": "text", "name": "%s_v%d" % (name, i + 1), "box": vbox,
+                        "text": fmt.format(v), "size": el.get("value_size", 24), "bold": True,
+                        "font": el.get("font", "heading"), "color": el.get("value_color", "$text"),
+                        "align": "center" if not horiz else "left", "valign": "bottom" if not horiz else "middle",
+                        "inset": 0, "check_fit": False})
+        if i < len(labels):
+            out.append({"type": "text", "name": "%s_l%d" % (name, i + 1), "box": lbox, "text": labels[i],
+                        "size": el.get("label_size", 18), "font": el.get("font", "body"),
+                        "color": el.get("label_color", "$muted"),
+                        "align": "center" if not horiz else "right", "valign": "top" if not horiz else "middle",
+                        "inset": 0, "check_fit": False})
+        if el.get("animate", True):
+            anims.append({"target": nm, "effect": "wipe", "direction": wdir, "duration": 0.6,
+                          "start": el.get("start", "after") if i == 0 else "with",
+                          "delay": round(i * float(el.get("stagger", 0.15)), 2), "_append": True})
+            if el.get("value_labels", True) is not False:
+                anims.append({"target": "%s_v%d" % (name, i + 1), "effect": "fade", "duration": 0.3,
+                              "start": "with", "delay": round(i * float(el.get("stagger", 0.15)) + 0.45, 2),
+                              "_append": True})
+    if el.get("baseline", True) and not horiz:
+        out.append({"type": "shape", "shape": "line", "name": name + "_base",
+                    "box": [x0, y0 + ah - lab_h, aw, 0], "line": el.get("baseline_color", "$muted"),
+                    "line_width": 2})
+    return out, anims
+
+
+def firework(el, ctx):
+    """Firework bursts for a celebration (Tết, a launch, a thank-you): each burst is ONE shape, a
+    ring of rays drawn as a single path, that grows from its centre and fades, staggered.
+    For a firework that never stops, place `art.py fx --kind fireworks` (an animated GIF) instead.
+    bursts: [{"center": [x, y], "radius": 180, "color": "$gold", "delay": 0}] or `count` + `area`
+    names: NAME_1 .. NAME_n"""
+    name = el["name"]
+    rnd = random.Random(el.get("seed", 3))
+    bursts = el.get("bursts")
+    pal = el.get("colors") or _palette(ctx)
+    if not bursts:
+        ax, ay, aw, ah = [float(v) for v in el.get("area", [200, 120, 1520, 560])]
+        bursts = [{"center": [ax + rnd.random() * aw, ay + rnd.random() * ah],
+                   "radius": rnd.uniform(*el.get("radius_range", [110, 220])),
+                   "color": pal[i % len(pal)], "delay": round(i * float(el.get("stagger", 0.45)), 2)}
+                  for i in range(int(el.get("count", 5)))]
+    rays = int(el.get("rays", 16))
+    inner = float(el.get("inner", 0.35))
+    out, anims = [], []
+    for i, b in enumerate(bursts):
+        R = float(b.get("radius", 180))
+        cx, cy = [float(v) for v in b["center"]]
+        cmds = []
+        nr = int(b.get("rays", rays))
+        for j in range(nr):
+            a = 2 * math.pi * j / nr + (0.5 / nr * 2 * math.pi if i % 2 else 0)
+            r1 = R * (1 if j % 2 == 0 else 0.78)
+            cmds += [["M", R + inner * R * math.cos(a), R + inner * R * math.sin(a)],
+                     ["L", R + r1 * math.cos(a), R + r1 * math.sin(a)]]
+        nm = "%s_%d" % (name, i + 1)
+        out.append({"type": "path", "name": nm, "box": [cx - R, cy - R, 2 * R, 2 * R], "commands": cmds,
+                    "fill": "none", "line": b.get("color", pal[i % len(pal)]),
+                    "line_width": b.get("width", el.get("width", 7)), "glow": el.get("glow")})
+        st = el.get("start", "after") if i == 0 else "with"
+        d = float(b.get("delay", i * 0.45))
+        anims.append({"target": nm, "effect": "zoom", "duration": 0.55, "start": st, "delay": d, "_append": True})
+        anims.append({"target": nm, "effect": "fade_out", "duration": 0.7, "start": "with",
+                      "delay": round(d + 0.75, 2), "_append": True})
+    return out, anims
+
+
+def orbits(el, ctx):
+    """Concentric orbits: rings round a hub, each carrying dots or small icons, each ring turning
+    at its own speed (atom, solar system, an ecosystem of partners). Every ring is a group that
+    spins about the hub (click-advanced slides only; static elsewhere).
+    names: NAME_hub, NAME_ring_1 .. (groups), inside them NAME_ring_i_line, NAME_ring_i_dot_j"""
+    name = el["name"]
+    cx, cy = [float(v) for v in el["center"]]
+    radii = [float(r) for r in el.get("radii", [170, 270, 370])]
+    flat = float(el.get("flatten", 1.0))
+    dots = el.get("dots", [1, 2, 3])
+    items = el.get("items") or []
+    spins = el.get("spin", [14, 22, 32])
+    tilts = el.get("tilt", [0] * len(radii))
+    pal = el.get("colors") or _palette(ctx)
+    dot = float(el.get("dot", 30))
+    out, anims = [], []
+    for i, R in enumerate(radii):
+        rx, ry = R, R * flat
+        kids = [{"type": "shape", "shape": "rect", "name": "%s_ring_%d_box" % (name, i + 1),
+                 "box": [cx - R - dot, cy - R - dot, 2 * R + 2 * dot, 2 * R + 2 * dot], "fill": "none"},
+                {"type": "shape", "shape": "ellipse", "name": "%s_ring_%d_line" % (name, i + 1),
+                 "box": [cx - rx, cy - ry, 2 * rx, 2 * ry], "fill": "none",
+                 "line": el.get("ring_color", "$muted"), "line_width": el.get("ring_width", 2),
+                 "dash": el.get("dash"), "line_alpha": el.get("ring_alpha", 0.6)}]
+        nd = dots[i] if i < len(dots) else 1
+        ring_items = items[i] if i < len(items) else []
+        for j in range(max(nd, len(ring_items))):
+            a = 2 * math.pi * j / max(1, max(nd, len(ring_items))) + i * 0.7
+            px, py = cx + rx * math.cos(a), cy + ry * math.sin(a)
+            it = ring_items[j] if j < len(ring_items) else {}
+            sz = float(it.get("size", dot))
+            if it.get("src"):
+                k = {"type": "image", "src": it["src"], "box": [px - sz / 2, py - sz / 2, sz, sz]}
+            else:
+                k = {"type": "shape", "shape": "circle", "box": [px - sz / 2, py - sz / 2, sz, sz],
+                     "fill": it.get("fill", pal[(i + j) % len(pal)]), "glow": el.get("dot_glow")}
+                if it.get("text"):
+                    k.update({"text": it["text"], "size": it.get("text_size", sz / 3), "bold": True,
+                              "color": _ink_on(ctx, k["fill"]), "inset": 0, "check_fit": False})
+            k["name"] = "%s_ring_%d_dot_%d" % (name, i + 1, j + 1)
+            kids.append(k)
+        g = {"type": "group", "name": "%s_ring_%d" % (name, i + 1), "elements": kids}
+        if tilts[i % len(tilts)]:
+            g["rotation"] = tilts[i % len(tilts)]
+        out.append(g)
+        if spins and spins[i % len(spins)]:
+            anims.append({"target": g["name"], "effect": "spin", "degrees": 360 * (1 if i % 2 == 0 else -1),
+                          "duration": float(spins[i % len(spins)]), "loop": True, "ease": "none", "start": "with"})
+    hub = el.get("hub")
+    if hub is not False:
+        hub = hub if isinstance(hub, dict) else {}
+        hs = float(hub.get("size", radii[0] * 0.9))
+        h = {"type": "shape", "shape": "circle", "name": name + "_hub", "box": [cx - hs / 2, cy - hs / 2, hs, hs],
+             "fill": hub.get("fill", "$accent"), "glow": hub.get("glow", el.get("hub_glow"))}
+        if hub.get("text"):
+            ts = _shrink(ctx, hub["text"], "display", hub.get("text_size", hs / 6), hs * 0.6, True, words=True)
+            h.update({"text": hub["text"], "size": ts, "bold": True,
+                      "font": "display", "color": hub.get("color", _ink_on(ctx, h["fill"])), "inset": 6,
+                      "check_fit": False})
+        out.append(h)
+    return out, anims
+
+
+SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$?!<>/"
+
+
+def decode(el, ctx):
+    """Scrambled characters that resolve into the real title, like a code being cracked (cyber
+    decks, a password, a reveal): `frames` text boxes flash one after another, each with more of
+    the right letters, then the real text stays.  names: NAME (final), NAME_s1 .. NAME_sk"""
+    name = el["name"]
+    final = el.get("text", "")
+    n = int(el.get("frames", 5))
+    step = float(el.get("step", 0.09))
+    rnd = random.Random(el.get("seed", 11))
+    charset = el.get("charset", SCRAMBLE)
+    pos = [i for i, ch in enumerate(final) if ch not in " \n"]
+    rnd.shuffle(pos)
+    out, anims = [], []
+    base = {k: el[k] for k in TEXT_KEYS + ("box", "rotation") if k in el and k != "text"}
+    for f in range(n):
+        keep = set(pos[:int(len(pos) * f / float(n))])
+        s = "".join(ch if (i in keep or ch in " \n") else rnd.choice(charset) for i, ch in enumerate(final))
+        nm = "%s_s%d" % (name, f + 1)
+        e = dict(base, type="text", name=nm, text=s, check_fit=False)
+        if el.get("scramble_color"):
+            e["color"] = el["scramble_color"]
+        out.append(e)
+        st = el.get("start", "after") if f == 0 else "with"
+        anims.append({"target": nm, "effect": "appear", "start": st, "delay": round(f * step, 3), "_append": True})
+        anims.append({"target": nm, "effect": "fade_out", "duration": 0.02, "start": "with",
+                      "delay": round((f + 1) * step, 3), "_append": True})
+    out.append(dict(base, type="text", name=name, text=final))
+    anims.append({"target": name, "effect": "appear", "start": "with", "delay": round(n * step, 3), "_append": True})
+    return out, anims
+
+
+def glass(el, ctx):
+    """Frosted glass card ("Liquid Glass"): a blurred crop of the picture behind it, a pale
+    translucent fill, a light rim that fades round the edge and a soft shadow. Text keys go on
+    the card. `src` is the picture under it (laid out with `window`, default the whole slide).
+    names: NAME_frost (blurred picture), NAME (card)"""
+    name = el["name"]
+    box = el["box"]
+    rad = float(el.get("radius", 0.14))
+    out = []
+    if el.get("src"):
+        out.append({"type": "image", "name": name + "_frost", "src": el["src"], "box": box,
+                    "window": el.get("window", "slide"), "mask": "round", "adj": [int(rad * 100000)],
+                    "blur": el.get("blur", 36), "brightness": el.get("brightness", 8)})
+    card = {"type": "shape", "shape": "round", "radius": rad, "name": name, "box": box,
+            "fill": el.get("tint", "FFFFFF"), "alpha": el.get("alpha", 0.16),
+            "line": "FFFFFF", "line_width": el.get("rim_width", 2),
+            "line_gradient": el.get("rim", ["FFFFFF", "8A93A6", 45]),
+            "shadow": el.get("shadow", {"blur": 40, "dist": 14, "angle": 90, "color": "000000", "alpha": 0.25})}
+    for k in TEXT_KEYS:
+        if k in el:
+            card[k] = el[k]
+    card.setdefault("color", "$text")
+    out.append(card)
+    return out, []
+
+
+def _magnifier(s):
+    """Lens ring + handle in an s x s box, as open path commands."""
+    r = s * 0.34
+    cx = cy = s * 0.4
+    k = 0.5523 * r
+    return [["M", cx + r, cy], ["C", cx + r, cy + k, cx + k, cy + r, cx, cy + r],
+            ["C", cx - k, cy + r, cx - r, cy + k, cx - r, cy], ["C", cx - r, cy - k, cx - k, cy - r, cx, cy - r],
+            ["C", cx + k, cy - r, cx + r, cy - k, cx + r, cy], ["M", cx + r * 0.72, cy + r * 0.72], ["L", s, s]]
+
+
+def search(el, ctx):
+    """Search-bar opener (the reels' favourite intro): a pill search box, a magnifier, the query
+    typing itself, a pointer that moves to the button and clicks. Follow it with a lens that grows
+    into the result (recipe 61).  names: NAME (bar), NAME_icon, NAME_q, NAME_btn, NAME_cursor"""
+    name = el["name"]
+    cx, cy = [float(v) for v in el.get("center", [960, 540])]
+    w, h = float(el.get("width", 1000)), float(el.get("height", 116))
+    x, y = cx - w / 2, cy - h / 2
+    bw = float(el.get("button_width", 220)) if el.get("button", "Tìm kiếm") else 0
+    out = [{"type": "shape", "shape": "pill", "name": name, "box": [x, y, w, h], "fill": el.get("fill", "FFFFFF"),
+            "shadow": el.get("shadow", {"blur": 30, "dist": 8, "angle": 90, "color": "000000", "alpha": 0.2}),
+            "line": el.get("line"), "line_width": el.get("line_width", 2)},
+           {"type": "path", "name": name + "_icon", "box": [x + h * 0.32, y + h * 0.27, h * 0.46, h * 0.46],
+            "commands": _magnifier(h * 0.46), "fill": "none", "line": el.get("icon_color", "$muted"),
+            "line_width": max(3, h * 0.045)},
+           {"type": "text", "name": name + "_q", "box": [x + h + 10, y, w - h - bw - 30, h], "text": el["query"],
+            "size": _shrink(ctx, el["query"], el.get("font", "body"), el.get("size", 28), w - h - bw - 40),
+            "font": el.get("font", "body"), "color": el.get("color", "0B1220"),
+            "valign": "middle", "inset": 0, "wrap": False, "check_fit": False}]
+    if bw:
+        lab = el.get("button", "Tìm kiếm")
+        out.append({"type": "shape", "shape": "pill", "name": name + "_btn",
+                    "box": [x + w - bw - 14, y + 14, bw, h - 28], "fill": el.get("button_fill", "$accent"),
+                    "text": lab, "size": _shrink(ctx, lab, "body", el.get("size", 28) * 0.8, bw - 36, True),
+                    "bold": True, "color": el.get("button_color", "$on_accent"), "inset": 0, "wrap": False,
+                    "check_fit": False})
+    bx, by = (x + w - bw / 2 - 14, y + h / 2) if bw else (x + w - 60, y + h / 2)
+    cur = [["M", 0, 0], ["L", 0, 62], ["L", 16, 48], ["L", 28, 74], ["L", 40, 68], ["L", 28, 44],
+           ["L", 50, 42], ["Z"]]
+    out.append({"type": "path", "name": name + "_cursor", "box": [bx + 40, by + 120, 50, 74], "commands": cur,
+                "fill": "FFFFFF", "line": "0B1220", "line_width": 3})
+    anims = []
+    if el.get("animate", True):
+        anims = [{"target": name, "effect": "zoom", "duration": 0.5, "start": el.get("start", "after"), "_append": True},
+                 {"target": name + "_icon", "effect": "fade", "duration": 0.3, "start": "with", "delay": 0.3,
+                  "_append": True},
+                 {"target": name + "_q", "effect": "typewriter", "duration": 0.3, "start": "after",
+                  "step": el.get("step", 0.07), "_append": True},
+                 {"target": name + "_cursor", "effect": "fly_in", "direction": "down", "duration": 0.6,
+                  "start": "after", "delay": 0.3, "_append": True},
+                 {"target": name + "_cursor", "effect": "path", "points": [[-40, -120]], "duration": 0.5,
+                  "start": "after", "_append": True}]
+        if bw:
+            anims.append({"target": name + "_btn", "effect": "pulse", "scale": 0.92, "duration": 0.25,
+                          "start": "after", "_append": True})
+    return out, anims
+
+
+FUNCS.update({"chat": chat, "puzzle": puzzle, "bento": bento, "bars": bars, "firework": firework,
+              "orbits": orbits, "decode": decode, "glass": glass, "search": search})
+MACROS |= {"chat", "puzzle", "bento", "bars", "firework", "orbits", "decode", "glass", "search"}
+
 # --------------------------------------------------------------------------
 # path presets (all coordinates relative to the element box)
 # --------------------------------------------------------------------------
@@ -1342,6 +2000,18 @@ def path_preset(el):
             xx = max(w - 70, min(w, xx + rnd.uniform(-14, 14)))
             cmds.append(["L", xx, h * i / N])
         return cmds + [["L", 0, h], ["Z"]]
+    if kind == "sunburst":
+        # rays from the centre past the box edge (the box is the visible area; rays reach its corners)
+        n = int(el.get("rays", 16))
+        cx, cy = w * el.get("cx", 0.5), h * el.get("cy", 0.5)
+        R = math.hypot(max(cx, w - cx), max(cy, h - cy)) * 1.02
+        half = math.pi / n * float(el.get("ray_width", 0.5))      # ray_width: share of each sector filled
+        cmds = []
+        for i in range(n):
+            a = 2 * math.pi * i / n + math.radians(el.get("phase", 0))
+            cmds += [["M", cx, cy], ["L", cx + R * math.cos(a - half), cy + R * math.sin(a - half)],
+                     ["L", cx + R * math.cos(a + half), cy + R * math.sin(a + half)], ["Z"]]
+        return cmds
     if kind == "blob":
         N = 9
         pts = []

@@ -97,8 +97,10 @@ Just ask, in either language:
 | Letter-by-letter and word-pop titles | Bounce, swivel, grow-and-turn, spinner | Teeter, blink, colour flash | Arc, circle, zigzag, wave, figure-8 paths |
 | Pixel-tile cover and glitch titles | Target-lock reticle, echo rings | Sliding glass strip, parting panels, tile mosaic | Game-show quiz, a comet that writes and erases the closing title |
 | Titles in letters filled with a photo | Gears that drive each other, org-chart tree from an outline | Depth-of-field lineup (blur), colour pop, triangle mosaic | Notebook page turn, endless marquee, fracture reveal, dart pinwheel, split-icon kit |
+| Search-bar opener, staircase tile cover, decode titles | Growing bar charts, clocks and pendulums turning about a pivot, loading ring | Jigsaw puzzles and photo hexagons, liquid glass on gradient blobs, double exposure | Chat bubbles, bento grid that reflows, orbits, fireworks, master watermark |
+| Text on a circle, long shadows, sketched outlines | Hover, swing, pendulum and twinkle loops | Gold-foil and pattern fills, snow, rain and confetti GIF overlays | Picture-guessing game (tiles cleared click by click) |
 
-**Styles:** `ink` (Vietnamese ink-wash), `heritage` (lacquer, silk, bronze drum), `editorial` (clean magazine), `cyber` (dark threat-intel), `edu` (bright, for schools), or **your own brand** from a logo or hex codes.
+**Styles:** `ink` (Vietnamese ink-wash), `heritage` (lacquer, silk, bronze drum), `editorial` (clean magazine), `cyber` (dark threat-intel), `edu` (bright, for schools), `retro` (vintage poster), `keynote` (dark, vivid gradients), or **your own brand** from a logo or hex codes.
 
 The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick reels do and how each effect is built here, is in [`references/technique-catalog.md`](references/technique-catalog.md).
 
@@ -147,9 +149,10 @@ cinematic-slides/
 ├── agents/openai.yaml  name and colour in ChatGPT / Codex
 ├── .claude-plugin/     plugin.json, marketplace.json and the listing icon (Claude Code plugin)
 ├── scripts/            build_deck, check_deck, retrofit, fix_video_timing, video_fullscreen, brand,
-│                       art, fonts, promo_clip, clean_alpha, powerpoint_check.ps1 (Windows read-back and video export)
+│                       art, fx (GIF overlays, patterns, textures), fonts, promo_clip, clean_alpha,
+│                       powerpoint_check.ps1 (Windows read-back and video export)
 ├── references/         storyboard spec, technique catalogue, motion recipes, styles
-└── examples/           eight working storyboards
+└── examples/           nine working storyboards
 ```
 
 Build a deck by hand from a storyboard (each example needs its art kit first, and the cyber demo a short stand-in video; the steps are in [`examples/README.md`](examples/README.md)):

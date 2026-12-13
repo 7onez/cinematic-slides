@@ -5,7 +5,11 @@ Recipes 1-18, 21, 23-25 and 27-45 are built and checked in `examples/`
 29-36; `alod_demo.json` has 37-40 and 43-45, the echo rings of 47 and the
 punchline of 48, with `art.py tone` from 42); 19, 20, 22, 26, 41, 46 and the
 rest of 47-48 are layouts made from the same plain elements, without an example
-deck yet. Morph moves anything that keeps its `name`
+deck yet. `jr_demo.json` has 49-59.
+`nineslide_demo.json` has 60, 61, 66-77, 79 (the mandala), 80-82, 91 and the
+watermark of 92; 78 and the sunburst of 79 were checked in a test deck; 62-65
+and 83-90 are layouts made from existing elements and effects, without an
+example deck yet. Morph moves anything that keeps its `name`
 from one slide to the next; animations then play on the arrived slide.
 
 ## 1. Fly-through intro (auto-playing)
@@ -774,6 +778,340 @@ The active item in colour and big, the others smaller and `grayscale: true`
 (`opacity` 0.7) [JR45]; the next slide swaps them and Morph brings the new one
 forward while its colour comes back. Works for photos, screenshots and product
 shots in a row; pair with a label that turns `$accent` on the active item.
+
+## 60. Pivot: clock hands, a pendulum, limbs
+
+PowerPoint turns a shape about its own centre. The reels move the centre with
+a trick [9S4, 9S41, 9S150]: group the hand with an invisible copy mirrored
+through the pivot. `pivot` does that for you:
+- Clock: hands are `pill` shapes from the hub outwards, `pivot` = the dial
+  centre. A slow `spin` loop (`degrees` 360, `ease: "none"`) on the minute
+  hand, or change `rotation` on the next slide and Morph turns the hands to the
+  new time ("10 phút sau...").
+- Pendulum or a hanging sign: `pivot: "top"`, or a `group` (cord, shade, bulb)
+  with `pivot` at the hook and `pendulum` (`degrees` 10-16, 2-2.6 s).
+- Limbs [9S22, 9S53]: each arm or leg a separate shape with `pivot` at the
+  shoulder or hip; `teeter` or `swing` waves it. Draw the body yourself or use
+  the person's own SVG converted to shapes.
+
+```json
+{"type": "shape", "name": "minute", "shape": "pill", "box": [612, 300, 16, 275], "fill": "$orange", "pivot": [620, 560]},
+{"type": "group", "name": "lamp", "pivot": [1420, 0], "elements": [
+  {"type": "shape", "name": "cord", "shape": "rect", "box": [1417, 0, 6, 400], "fill": "$muted"},
+  {"type": "shape", "name": "bulb", "shape": "circle", "box": [1390, 480, 60, 60], "fill": "FFF3C4"}]}
+...
+{"target": "minute", "effect": "spin", "degrees": 360, "duration": 8, "loop": true, "ease": "none", "start": "with"},
+{"target": "lamp", "effect": "pendulum", "degrees": 14, "duration": 2.4, "start": "with"}
+```
+
+## 61. Search-bar opener and the lens into the result
+
+The most reused 9Slide intro [9S91, 9S237, 9S173, 9S199]: a search pill on a
+dark slide, the query types itself, a pointer clicks "Tìm kiếm", then a lens
+grows into the answer. `search` builds the first part; put a soft `circle`
+(`soft_edge`, low `alpha`) behind the bar named `halo`, and give the next slide
+the same `halo` scaled past the slide edges with a Morph of 1.4-1.8 s: the glow
+swells into the result slide (a title, a profile, the scam check). For a
+ChongLuaDao deck the query is the audience's real question ("số này có lừa đảo
+không"). Keep the query under ~45 characters; the macro shrinks the size to keep
+it on one line. `nineslide_demo` slides 1-2.
+
+## 62. Staircase cover
+
+The 648K-view opener [9S234]: on black, coloured square tiles sweep in as a
+diagonal staircase until the whole slide is that colour, while thin rings turn
+in the centre; the next slide starts on that colour. `tiles` over the whole
+slide (`area` [0, 0, 1920, 1080], `cols` 8-12, `order "diagonal"`,
+`effect "appear"` or `"zoom"`, `spread` 0.8-1.2), one `color`, then an `echo`
+of two or three `fill: "none"` rings with `line` and a slow `spin`; the next
+slide's `background` is the tile colour and arrives with `fade` 0.3 (or no
+transition) after `advance` 0.3. Vertical bars rising like steps [9S235]: a row
+of tall `rect` shapes with `wipe` from the bottom, staggered 0.08 s. Tile
+covers go over ~25 objects on purpose: one slide, a short intro.
+
+## 63. Glowing ring intro and an arc spinner
+
+[9S266, 9S276]: on near-black, a thin ring with a soft glow grows from the
+centre, a small dot bounces inside it, the ring collapses into a white dot,
+then the logo lands inside an orbit ring. Build it from keyframes with the same
+names: a `circle` with `fill: "none"`, `line` teal 3-4 px and `glow`
+(slide 1: 40 px wide; slide 2: 520 px, Morph 1.2 s; slide 3: 24 px, white,
+filled). The bouncing dot is a small `circle` with `bounce`. A loading spinner
+is three `arc` shapes (`adj` [start, end] angles) of different radii in one
+`group`, each with its own `spin` loop speed; `orbits` with one ring and one
+`dot` adds the travelling dot. Logos are the person's own.
+
+## 64. Paper-cut flower fly-through
+
+The 1M-view opener [9S3]: a giant layered paper-cut flower fills the slide,
+the camera flies through its petals and lands on the title. Three `petals`
+layers with the same `center` (`count` 8, 12 and 16, `shape "teardrop"`,
+radii 260, 420 and 600, fills in three tints of one colour, `shadow` for the
+paper depth) and a centre `circle` in a warm accent. The next slide keeps the
+names and multiplies every radius by 5-6 and turns `rotate` by 20°: with a
+Morph of 1.4-1.8 s the petals rush past the camera. The slide after brings the
+title in. Keep the petal count under ~40 in total.
+
+## 65. Red sun and the torn band
+
+[9S2]: a big red `circle` on white (a sun, a stamp) shrinks behind a brush or
+display title with Morph, cut-out branches slide in from the corners, the
+country or topic outline appears in red. To change topic, a torn-paper band
+opens across the middle: two `torn_sheet` props (`art.py props`), the lower
+one with `flip: "v"`, meet at the centre line on one slide; on the next they
+move up and down off the slide (Morph 1.2 s) and show the new topic behind.
+Without the prop, two `path` `torn_right` pieces rotated 90° do the same.
+
+## 66. Chat conversation
+
+An AI assistant, a support thread, or a scam conversation re-enacted [9S65,
+9S197, 9S255]: `chat` plays the messages one by one, a typing pill before each
+of theirs. Generic names only ("Shop Quà Tặng (giả mạo)", "Ngân hàng X"), no
+real logos or numbers; a scam link written with a harmless placeholder domain.
+Put the lesson beside it (the red flags as bullets). Four to six messages fit;
+keep each under ~80 characters. `nineslide_demo` slide 3.
+
+```json
+{"type": "chat", "name": "c", "area": [900, 110, 880, 880], "header": "Shop Quà Tặng (giả mạo)", "avatar_text": "Q",
+ "me_fill": "$blue", "bubble_width": 0.8, "messages": [
+   {"from": "them", "text": "Chúc mừng! Bạn vừa trúng một chiếc điện thoại 🎁"},
+   {"from": "them", "text": "Bấm link để nhận: qua-tang-online.xyz"},
+   {"from": "me", "text": "Sao tôi phải đóng phí?"}]}
+```
+
+## 67. Jigsaw: a process row, a photo puzzle, a guessing game
+
+`puzzle` cuts interlocking pieces with tabs and blanks [9S48, 9S274, 9S58]:
+- Process row: `rows` 1, `cols` 3-5, a fill and a short label per piece; the
+  pieces fly in one by one (`mode "build"`). "Dừng lại / Kiểm tra / Hỏi người
+  thân / Báo cáo" (`nineslide_demo` slide 4).
+- Photo puzzle: `src` with a photo; every piece shows its part of it.
+- Guessing game ("Đuổi hình bắt chữ"): the photo is an `image` under the
+  pieces, `mode "cover"` with `fills`: each click removes `per_click` random
+  pieces until someone guesses. A heart of small tiles does the same with
+  `tiles` `region "heart"`, `mode "out"`, `order "random"`, `per_click` 4-8.
+
+## 68. Bento grid that reflows
+
+[9S88, 9S251, 9S264]: rounded cards of different sizes in one grid, one hero
+card big. `bento` with `items`; the next slide keeps the `name` and changes
+`active` (and `layout` `hero_left` → `hero_right` or `hero_top`): Morph slides
+and resizes every card and the active one grows into the hero spot. Six to
+nine cards; titles of two to four words (the macro balances the lines so no
+line is one word). A photo card is an item with `src`. `nineslide_demo`
+slides 5-6.
+
+## 69. Bars that grow
+
+A designed column chart [9S67, 9S198, 9S285]: `bars` with capsule bars, a
+gradient, value labels and month labels; the bars wipe up from the baseline
+one after another (PowerPoint's Wipe › By Category, done per bar). Only real
+numbers; a demo deck marks them "Số liệu minh họa [số liệu]". To change the
+data, give the next slide new `values` with the same name: Morph grows or
+shrinks the bars. A native, editable PowerPoint chart is manual (Insert ›
+Chart, then remove gridlines, round the data labels, Animations › Wipe ›
+Effect Options › By Category) [9S198]. `nineslide_demo` slide 7.
+
+## 70. Orbits and the atom
+
+[9S94, 9S184]: rings round a hub, each carrying dots or icons, each turning at
+its own speed and direction. `orbits` with `radii`, `dots` per ring and `spin`
+seconds per ring; `flatten` 0.35 with `tilt` [-25, 0, 25] makes tilted atom
+rings. A hub with the product or the key word. Click-advanced slides only
+while spinning. `nineslide_demo` slide 2.
+
+## 71. Decode title
+
+Scrambled characters that resolve into the name or the key word [9S171]:
+`decode` with `frames` 5-7 and `step` 0.08-0.1 s; `scramble_color` in the
+accent. A cyber title, a password, a reveal. `nineslide_demo` slide 2.
+
+## 72. Liquid glass on a mesh gradient
+
+[9S1, 9S26, 9S118]: big colour blobs blurred into a mesh gradient, a frosted
+card over them. Blobs are `circle` shapes 600-900 px with `soft_edge` 110-140
+in three or four colours of the palette, half overlapping; `hover` or a slow
+`drift` loop (`autorev`) keeps them breathing, and moving them on the next
+slide (Morph) makes the gradient flow. `glass` makes the card: translucent
+white, a rim that fades, a soft shadow; with `src` (a photo backdrop) it adds a
+blurred copy of that photo inside the card. Text on the card in `$text`, never
+a muted grey over a bright blob. `nineslide_demo` slide 9.
+
+## 73. Circular badge text
+
+Text round a circle that turns slowly [9S28, 9S70, 9S271]: a square text box
+with `text_warp: "circle"`, the words repeated with "•" between them so they
+close the ring, over a `circle` badge; `spin` 12-20 s, `loop`, `ease "none"`.
+A photo or logo in the middle and a `star4` sparkle with `twinkle` finish it.
+`arch_up` bends a title over an arch photo. `nineslide_demo` slide 10.
+
+## 74. Retro look
+
+[9S69, 9S120, 9S137, 9S288]: the `retro` preset (cream paper, navy, brick
+red, mustard, olive, teal; Alfa Slab One for display, Chonburi for headings),
+a full-slide `rect` with `texture` paper, a title with `long_shadow` in navy,
+`plaque` or `banner` shapes for labels, a `sunburst` path behind a badge,
+mustard circles. A band of `memphis` pattern (`art.py pattern`) along the
+bottom adds the 80s note. `nineslide_demo` slide 10.
+
+## 75. Sketched doodles
+
+[9S154, 9S217, 9S283]: `sketch` on shapes gives a hand-drawn outline
+(`curved`, `freehand`, `scribble`): a sketched table of contents, doodle
+arrows, a scribbled circle round the key word. PowerPoint 365 only; older
+versions and the renders show a smooth line, so keep the design working
+without it. White line doodles on black (rocket, clock) pop in with `zoom`
+[9S71]; the person's own line art or simple `path` drawings.
+
+## 76. Textures, gold foil and patterns
+
+Fill letters and shapes with a tiled texture [9S158, 9S163, 9S287]:
+`python $S/art.py texture --kind gold --out art/fx/gold.jpg` (also `silver`,
+`rose_gold`, `marble`, `paper`, `kraft`, `linen`, `grain`) and
+`python $S/art.py pattern --kind memphis --colors C4452E,E3A531,2F7F7A --bg F2E6CC --out art/fx/memphis.png`
+(also `dots`, `halftone`, `grid`, `stripes`, `checker`, `waves`, `zigzag`,
+`plus`). Every tile repeats without a seam. `text_texture` on a heavy title
+("CHÚC MỪNG NĂM MỚI" in gold on red), `texture` on a shape or a band. Renders
+draw textured letters flat; check them in PowerPoint. Two-tone offset digits
+on a halftone band [9S206]: a `counter` over a `rect` with `texture` halftone.
+
+## 77. GIF overlays and flipbooks
+
+An animated GIF plays in Normal view and in the slideshow with no effect
+[9S16, 9S83, 9S160]: `python $S/art.py fx --kind snow --out art/fx/snow.gif`
+(also `rain`, `leaves`, `petals`, `confetti`, `hearts`, `sparkle`, `coins`,
+`fireworks`, `lightning`, `bubbles`; `--colors` to recolour, `--density`)
+makes a transparent seamless loop at 960 × 540; place it as an `image` over
+the scene, stretched to the slide. One GIF replaces dozens of particles, so it also
+keeps the slide under ~25 objects. A pose flipbook [9S34, 9S247]: draw or cut
+out 2-6 poses of a character on transparent PNGs and
+`python $S/art.py gif pose_*.png --fps 6 --pingpong --out wave.gif`: a
+waving, talking or exercising character. Office 3D models that turn
+(Turntable) are manual; a short turntable GIF or video is the substitute.
+
+## 78. Double exposure
+
+A portrait filled with a landscape [9S244]:
+`python $S/art.py double portrait_cutout.png forest.jpg --out art/double.png`
+(`--amount` 0.85 blends the face back in; `--bg` fills the outside). Use the
+person's own photos or generic stock; never a real public figure.
+
+## 79. Mandala and sunburst backdrops
+
+A slow-turning ornament behind a title [9S212]:
+`python $S/art.py mandala --color E9C46A --out art/fx/mandala.png`, placed as an
+image at `opacity` 0.4-0.6 with a 40-60 s `spin` loop (Tết, weddings, heritage).
+Sunburst rays [9S66, 9S120, 9S256]: a `path` `preset "sunburst"` in a square
+box bigger than the slide (e.g. [-240, -660, 2400, 2400]), `rays` 16-24,
+`alpha` 0.2-0.35, a 40-60 s `spin` loop: a retro badge, a winner, a coffee break.
+
+## 80. Fireworks and twinkling sparkles
+
+[9S292, 9S192, 9S199]: `firework` bursts (one path of rays each) zoom from
+their centres and fade, staggered; colours from the palette or gold, pink and
+cream on deep red for Tết. For fireworks that never stop, an `art.py fx --kind
+fireworks` GIF. `star4` sparkles (four-point stars) with `twinkle` at different
+`duration`s (0.9-1.4 s) and `delay`s sit by the title. `nineslide_demo` slide 12.
+
+## 81. Loading ring and loading bar
+
+A countdown or "Đang quét…" with a ring that draws itself clockwise [9S242]:
+a `donut` (`adj` [9000]) in the accent over a grey track, `wheel` entrance
+(`spokes` 1, 2 s, `ease "none"`); `wheel_out` removes it the same way. A
+loading bar [9S245, 9S213]: a `pill` with `stretch` (grows from its centre
+line) or `wipe` from the left over a darker track. `nineslide_demo` slide 11.
+
+## 82. Hover and swing loops
+
+Objects that float in place [9S11, 9S35]: `hover` (up 18 px and back, eased,
+looping); stagger the `delay` so cupcakes, icons or a robot don't bob in step.
+A sign or charm that sways: `swing` (one swing) or `pendulum` (looping) with
+`pivot: "top"` (recipe 60). Click-advanced slides only.
+
+## 83. Word swap and anagram
+
+The title changes one word for another letter by letter [9S10, 9S232]: slide A
+"TRÍ TUỆ NHÂN TẠO", slide B "ROBOT", with the same text box `name` and
+`"transition": {"type": "morph", "option": "byChar"}`: shared letters slide to
+their new places, the rest fade. An anagram thank-you [9S104] does the same
+with two phrases that share their letters. Keep the font and size the same on
+both slides.
+
+## 84. Swarm into the logo
+
+Many small icons scattered over the slide fly together and become the logo
+[9S123, 9S257, 9S167]: slide A has 12-20 small `circle` or icon images, each
+with its own name, scattered; slide B has them all at one point, tiny, with
+`alpha` 0, and the logo (the person's own) at full size there, so Morph
+gathers them as the logo appears. A shapes-only logo intro [9S44, 9S21]: dots
+bounce in, a ring and a dot merge (Morph to the same box), the logo lands.
+
+## 85. Line art that draws itself
+
+White line icons on a dark slide drawn stroke by stroke [9S260]: each stroke a
+`path` with `fill: "none"` and a `line`, `wipe` from where the stroke starts,
+0.3-0.6 s each, `after` one another. It also stands in for PowerPoint's ink
+Replay, which writes handwriting stroke by stroke [9S14, 9S130]: Replay itself
+is manual (Draw › pen, then Animations › Replay).
+
+## 86. Map route
+
+[9S215]: a route draws itself along a map. The map is a picture or a simple
+outline; the route is a `path` curve (`fill: "none"`, `line` in the accent,
+`dash` optional) with `wipe` from its start (2-3 s, `ease "none"`); a pin
+(`teardrop` rotated 135°, or an icon) drops with `bounce` at the end, an
+`echo` ring pulses under it, and a label `pill` fades in. Without CapCut.
+
+## 87. Weave
+
+A snake, a ribbon or a cable passes over some letters and under others
+[9S272]: put the title, then the object, then a second copy of the object
+on top cropped (`crop`) or masked to only the parts that pass in front. With a
+`path` ribbon, draw it twice: the full ribbon under the text and the front
+segments as separate paths above it. A depth sandwich (recipe 22) for one line.
+
+## 88. Light burst and slash shards
+
+- Light burst flash [9S100, 9S200]: a white `circle` with `soft_edge` and
+  `glow` grows from a point to past the slide edges (`zoom` 0.4 s, then the
+  next slide arrives with `fade` 0.4): a flash cut for national days and award
+  moments.
+- Slash shards [9S102]: three or four thin `parallelogram` or jagged `path`
+  shapes in red, black and white sweep across with `fly_in` from opposite
+  sides, 0.25 s apart, under a sports or "CHUNG KẾT" title.
+
+## 89. Pill clouds
+
+Oriental cloud motifs from stacked pills [9S110, 9S175]: three to five `pill`
+shapes of different widths, left-aligned or centred, overlapping by a third
+of their height, in white or pale blue with a navy `line`; group them (a
+`group` element) and `hover` them slowly. Mid-Autumn, Tết, heritage decks.
+
+## 90. Device morph
+
+One screen that becomes another [9S12]: a `round` rect named `screen` the
+shape of a laptop display, then a phone (tall and narrow), then a tablet, on
+three slides; the content inside is an image with `window` set to the screen
+box, so Morph reshapes the screen and the picture with it.
+
+## 91. Keynote look
+
+[9S278]: the `keynote` preset: near-black, Be Vietnam Pro throughout, vivid
+gradient accents (blue, purple, pink, orange). One big line of text per slide
+("Hello everyone"), a ring with a `line_gradient` and `glow`, gradient blobs
+for abstract art, lots of space. Pairs with 61, 70 and 72.
+
+## 92. Master watermark and delivery settings
+
+A logo or watermark that the audience cannot click away: deck `master` [9S139].
+Before sending a deck: install the fonts (step 7 of SKILL.md), then in
+PowerPoint File › Options › Advanced turn on "Do not compress images in file"
+so photos stay sharp [9S263]; set AutoRecover to a few minutes. If Morph
+stutters on the presenting laptop, set PowerPoint to the high-performance GPU
+(Windows Settings › System › Display › Graphics) and close other apps [9S248].
+Present from Presenter View (Alt+F5 on Windows, Option+Return on a Mac) so the
+notes stay on the laptop [9S77]. For sharp slide images, File › Export › PNG
+at a larger size [9S209].
 
 ## Pacing
 

@@ -325,9 +325,9 @@ _SPLIT = {"horizontal": (37, "barn(outVertical)"),   # opens left/right from a c
           "vertical": (42, "barn(outHorizontal)")}   # opens up/down from a centre line
 
 ENTRANCE = {"appear", "fade", "fly_in", "float_up", "float_down", "rise", "wipe", "split", "zoom",
-            "bounce", "swivel", "grow_turn", "spinner"}
-EXIT = {"fade_out", "fly_out", "zoom_out", "swivel_out", "shrink_turn", "wipe_out"}
-EMPHASIS = {"grow", "spin", "pulse", "teeter", "blink", "flash_color"}
+            "bounce", "swivel", "grow_turn", "spinner", "wheel", "stretch"}
+EXIT = {"fade_out", "fly_out", "zoom_out", "swivel_out", "shrink_turn", "wipe_out", "wheel_out"}
+EMPHASIS = {"grow", "spin", "pulse", "teeter", "blink", "flash_color", "swing"}
 PATH = {"drift", "path", "arc", "circle_path", "zigzag", "wave", "figure8"}
 ALL_EFFECTS = ENTRANCE | EXIT | EMPHASIS | PATH
 # friendly names -> (effect, default options)
@@ -342,9 +342,14 @@ ALIASES = {
     "drop_in": ("bounce", {}),
     "heartbeat": ("pulse", {"loop": True, "autorev": True, "scale": 1.08}),
     "erase": ("wipe_out", {"direction": "left"}),
+    # 9Slide reels (Dec 2026)
+    "hover": ("drift", {"dx": 0, "dy": -18, "loop": True, "autorev": True, "ease": "in_out"}),
+    "twinkle": ("pulse", {"loop": True, "autorev": True, "scale": 1.35}),
+    "clock_sweep": ("wheel", {}),
+    "pendulum": ("swing", {"loop": True}),
 }
 # effect -> default ease when the storyboard gives none
-EASE = {"drift": "in_out", "path": "in_out", "grow": "in_out", "pulse": "in_out", "arc": "in_out",
+EASE = {"swing": "none", "wheel": "none", "drift": "in_out", "path": "in_out", "grow": "in_out", "pulse": "in_out", "arc": "in_out",
         "circle_path": "in_out", "zigzag": "none", "wave": "in_out", "figure8": "in_out",
         "fly_in": "out", "float_up": "out", "float_down": "out", "rise": "out", "zoom": "out",
         "grow_turn": "out", "spinner": "out", "shrink_turn": "in"}
@@ -393,6 +398,17 @@ def _effect(ids, spid, effect, dur, o):
         return 53, "entr", 16, (_set_vis(ids, spid) + _anim(ids, spid, "ppt_w", "0", "#ppt_w", dur)
                                 + _anim(ids, spid, "ppt_h", "0", "#ppt_h", dur)
                                 + _filter(ids, spid, "in", "fade", dur))
+    if effect in ("wheel", "wheel_out"):
+        # clock-sweep reveal from 12 o'clock (PowerPoint "Wheel", 1 spoke): rings, loading circles, gauges
+        n = int(o.get("spokes", 1))
+        if effect == "wheel":
+            return 21, "entr", n, _set_vis(ids, spid) + _filter(ids, spid, "in", "wheel(%d)" % n, dur)
+        return 21, "exit", n, (_filter(ids, spid, "out", "wheel(%d)" % n, dur)
+                               + _set_vis(ids, spid, "hidden", max(dur - 1, 0)))
+    if effect == "stretch":
+        # PowerPoint "Stretch" across: a loading bar or a banner grows from its centre line
+        return 17, "entr", 10, (_set_vis(ids, spid) + _anim(ids, spid, "ppt_w", "0", "#ppt_w", dur)
+                                + _anim(ids, spid, "ppt_h", "#ppt_h", "#ppt_h", dur))
     if effect == "wipe_out":
         sub, flt = _WIPE.get(o.get("direction", "left"), _WIPE["left"])
         return 22, "exit", sub, (_filter(ids, spid, "out", flt, dur)
@@ -471,6 +487,19 @@ def _effect(ids, spid, effect, dur, o):
         for by, w in ((a, 1), (-2 * a, 2), (2 * a, 2), (-2 * a, 2), (a, 1)):
             d = int(round(dur * w / 8.0))
             parts.append(_rot(ids, spid, by, d, t))
+            t += d
+        return 32, "emph", 0, "".join(parts)
+    if effect == "swing":
+        # pendulum: out to +a, across to -a, back to rest, eased at each end; loop it for a
+        # hanging lamp, a sign or a clock pendulum (give the element a `pivot` at its hook)
+        a = o.get("degrees", 12)
+        parts, t = [], 0
+        for by, w in ((a, 1), (-2 * a, 2), (a, 1)):
+            d = max(1, int(round(dur * w / 4.0)))
+            parts.append('<p:animRot by="%d"><p:cBhvr><p:cTn id="%d" dur="%d" accel="50000" decel="50000" '
+                         'fill="hold"><p:stCondLst><p:cond delay="%d"/></p:stCondLst></p:cTn>%s<p:attrNameLst>'
+                         '<p:attrName>r</p:attrName></p:attrNameLst></p:cBhvr></p:animRot>'
+                         % (int(round(by * 60000)), ids(), d, t, _tgt(spid)))
             t += d
         return 32, "emph", 0, "".join(parts)
     if effect == "blink":
