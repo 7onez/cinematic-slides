@@ -273,6 +273,7 @@ Learn the technique; never copy a reel's template, artwork or wording.
 | Loading ring drawn clockwise round a countdown | 9S242 | `wheel` entrance (`spokes` 1), recipe 81 |
 | Loading bar that stretches out | 9S245, 9S213 | `stretch` entrance, recipe 81; `nineslide_demo` slide 11 |
 | Pendulum lamp or a sign swinging from a hook; limbs turning at a joint | 9S41, 9S22, 9S53 | `pivot` + `pendulum`, recipe 60 |
+| A reticle or ring locks onto the one wrong character of a fake domain or number | (talk decks) | `mark` (stays on the character in any font), recipe 93; `nineslide_demo` slide 13 |
 | Icons, cupcakes or a robot hovering up and down | 9S11, 9S35 | `hover` loop, recipe 82 |
 
 ## 7. Collage and editorial texture

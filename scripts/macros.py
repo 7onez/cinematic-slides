@@ -59,6 +59,8 @@ generated names (listed per macro).
   decode        scrambled characters that resolve into the title
   glass         frosted glass card: blurred crop of the picture behind + translucent rim
   search        search-bar opener: pill, magnifier, typed query, pointer click
+  mark          a line with a ring, reticle, underline or box pinned to marked characters
+                ("goog[[1]]e.com"); stays on them in any font
   path presets  {"type": "path", "preset": "wave_top" | "wave_band" | "torn_right"
                 | "blob" | "swoosh" | "ribbon" | "sunburst"} becomes a path with generated points
                 (sunburst: `rays`, `ray_width` 0-1, `cx`/`cy`, `phase`)
@@ -1536,7 +1538,7 @@ def puzzle(el, ctx):
     fills = el.get("fills") or _palette(ctx)
     texts = el.get("texts") or []
     t = tab * s
-    out, anims, names = [], [], []
+    out, anims, names, labelled = [], [], [], []
     mode = el.get("mode", "build")
     k = 0
     for r in range(rows):
@@ -1562,12 +1564,29 @@ def puzzle(el, ctx):
             else:
                 e["fill"] = fills[(k - 1) % len(fills)]
             if k - 1 < len(texts) and texts[k - 1]:
-                e.update({"text": texts[k - 1], "size": el.get("text_size", round(s / 7)),
-                          "font": el.get("font", "display"), "bold": True,
+                # Text keeps clear of the knobs: the box is the body plus `t` on every side (room
+                # for this piece's own knobs), and where a neighbour's knob reaches in (a blank,
+                # sign -1) it takes another `t` out of the body, right at the height where centred
+                # text sits. Each side's inset clears both; a fallback font that is wider than
+                # the deck font still stays inside, since words are fitted to 88% of the room.
+                pad = max(10.0, 0.05 * s)
+                il, it_, ir, ib = [t + (t if sg == -1 else 0) + pad for sg in (left, top, right, bottom)]
+                fnt = el.get("font", "display")
+                txt = texts[k - 1]
+                room = s + 2 * t - il - ir
+                ts = _shrink(ctx, txt, fnt, el.get("text_size", round(s / 7)), room * 0.88, True, words=True)
+                labelled.append((e, txt, fnt, room, ts))
+                e.update({"font": fnt, "bold": True,
                           "color": el.get("text_color", _ink_on(ctx, e.get("fill", "$accent"))),
-                          "align": "center", "valign": "middle", "inset": t + 10, "check_fit": False})
+                          "align": "center", "valign": "middle", "inset": [il, it_, ir, ib]})
             out.append(_copy_style(el, e, ("line", "line_width", "shadow", "glow", "sketch", "texture")))
             names.append(nm)
+    # one text size for the whole set (the smallest that fits every piece), lines balanced
+    if labelled:
+        size = min(ts for *_, ts in labelled)
+        for e, txt, fnt, room, _ in labelled:
+            e["text"] = "\n".join(_balance(ctx, line, fnt, size, room, True)[0] for line in txt.split("\n"))
+            e["size"] = size
     if mode == "build" and el.get("animate", True):
         sides = ("down", "up", "left", "right")
         for i, nm in enumerate(names):
@@ -1968,9 +1987,103 @@ def search(el, ctx):
     return out, anims
 
 
+def _mark_parts(text):
+    """'https://accounts.goog[[1]]e.com' -> ('https://accounts.goog', '1', 'e.com')"""
+    a = text.find("[[")
+    b = text.find("]]", a + 2)
+    if a < 0 or b < 0 or "\n" in text:
+        raise SystemExit("mark: `text` needs one line with exactly one [[marked part]]: %r" % text)
+    return text[:a], text[a + 2:b], text[b + 2:]
+
+
+def mark(el, ctx):
+    """A line of text with a ring, reticle, underline or box pinned to some of its characters (the
+    "1" in goog1e, a swapped letter in a scam domain, a wrong digit in an account number).
+    A ring placed by measuring a single text box lands on the right character only if PowerPoint
+    has the deck font: a fallback font (Calibri when the fonts are not installed) is narrower or
+    wider, the letters move and the ring circles the wrong ones. `mark` splits the line at the
+    marked part instead: the text before it is right-aligned to end exactly where the mark starts,
+    the marked part is centred on its own spot and the rest starts after it, so the marked
+    characters stay under the ring in any font. The mark starts at x + width(before) measured with
+    the deck font (left-aligned lines): aim scan bars and pointers at that point.
+    text: "https://accounts.goog[[1]]e.com"; `join_after: true` puts a short mark and the rest in one box
+    names: NAME (before), NAME_m (marked part), NAME_after, NAME_ring (+ NAME_ring_tick_1..4 ... for a reticle)"""
+    name = el["name"]
+    x, y, w, h = [float(v) for v in el["box"]]
+    before, marked, after = _mark_parts(el["text"])
+    font = el.get("font", "body")
+    size = float(el.get("size", 28))
+    bold = bool(el.get("bold", False))
+    trk = float(el.get("tracking", 0)) * 2.0
+    path = ctx["font_path"](_family_of(ctx, font), bold, False)
+    if path:
+        f = ImageFont.truetype(path, max(1, int(round(size * 2))))
+        tw = lambda t: f.getlength(t) + trk * len(t)
+    else:
+        tw = lambda t: len(t) * size * 2 * 0.55 + trk * len(t)
+    wb, wm, wa = tw(before), tw(marked), tw(after)
+    pad = float(el.get("pad", 0))
+    align = el.get("align", "left")
+    if align == "center":
+        x0 = x + (w - wb - wm - wa) / 2
+    elif align == "right":
+        x0 = x + w - pad - wb - wm - wa
+    else:
+        x0 = x + pad
+    ml, mr = x0 + wb, x0 + wb + wm                 # the marked part, in deck-font metrics
+    base = {k: el[k] for k in ("font", "size", "bold", "italic", "color", "tracking", "glow", "text_shadow")
+            if k in el}
+    base.update({"type": "text", "valign": el.get("valign", "middle"), "inset": 0, "wrap": False,
+                 "check_fit": False})
+    slack = size * 2                                # room for a wider fallback glyph, centred
+    out, behind = [], []
+    style = el.get("ring", "ring")
+    style = style if isinstance(style, str) else style.get("style", "ring")
+    rc = el.get("ring_color", el.get("mark_color", "$accent"))
+    cx, cy = (ml + mr) / 2, y + h / 2
+    r = max(wm, size * 1.6) / 2 + float(el.get("ring_pad", size * 0.5))
+    if style == "highlight":
+        behind.append({"type": "shape", "shape": "round", "radius": 0.3, "name": name + "_ring",
+                       "box": [ml - size * 0.3, cy - size * 1.05, wm + size * 0.6, size * 2.1],
+                       "fill": rc, "alpha": el.get("ring_alpha", 0.35)})
+    if before:
+        out.append(dict(base, name=name, text=before, box=[x, y, ml - x, h], align="right"))
+    mcol = el.get("mark_color", el.get("color", "$accent"))
+    if el.get("join_after"):
+        # one or two marked characters: they share a box with the rest, starting at the mark
+        # (a fallback glyph of another width moves the ring's centre by a pixel or two)
+        out.append(dict(base, name=name + "_m", text="==%s==%s" % (marked, after), accent_color=mcol,
+                        box=[ml, y, max(10.0, x + w - ml), h], align="left"))
+    else:
+        out.append(dict(base, name=name + "_m", text=marked, box=[ml - slack, y, wm + 2 * slack, h],
+                        align="center", color=mcol, bold=el.get("mark_bold", bold)))
+        if after:
+            out.append(dict(base, name=name + "_after", text=after, box=[mr, y, max(10.0, x + w - mr), h],
+                            align="left"))
+    if style == "ring":
+        out.append({"type": "shape", "shape": "ellipse", "name": name + "_ring", "box": [cx - r, cy - r, 2 * r, 2 * r],
+                    "fill": "none", "line": rc, "line_width": el.get("ring_width", 4), "glow": el.get("ring_glow")})
+    elif style == "underline":
+        out.append({"type": "shape", "shape": "pill", "name": name + "_ring",
+                    "box": [ml, cy + size * 0.72, wm, max(4.0, size * 0.14)], "fill": rc})
+    elif style == "box":
+        out.append({"type": "shape", "shape": "round", "radius": 0.25, "name": name + "_ring",
+                    "box": [ml - size * 0.3, cy - size * 1.05, wm + size * 0.6, size * 2.1], "fill": "none",
+                    "line": rc, "line_width": el.get("ring_width", 3)})
+    elif style == "reticle":
+        sub = {"name": name + "_ring", "center": [cx, cy], "radius": el.get("radius", r), "color": rc}
+        for k in ("rotate", "width", "ticks", "tick", "cross", "cross_size", "inner", "lock", "alpha"):
+            if k in el:
+                sub[k] = el[k]
+        sub.setdefault("cross", False)
+        ro, ra = reticle(sub, ctx)
+        return behind + out + ro, ra
+    return behind + out, []
+
+
 FUNCS.update({"chat": chat, "puzzle": puzzle, "bento": bento, "bars": bars, "firework": firework,
-              "orbits": orbits, "decode": decode, "glass": glass, "search": search})
-MACROS |= {"chat", "puzzle", "bento", "bars", "firework", "orbits", "decode", "glass", "search"}
+              "orbits": orbits, "decode": decode, "glass": glass, "search": search, "mark": mark})
+MACROS |= {"chat", "puzzle", "bento", "bars", "firework", "orbits", "decode", "glass", "search", "mark"}
 
 # --------------------------------------------------------------------------
 # path presets (all coordinates relative to the element box)

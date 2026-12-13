@@ -27,7 +27,7 @@ with Morph transitions, motion and video clips, in Vietnamese, English or both.
 - **You describe the talk** (topic, audience, length, style) in Claude or ChatGPT.
 - **It plans the story**: one line per slide, saying what the slide shows and how it moves.
 - **It builds a real PowerPoint file**: every word stays editable, and the animation plays in PowerPoint itself (no video export, no plug-ins).
-- **It checks its own work**: every slide is rendered and inspected, and a Morph map lists what glides, what fades and which mistakes would quietly break the motion. The builder measures text with the real fonts and flags text that runs past its card or into the text below it, searchlight beams that cut a figure in half, cut-outs with a faint box around them, and titles that end on a single word.
+- **It checks its own work**: every slide is rendered and inspected (also as PowerPoint shows it on a computer without the deck fonts), and a Morph map lists what glides, what fades and which mistakes would quietly break the motion. The builder measures text with the real fonts and flags text that runs past its card or into the text below it, searchlight beams that cut a figure in half, cut-outs with a faint box around them, and titles that end on a single word.
 - **Already have a deck?** It can add Morph and staggered entrances to your existing `.pptx` without touching your wording or layout.
 
 > **Tiếng Việt:** Tạo slide hiệu ứng bằng AI: Morph, mở cửa, số chạy, bánh xe ảnh, dòng thời gian vòng cung, lật trang… ra file PowerPoint thật, sửa được, tiếng Việt và tiếng Anh từ một kịch bản.
@@ -98,7 +98,7 @@ Just ask, in either language:
 | Pixel-tile cover and glitch titles | Target-lock reticle, echo rings | Sliding glass strip, parting panels, tile mosaic | Game-show quiz, a comet that writes and erases the closing title |
 | Titles in letters filled with a photo | Gears that drive each other, org-chart tree from an outline | Depth-of-field lineup (blur), colour pop, triangle mosaic | Notebook page turn, endless marquee, fracture reveal, dart pinwheel, split-icon kit |
 | Search-bar opener, staircase tile cover, decode titles | Growing bar charts, clocks and pendulums turning about a pivot, loading ring | Jigsaw puzzles and photo hexagons, liquid glass on gradient blobs, double exposure | Chat bubbles, bento grid that reflows, orbits, fireworks, master watermark |
-| Text on a circle, long shadows, sketched outlines | Hover, swing, pendulum and twinkle loops | Gold-foil and pattern fills, snow, rain and confetti GIF overlays | Picture-guessing game (tiles cleared click by click) |
+| Text on a circle, long shadows, sketched outlines | Hover, swing, pendulum and twinkle loops | Gold-foil and pattern fills, snow, rain and confetti GIF overlays | Picture-guessing game, a reticle that locks onto the one fake character of a domain (and stays on it without the fonts) |
 
 **Styles:** `ink` (Vietnamese ink-wash), `heritage` (lacquer, silk, bronze drum), `editorial` (clean magazine), `cyber` (dark threat-intel), `edu` (bright, for schools), `retro` (vintage poster), `keynote` (dark, vivid gradients), or **your own brand** from a logo or hex codes.
 

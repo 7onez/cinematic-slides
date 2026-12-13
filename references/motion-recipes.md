@@ -7,7 +7,7 @@ punchline of 48, with `art.py tone` from 42); 19, 20, 22, 26, 41, 46 and the
 rest of 47-48 are layouts made from the same plain elements, without an example
 deck yet. `jr_demo.json` has 49-59.
 `nineslide_demo.json` has 60, 61, 66-77, 79 (the mandala), 80-82, 91 and the
-watermark of 92; 78 and the sunburst of 79 were checked in a test deck; 62-65
+watermark of 92, and 93; 78 and the sunburst of 79 were checked in a test deck; 62-65
 and 83-90 are layouts made from existing elements and effects, without an
 example deck yet. Morph moves anything that keeps its `name`
 from one slide to the next; animations then play on the arrived slide.
@@ -883,7 +883,8 @@ keep each under ~80 characters. `nineslide_demo` slide 3.
 
 `puzzle` cuts interlocking pieces with tabs and blanks [9S48, 9S274, 9S58]:
 - Process row: `rows` 1, `cols` 3-5, a fill and a short label per piece; the
-  pieces fly in one by one (`mode "build"`). "Dừng lại / Kiểm tra / Hỏi người
+  pieces fly in one by one (`mode "build"`). Labels stay clear of the knobs
+  and share one size; keep each to two short words a line. "Dừng lại / Kiểm tra / Hỏi người
   thân / Báo cáo" (`nineslide_demo` slide 4).
 - Photo puzzle: `src` with a photo; every piece shows its part of it.
 - Guessing game ("Đuổi hình bắt chữ"): the photo is an `image` under the
@@ -1112,6 +1113,33 @@ stutters on the presenting laptop, set PowerPoint to the high-performance GPU
 Present from Presenter View (Alt+F5 on Windows, Option+Return on a Mac) so the
 notes stay on the laptop [9S77]. For sharp slide images, File › Export › PNG
 at a larger size [9S209].
+
+## 93. Pin a ring to one character (the fake domain)
+
+"goog1e", "rnicrosoft", a swapped digit in an account number: the slide puts a
+ring, a reticle or an underline on the one wrong character, and a scan bar
+sweeps to it. Never place the ring by measuring where the character falls in a
+single text box: PowerPoint on a computer without the deck fonts draws the line
+in Calibri, which is narrower, the characters move and the ring circles the
+wrong ones. `mark` splits the line at the marked part (text before it
+right-aligned to end exactly at the mark, the mark on its own spot, the rest
+after it), so the mark stays under the ring in any font. Put the URL bar as a
+plain `pill` with no text and the `mark` over it with the same `box` and `pad`.
+Give the honest row (A) the same split at the same character with no colour
+(`mark_color` the text colour, `ring: "none"`), so A and B stay aligned with
+each other in any font and the "l" and the "1" sit in one column. A scan bar
+drifts from the text start to box x + `pad` + width(text before the mark)
+measured in the deck font. Keep the character plain on the slide that asks
+"which one is fake?" and colour it only when the ring locks (Morph crossfades
+the colour). Check with `check_deck.py --slides N --fallback Carlito`.
+`nineslide_demo` slide 13.
+
+```json
+{"type": "shape", "name": "bar_b", "shape": "pill", "box": [256, 528, 1180, 120], "fill": "2A0F16", "line": "$pink", "line_width": 3},
+{"type": "mark", "name": "url_b", "text": "https://accounts.goog[[1]]e.com", "box": [256, 528, 1180, 120], "pad": 48,
+ "font": "body", "size": 30, "color": "$text", "mark_color": "$pink", "ring": "reticle", "ring_color": "$pink",
+ "radius": 50, "rotate": 45, "width": 5, "tick": 18, "lock": true, "join_after": true}
+```
 
 ## Pacing
 

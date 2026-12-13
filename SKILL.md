@@ -85,7 +85,8 @@ clip. Add any missing package with the environment's own package manager.
    triangle mosaics in a `region`), `reticle`, `glitch`, `echo`, `gears`,
    `tree`, `marquee`, `notebook`, `petals`, `quarters`, and from the 9Slide
    reels `search` (search-bar opener), `chat`, `puzzle` (jigsaw), `bento`,
-   `bars`, `orbits`, `decode`, `glass`, `firework`; `path` shapes and presets
+   `bars`, `orbits`, `decode`, `glass`, `firework`, `mark` (a ring, reticle or
+   underline pinned to characters, in any font); `path` shapes and presets
    such as `sunburst`; `group` elements; `pivot` (clock hands, pendulums,
    limbs turn about a point); `text_warp` (text on a circle or an arch),
    `long_shadow`, `sketch` outlines, tiled `texture` / `text_texture` fills
@@ -128,7 +129,12 @@ clip. Add any missing package with the environment's own package manager.
    (`text_image`, `text_texture`) white, and plays
    `page_curl`, `fracture` and the other PowerPoint 2013+ transitions as
    nothing, so judge those from the XML settings and check_deck's notes, not
-   the render.
+   the render. On a slide where something is aimed at text (a ring or reticle
+   on a character, a scan bar to the end of a URL) or text sits in a tight shape
+   (jigsaw pieces, chips, badges), add `--fallback Carlito`: `work/check/fallback/`
+   then shows those slides as PowerPoint draws them on a computer without the
+   deck fonts (Calibri widths). Every mark must still sit on its characters and
+   every label inside its shape.
 6b. **Film clips (optional).** For effects PowerPoint can't draw (particle
    storms, light, 3-D fly-throughs), place short silent videos with the `video`
    element: H.264 .mp4, yuv420p, 1080p, 30 fps, 5-15 s, muted, seamless loops for
@@ -259,6 +265,11 @@ Keep their wording, layout and brand; the deck stays theirs.
 - Depth of field: blurred items stay behind and smaller than the sharp one;
   never blur text or the item the slide is about.
 - Facts: every number is sourced or marked as a demo/placeholder.
+- Missing fonts: a ring, reticle, underline or scan bar aimed at characters
+  uses `mark` (recipe 93), never a position measured inside one text box, and
+  the `--fallback Carlito` renders show it on its characters; jigsaw labels stay
+  clear of the knobs there too. Screenshots in Calibri from the person mean the
+  fonts are not installed on that computer: remind them (step 7).
 - Design rules from the 9Slide reels [9S105, 9S112, 9S129, 9S136, 9S142,
   9S187, 9S261]: two font families at most, a clear size step between title and
   body, body text left-aligned (never justified), line spacing 1.1-1.3 and no

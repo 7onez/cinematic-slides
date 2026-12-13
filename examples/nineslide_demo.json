@@ -1202,6 +1202,146 @@
      "delay": 0.4
     }
    ]
+  },
+  {
+   "id": "mark",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "h",
+     "text": "Sai một ký tự",
+     "box": [
+      128,
+      110,
+      1200,
+      110
+     ],
+     "size": 46,
+     "bold": true,
+     "font": "display"
+    },
+    {
+     "type": "shape",
+     "name": "ba",
+     "shape": "circle",
+     "box": [
+      128,
+      300,
+      96,
+      96
+     ],
+     "fill": "$green",
+     "text": "A",
+     "size": 30,
+     "bold": true,
+     "color": "FFFFFF",
+     "inset": 0
+    },
+    {
+     "type": "shape",
+     "name": "bar_a",
+     "shape": "pill",
+     "box": [
+      256,
+      288,
+      1180,
+      120
+     ],
+     "fill": "$card",
+     "line": "$green",
+     "line_width": 3
+    },
+    {
+     "type": "mark",
+     "name": "url_a",
+     "text": "https://accounts.goog[[l]]e.com",
+     "box": [
+      256,
+      288,
+      1180,
+      120
+     ],
+     "pad": 48,
+     "font": "body",
+     "size": 30,
+     "color": "$text",
+     "ring": "none",
+     "join_after": true
+    },
+    {
+     "type": "shape",
+     "name": "bb",
+     "shape": "circle",
+     "box": [
+      128,
+      540,
+      96,
+      96
+     ],
+     "fill": "$pink",
+     "text": "B",
+     "size": 30,
+     "bold": true,
+     "color": "FFFFFF",
+     "inset": 0
+    },
+    {
+     "type": "shape",
+     "name": "bar_b",
+     "shape": "pill",
+     "box": [
+      256,
+      528,
+      1180,
+      120
+     ],
+     "fill": "2A0F16",
+     "line": "$pink",
+     "line_width": 3
+    },
+    {
+     "type": "mark",
+     "name": "url_b",
+     "text": "https://accounts.goog[[1]]e.com",
+     "box": [
+      256,
+      528,
+      1180,
+      120
+     ],
+     "pad": 48,
+     "font": "body",
+     "size": 30,
+     "color": "$text",
+     "mark_color": "$pink",
+     "ring": "reticle",
+     "ring_color": "$pink",
+     "radius": 50,
+     "rotate": 45,
+     "width": 5,
+     "tick": 18,
+     "lock": true,
+     "join_after": true
+    },
+    {
+     "type": "text",
+     "name": "note",
+     "text": "“goog1e”: số 1 đội lốt chữ l. Vòng ngắm vẫn trúng dù máy chiếu thiếu font",
+     "box": [
+      256,
+      680,
+      1500,
+      100
+     ],
+     "size": 19,
+     "color": "$pink"
+    }
+   ]
   }
  ]
 }

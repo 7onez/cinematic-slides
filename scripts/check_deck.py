@@ -32,7 +32,9 @@
    card, one-word last lines, a figure half outside a searchlight beam or a
    faint box around a cut-out, so open every new or changed slide there.
 Renders show each slide's end state: objects whose last effect is an exit are
-hidden (--show-exits draws them).
+hidden (--show-exits draws them). --fallback Carlito renders the --slides again with
+every font replaced (Carlito has Calibri's widths), as PowerPoint shows a deck on a
+computer without its fonts.
 
 Exit code 1 when a structural or schema error is found (or any warning, with
 --strict).
@@ -358,8 +360,22 @@ def without_fullscreen_views(path, tmp):
     return dst, views
 
 
+def with_font(path, family, tmp):
+    """A render copy with every font replaced by `family`: what PowerPoint shows on a computer
+    without the deck fonts (it falls back to Calibri; Carlito has Calibri's widths)."""
+    dst = os.path.join(tmp, "fallback_" + os.path.basename(path))
+    z = zipfile.ZipFile(path)
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zo:
+        for info in z.infolist():
+            data = z.read(info.filename)
+            if info.filename.endswith(".xml"):
+                data = re.sub(rb'typeface="(?![+])[^"]*"', b'typeface="' + family.encode() + b'"', data)
+            zo.writestr(info, data)
+    return dst
+
+
 def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, zoom_dpi=110,
-          show_exits=False):
+          show_exits=False, fallback=None):
     errors, notes, warnings, records = [], [], [], []
     schema = None
     xsd = find_schema(xsd)
@@ -457,6 +473,28 @@ def check(path, out, render=True, dpi=60, show_map=False, xsd=None, zoom=None, z
                     notes.append("slides %s at %d dpi -> %s: open each one and look for text past its box, "
                                  "one-word last lines, figures cut by a beam and boxes around cut-outs"
                                  % (", ".join(map(str, done)), zoom_dpi, zdir))
+                if zoom and fallback:
+                    have = subprocess.run(["fc-list", ":family=%s" % fallback], capture_output=True, text=True).stdout
+                    if not have.strip():
+                        notes.append("fallback font %r is not installed here (Carlito: apt install "
+                                     "fonts-crosextra-carlito); fallback renders skipped" % fallback)
+                    else:
+                        fsrc = with_font(src, fallback, tmp)
+                        subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", tmp, fsrc],
+                                       capture_output=True, text=True, timeout=600)
+                        fpdf = os.path.join(tmp, os.path.splitext(os.path.basename(fsrc))[0] + ".pdf")
+                        fdir = os.path.join(out, "fallback")
+                        os.makedirs(fdir, exist_ok=True)
+                        for old in glob.glob(os.path.join(fdir, "slide-*.png")):
+                            os.remove(old)
+                        for k in zoom:
+                            if os.path.exists(fpdf) and 1 <= k <= len(pngs):
+                                subprocess.run(["pdftoppm", "-f", str(k), "-l", str(k), "-r", str(zoom_dpi), "-png",
+                                                "-singlefile", fpdf, os.path.join(fdir, "slide-%02d" % k)], check=True)
+                        notes.append("the same slides with every font replaced by %s -> %s: what PowerPoint shows "
+                                     "where the deck fonts are not installed; a ring, reticle, underline or scan "
+                                     "bar must still sit on its characters, and text must stay inside its shape"
+                                     % (fallback, fdir))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     return errors, notes, warnings
@@ -506,12 +544,15 @@ def main():
     ap.add_argument("--morph-map", action="store_true", help="print which objects move, fade out and fade in")
     ap.add_argument("--strict", action="store_true", help="fail on warnings too")
     ap.add_argument("--xsd", help="path to an ECMA-376 pml.xsd for the schema check (searched for if omitted)")
+    ap.add_argument("--fallback", metavar="FAMILY",
+                    help="also render the --slides with every font replaced by FAMILY (Carlito = Calibri's widths): "
+                         "what PowerPoint shows without the deck fonts")
     ap.add_argument("--show-exits", action="store_true",
                     help="render objects that leave (typing dots, scramble frames, captions) instead of hiding them")
     a = ap.parse_args()
     out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.deck)), "check")
     errors, notes, warnings = check(a.deck, out, not a.no_render, a.dpi, a.morph_map, a.xsd,
-                                    parse_slides(a.slides), a.zoom_dpi, a.show_exits)
+                                    parse_slides(a.slides), a.zoom_dpi, a.show_exits, a.fallback)
     for n in notes:
         print("  ", n)
     if warnings:

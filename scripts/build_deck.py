@@ -414,16 +414,27 @@ def geom_inset(kind, box, radius=None):
     return 0.0, 0.0
 
 
+def _insets(spec):
+    """(left, top, right, bottom) text insets in design px, or None for the defaults.
+    `inset` is one number (left/right; top/bottom get half) or a list [l, t, r, b]."""
+    ins = spec.get("inset")
+    if ins is None:
+        return None
+    if isinstance(ins, (list, tuple)):
+        l, t, r, b = [float(v) for v in ins]
+        return l, t, r, b
+    return float(ins), float(ins) / 2, float(ins), float(ins) / 2
+
+
 def _fit_check(spec, paras, family_of, box, label):
     """Estimate wrapped height with the real font; warn when it overflows or a
     paragraph ends on a one-word line. Bullets take their indent out of the
     width, and lines are as far apart as the font's own metrics say (see
     _line_pitch); with both, wraps and heights match LibreOffice's renders."""
     gx, gy = spec.get("_geom_inset", (0.0, 0.0))
-    ins = spec.get("inset")
-    lr = INSET_LR if ins is None else ins
-    tb = INSET_TB if ins is None else ins / 2
-    w0 = box[2] - 2 * (lr + gx)
+    ins = _insets(spec)
+    il, tb, ir = (INSET_LR, INSET_TB, INSET_LR) if ins is None else ins[:3]
+    w0 = box[2] - il - ir - 2 * gx
     total = 0.0
     nlines = 0
     for p in paras:
@@ -617,10 +628,9 @@ def fill_text(shape, spec, preset, fonts_override, box, label):
     tf = shape.text_frame
     tf.word_wrap = spec.get("wrap", True) is not False
     tf.auto_size = MSO_AUTO_SIZE.NONE
-    ins = spec.get("inset")
+    ins = _insets(spec)
     if ins is not None:
-        tf.margin_left = tf.margin_right = emu(ins)
-        tf.margin_top = tf.margin_bottom = emu(ins / 2)
+        tf.margin_left, tf.margin_top, tf.margin_right, tf.margin_bottom = [emu(v) for v in ins]
     tf.vertical_anchor = VALIGN.get(spec.get("valign", "top"), MSO_ANCHOR.TOP)
     paras = _paragraphs(spec)
     for i, p in enumerate(paras):

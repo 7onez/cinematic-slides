@@ -36,7 +36,7 @@ python "$S/art.py" texture --kind paper --out art/fx/paper.jpg
 python "$S/art.py" pattern --kind memphis --colors C4452E,E3A531,2F7F7A,1F2F4A --bg F2E6CC --out art/fx/memphis.png
 python "$S/art.py" mandala --color E9C46A --size 1000 --out art/fx/mandala.png
 python "$S/fonts.py" --storyboard nineslide_demo.json
-python "$S/build_deck.py" nineslide_demo.json && python "$S/check_deck.py" nineslide_demo.pptx --out check_9s --morph-map
+python "$S/build_deck.py" nineslide_demo.json && python "$S/check_deck.py" nineslide_demo.pptx --out check_9s --morph-map --slides 4,13 --fallback Carlito
 ```
 
 - `ink_demo.json` (8 slides): auto fly-through intro, scroll unroll with a
@@ -108,7 +108,7 @@ python "$S/check_deck.py" their_deck_motion.pptx --out check_retro --morph-map
   (`grayscale`) and a photo-filled closing title. The renders show the
   photo-filled letters white and skip the page curl and fracture: check those
   slides in PowerPoint.
-- `nineslide_demo.json` (12 slides, Vietnamese, keynote preset; techniques from
+- `nineslide_demo.json` (13 slides, Vietnamese, keynote preset; techniques from
   the 300 reels of the 9Slide page): a search-bar opener whose glow grows into
   the next slide (`search`), a decode title beside spinning orbits (`decode`,
   `orbits`), a scam conversation that plays message by message (`chat`), a
@@ -120,7 +120,9 @@ python "$S/check_deck.py" their_deck_motion.pptx --out check_retro --morph-map
   circular badge text (`retro` fonts, `texture`, `long_shadow`, `sketch`,
   `text_warp`), a loading ring and bar over a snow GIF (`wheel`, `stretch`,
   `art.py fx`), and a gold-foil thank-you with fireworks, coins, sparkles and a
-  turning mandala (`text_texture`, `firework`, `star4` + `twinkle`); a master
-  watermark on every slide. The renders draw the gold letters white, the long
+  turning mandala (`text_texture`, `firework`, `star4` + `twinkle`), and a fake
+  domain whose "1" stays under a reticle in any font (`mark`); a master
+  watermark on every slide. `check_deck.py ... --slides 4,13 --fallback Carlito`
+  shows slides 4 and 13 as PowerPoint draws them without the deck fonts. The renders draw the gold letters white, the long
   shadow flat and the sketched outline smooth: check slides 10 and 12 in
   PowerPoint.
