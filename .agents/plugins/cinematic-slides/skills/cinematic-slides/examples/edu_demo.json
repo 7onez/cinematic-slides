@@ -1,0 +1,564 @@
+{
+ "title": "An toàn trên mạng",
+ "author": "ChongLuaDao",
+ "preset": "edu",
+ "scenes": {
+  "hills": {
+   "kit": "art/edu/kit.json"
+  }
+ },
+ "slides": [
+  {
+   "id": "cover",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.0
+   },
+   "transition": {
+    "type": "fade",
+    "duration": 1.0
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "title",
+     "text": "An toàn trên mạng",
+     "box": [
+      160,
+      330,
+      1600,
+      190
+     ],
+     "font": "display",
+     "size": 72,
+     "bold": true,
+     "color": "$blue",
+     "align": "center",
+     "text_shadow": {
+      "blur": 0,
+      "dist": 6,
+      "color": "FFFFFF",
+      "alpha": 0.9
+     }
+    },
+    {
+     "type": "shape",
+     "name": "tag",
+     "shape": "pill",
+     "box": [
+      640,
+      540,
+      640,
+      100
+     ],
+     "fill": "$orange",
+     "text": "Bài học cho học sinh",
+     "font": "heading",
+     "size": 26,
+     "bold": true,
+     "color": "$on_accent",
+     "shadow": {
+      "blur": 16,
+      "dist": 6,
+      "alpha": 0.2
+     }
+    }
+   ],
+   "animations": [
+    {
+     "target": "title",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.7
+    },
+    {
+     "target": "tag",
+     "effect": "fly_in",
+     "direction": "down",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "target": "sun",
+     "effect": "spin",
+     "start": "with",
+     "duration": 30,
+     "loop": true,
+     "ease": "none"
+    },
+    {
+     "target": "cloud_a",
+     "effect": "drift",
+     "start": "with",
+     "dx": 120,
+     "duration": 10,
+     "loop": true,
+     "autorev": true
+    },
+    {
+     "target": "cloud_b",
+     "effect": "drift",
+     "start": "with",
+     "dx": -100,
+     "duration": 8,
+     "loop": true,
+     "autorev": true
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.15,
+    "x": 960,
+    "y": 380
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "heading",
+     "text": "3 quy tắc vàng",
+     "box": [
+      128,
+      80,
+      1664,
+      130
+     ],
+     "font": "display",
+     "size": 54,
+     "bold": true,
+     "color": "$text",
+     "align": "center"
+    },
+    {
+     "type": "shape",
+     "name": "r1",
+     "shape": "round",
+     "radius": 0.1,
+     "box": [
+      150,
+      280,
+      500,
+      470
+     ],
+     "fill": "$card",
+     "line": "$orange",
+     "line_width": 4,
+     "shadow": {
+      "blur": 24,
+      "dist": 8,
+      "alpha": 0.15
+     },
+     "valign": "top",
+     "inset": 30,
+     "paragraphs": [
+      {
+       "text": "1",
+       "font": "display",
+       "size": 64,
+       "bold": true,
+       "color": "$orange"
+      },
+      {
+       "text": "Không chia sẻ mật khẩu",
+       "font": "heading",
+       "size": 28,
+       "bold": true,
+       "space_after": 8
+      },
+      {
+       "text": "Kể cả với bạn thân.",
+       "size": 22,
+       "color": "$muted"
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "r2",
+     "shape": "round",
+     "radius": 0.1,
+     "box": [
+      710,
+      280,
+      500,
+      470
+     ],
+     "fill": "$card",
+     "line": "$blue",
+     "line_width": 4,
+     "shadow": {
+      "blur": 24,
+      "dist": 8,
+      "alpha": 0.15
+     },
+     "valign": "top",
+     "inset": 30,
+     "paragraphs": [
+      {
+       "text": "2",
+       "font": "display",
+       "size": 64,
+       "bold": true,
+       "color": "$blue"
+      },
+      {
+       "text": "Nghi ngờ quà “miễn phí”",
+       "font": "heading",
+       "size": 28,
+       "bold": true,
+       "space_after": 8
+      },
+      {
+       "text": "Trúng thưởng bất ngờ thường là bẫy.",
+       "size": 22,
+       "color": "$muted"
+      }
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "r3",
+     "shape": "round",
+     "radius": 0.1,
+     "box": [
+      1270,
+      280,
+      500,
+      470
+     ],
+     "fill": "$card",
+     "line": "$pink",
+     "line_width": 4,
+     "shadow": {
+      "blur": 24,
+      "dist": 8,
+      "alpha": 0.15
+     },
+     "valign": "top",
+     "inset": 30,
+     "paragraphs": [
+      {
+       "text": "3",
+       "font": "display",
+       "size": 64,
+       "bold": true,
+       "color": "$pink"
+      },
+      {
+       "text": "Hỏi người lớn",
+       "font": "heading",
+       "size": 28,
+       "bold": true,
+       "space_after": 8
+      },
+      {
+       "text": "Khi thấy lạ, hãy hỏi bố mẹ, thầy cô.",
+       "size": 22,
+       "color": "$muted"
+      }
+     ]
+    }
+   ],
+   "animations": [
+    {
+     "target": "heading",
+     "effect": "float_down",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "targets": [
+      "r1",
+      "r2",
+      "r3"
+     ],
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.5,
+     "stagger": 0.2
+    },
+    {
+     "target": "r1",
+     "effect": "grow",
+     "scale": 1.05,
+     "autorev": true,
+     "duration": 0.4
+    },
+    {
+     "target": "r2",
+     "effect": "grow",
+     "scale": 1.05,
+     "autorev": true,
+     "duration": 0.4
+    },
+    {
+     "target": "r3",
+     "effect": "grow",
+     "scale": 1.05,
+     "autorev": true,
+     "duration": 0.4
+    }
+   ],
+   "notes": "Bấm lần lượt để nhấn mạnh từng quy tắc."
+  },
+  {
+   "id": "quiz",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.15,
+    "x": 960,
+    "y": 380
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.2
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "question",
+     "shape": "round",
+     "radius": 0.08,
+     "box": [
+      160,
+      90,
+      1600,
+      200
+     ],
+     "fill": "$card",
+     "shadow": {
+      "blur": 24,
+      "dist": 8,
+      "alpha": 0.15
+     },
+     "font": "heading",
+     "size": 32,
+     "bold": true,
+     "color": "$text",
+     "text": "Bạn nhận tin nhắn: “Chúc mừng, bạn trúng một chiếc điện thoại! Bấm link để nhận.” Bạn sẽ…"
+    },
+    {
+     "type": "shape",
+     "name": "opt_a",
+     "shape": "pill",
+     "box": [
+      160,
+      340,
+      1020,
+      100
+     ],
+     "fill": "$blue",
+     "align": "left",
+     "inset": 30,
+     "text": "A. Bấm link ngay kẻo hết",
+     "font": "heading",
+     "size": 24,
+     "bold": true,
+     "color": "$on_accent"
+    },
+    {
+     "type": "shape",
+     "name": "opt_b",
+     "shape": "pill",
+     "box": [
+      160,
+      465,
+      1020,
+      100
+     ],
+     "fill": "$purple",
+     "align": "left",
+     "inset": 30,
+     "text": "B. Gửi số điện thoại để xác nhận",
+     "font": "heading",
+     "size": 24,
+     "bold": true,
+     "color": "$on_accent"
+    },
+    {
+     "type": "shape",
+     "name": "opt_c",
+     "shape": "pill",
+     "box": [
+      160,
+      590,
+      1020,
+      100
+     ],
+     "fill": "$orange",
+     "align": "left",
+     "inset": 30,
+     "text": "C. Không bấm, hỏi bố mẹ, thầy cô",
+     "font": "heading",
+     "size": 24,
+     "bold": true,
+     "color": "$on_accent"
+    },
+    {
+     "type": "shape",
+     "name": "fb_a",
+     "shape": "round",
+     "box": [
+      1220,
+      340,
+      540,
+      350
+     ],
+     "fill": "$bad",
+     "text": "Ôi không! Link lạ có thể lấy cắp tài khoản.",
+     "font": "heading",
+     "size": 28,
+     "bold": true,
+     "color": "$on_accent"
+    },
+    {
+     "type": "shape",
+     "name": "fb_b",
+     "shape": "round",
+     "box": [
+      1220,
+      340,
+      540,
+      350
+     ],
+     "fill": "$bad",
+     "text": "Cẩn thận! Kẻ gian sẽ dùng số của bạn.",
+     "font": "heading",
+     "size": 28,
+     "bold": true,
+     "color": "$on_accent"
+    },
+    {
+     "type": "shape",
+     "name": "fb_c",
+     "shape": "round",
+     "box": [
+      1220,
+      340,
+      540,
+      350
+     ],
+     "fill": "$good",
+     "text": "Chính xác! Bạn đã tránh được bẫy.",
+     "font": "heading",
+     "size": 30,
+     "bold": true,
+     "color": "$on_accent"
+    }
+   ],
+   "animations": [
+    {
+     "target": "question",
+     "effect": "fly_in",
+     "direction": "up",
+     "start": "after",
+     "duration": 0.6
+    },
+    {
+     "targets": [
+      "opt_a",
+      "opt_b",
+      "opt_c"
+     ],
+     "effect": "fly_in",
+     "direction": "left",
+     "start": "after",
+     "duration": 0.5,
+     "stagger": 0.15
+    },
+    {
+     "target": "fb_a",
+     "effect": "zoom",
+     "duration": 0.4,
+     "trigger": "opt_a"
+    },
+    {
+     "target": "fb_b",
+     "effect": "zoom",
+     "duration": 0.4,
+     "trigger": "opt_b"
+    },
+    {
+     "target": "fb_c",
+     "effect": "zoom",
+     "duration": 0.4,
+     "trigger": "opt_c"
+    },
+    {
+     "target": "fb_c",
+     "effect": "pulse",
+     "start": "after",
+     "duration": 0.5,
+     "scale": 1.08,
+     "trigger": "opt_c"
+    }
+   ],
+   "notes": "Cho học sinh giơ tay chọn, rồi bấm vào đáp án để hiện phản hồi."
+  },
+  {
+   "id": "bye",
+   "scene": "hills",
+   "camera": {
+    "zoom": 1.0
+   },
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "bye",
+     "text": "Cảm ơn các bạn!",
+     "box": [
+      260,
+      330,
+      1400,
+      190
+     ],
+     "font": "display",
+     "size": 80,
+     "bold": true,
+     "color": "$pink",
+     "align": "center",
+     "text_shadow": {
+      "blur": 0,
+      "dist": 6,
+      "color": "FFFFFF",
+      "alpha": 0.9
+     }
+    }
+   ],
+   "animations": [
+    {
+     "target": "bye",
+     "effect": "zoom",
+     "start": "after",
+     "duration": 0.7
+    },
+    {
+     "target": "confetti",
+     "effect": "pulse",
+     "start": "with",
+     "scale": 1.04,
+     "duration": 1.2,
+     "loop": true
+    },
+    {
+     "target": "sun",
+     "effect": "spin",
+     "start": "with",
+     "duration": 30,
+     "loop": true,
+     "ease": "none"
+    }
+   ]
+  }
+ ]
+}

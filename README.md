@@ -47,8 +47,9 @@ Pick the app you use. Every option uses the same folder.
 | **Claude** (claude.ai, desktop, mobile) | Download [`cinematic-slides.zip`](#make-the-zip), then go to **Customize › Skills**, click **+ › Create skill › Upload a skill**. Code execution must be turned on. |
 | **Claude Code** (plugin) | `/plugin install cinematic-slides --marketplace 7onez/cinematic-slides` (one step on Claude Code 2.1.275 or later). On older versions: `/plugin marketplace add 7onez/cinematic-slides`, then `/plugin install cinematic-slides@cinematic-slides`. |
 | **Claude Code** (plain skill) | `git clone https://github.com/7onez/cinematic-slides ~/.claude/skills/cinematic-slides` |
-| **OpenAI Codex** (CLI, IDE extension) | `git clone https://github.com/7onez/cinematic-slides ~/.agents/skills/cinematic-slides`, then type `$cinematic-slides` or run `/skills` |
-| **ChatGPT desktop app** | Standalone skills are supported in the desktop app; see OpenAI's [Build skills guide](https://developers.openai.com/codex/skills). `agents/openai.yaml` gives the skill its name and colour there. |
+| **OpenAI Codex** (CLI, IDE extension) | `git clone https://github.com/7onez/cinematic-slides ~/.agents/skills/cinematic-slides`, then type `$cinematic-slides` or run `/skills`. Or install it as a plugin: `codex plugin marketplace add 7onez/cinematic-slides`, then `/plugins`. |
+| **ChatGPT desktop app** (Mac, Windows) | Add this repo as a plugin marketplace with the Codex CLI: `codex plugin marketplace add 7onez/cinematic-slides`. Restart the app, open **Plugins**, choose the **Cinematic Slides** marketplace and install. In a chat, pick it with **@Cinematic Slides**. |
+| **ChatGPT** (web, phone) | Not in the public Plugins directory yet. A workspace admin can add it now: **Admin › Plugins › Add › Import marketplace**, source `https://github.com/7onez/cinematic-slides`. Members then install it from **Plugins** and pick it with **@Cinematic Slides** in Chat or Work. |
 
 <details>
 <summary><b>Using the API (Claude or OpenAI)</b></summary>
@@ -62,7 +63,7 @@ Pick the app you use. Every option uses the same folder.
   ```
   Then attach the returned skill id under `tools[].environment.skills` of the shell tool.
 
-ChatGPT on the web and phone loads skills only inside ChatGPT plugins, which this repo doesn't ship yet. (The `.claude-plugin/` folder makes it a Claude Code plugin and marketplace.)
+The `.claude-plugin/` folder makes the repo a Claude Code plugin and marketplace. `.agents/plugins/` (a marketplace and the `cinematic-slides` plugin) does the same for ChatGPT and Codex.
 </details>
 
 ### Make the zip
@@ -110,7 +111,7 @@ The full catalogue, with what popular "slide hiệu ứng" and PowerPoint-trick 
 
 - **PowerPoint 2019, 2021 or 365** (Windows or Mac) plays Morph. Keynote, Google Slides and older versions show a simple fade.
 - **Fonts:** decks use free SIL OFL fonts with full Vietnamese support. Install the `fonts/` folder before presenting, or embed fonts when you save.
-- **What the AI needs:** a shell with Python 3.9+ (`python-pptx`, `lxml`, `pillow`, `numpy`), plus LibreOffice and ffmpeg for the checks and promo clips. Claude and Codex already have this; `pip` and the font download need internet.
+- **What the AI needs:** a shell with Python 3.9+ (`python-pptx`, `lxml`, `pillow`, `numpy`), plus LibreOffice and ffmpeg for the checks and promo clips. Check that your agent's environment has them: with Codex that is your own computer, and in ChatGPT on the web or phone it is a cloud container. `pip` and the font download need internet.
 - **Facts stay honest:** the skill never invents statistics; numbers come from your sources or are marked as placeholders.
 - **Video clips are optional:** silent 1080p loops can sit on any slide. Make them with a video skill if you have one, or with ffmpeg.
 - **Check it in your own PowerPoint (Windows):** `scripts/powerpoint_check.ps1` opens the deck in PowerPoint, confirms every transition and effect loaded with no Repair prompt, and can export the MP4 for the promo clip:
@@ -148,6 +149,9 @@ cinematic-slides/
 ├── SKILL.md            what the AI follows
 ├── agents/openai.yaml  name and colour in ChatGPT / Codex
 ├── .claude-plugin/     plugin.json, marketplace.json and the listing icon (Claude Code plugin)
+├── .agents/plugins/    ChatGPT / Codex marketplace.json and the cinematic-slides plugin
+│                       (plugin.json, icons and a generated copy of the skill)
+├── tools/build_chatgpt_plugin.py  syncs that copy, checks the plugin and writes the upload zip
 ├── scripts/            build_deck, check_deck, retrofit, fix_video_timing, video_fullscreen, brand,
 │                       art, fx (GIF overlays, patterns, textures), fonts, promo_clip, clean_alpha,
 │                       powerpoint_check.ps1 (Windows read-back and video export)
@@ -168,6 +172,17 @@ python scripts/video_fullscreen.py Existing.pptx -o Existing_fs.pptx      # smal
 ```
 
 The storyboard format is in [`references/storyboard-spec.md`](references/storyboard-spec.md).
+
+### The ChatGPT plugin
+
+`.agents/plugins/cinematic-slides/skills/cinematic-slides/` is a copy of the skill, because a ChatGPT plugin keeps its skills under `skills/`. It sits in a hidden folder so a plain `git clone` into `~/.agents/skills` doesn't show the skill twice in Codex. Edit the files at the repo root, never the copy. After any change to the skill, and after bumping the version in `.claude-plugin/plugin.json`, run:
+
+```bash
+python tools/build_chatgpt_plugin.py          # syncs the copy and version, checks, writes dist/cinematic-slides-chatgpt-plugin-<version>.zip
+python tools/build_chatgpt_plugin.py --check  # what CI runs: fails if the copy or version is stale
+```
+
+To list it in the public ChatGPT Plugins directory (web, desktop and phone), upload that zip at [platform.openai.com/plugins](https://platform.openai.com/plugins) under a verified developer identity, fix any automated findings and submit it for review. Updates to the skill need a new zip with a higher version. Details: OpenAI's [Upload and submit your plugin](https://developers.openai.com/plugins/deploy/submission).
 
 ## Credits and licence
 

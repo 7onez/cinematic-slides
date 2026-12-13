@@ -1,0 +1,1347 @@
+{
+ "title": "Kỹ thuật từ 9Slide",
+ "author": "ChongLuaDao",
+ "preset": "keynote",
+ "master": {
+  "elements": [
+   {
+    "type": "text",
+    "name": "wm",
+    "text": "ChongLuaDao",
+    "box": [
+     1560,
+     1010,
+     330,
+     50
+    ],
+    "size": 16,
+    "color": "$muted",
+    "align": "right",
+    "text_alpha": 0.6
+   }
+  ]
+ },
+ "slides": [
+  {
+   "id": "search",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "halo",
+     "shape": "circle",
+     "box": [
+      560,
+      140,
+      800,
+      800
+     ],
+     "fill": "$blue",
+     "alpha": 0.18,
+     "soft_edge": 160
+    },
+    {
+     "type": "text",
+     "name": "kicker",
+     "text": "ChongLuaDao · Tra cứu trước khi bấm",
+     "box": [
+      360,
+      250,
+      1200,
+      60
+     ],
+     "size": 26,
+     "color": "$muted",
+     "align": "center"
+    },
+    {
+     "type": "search",
+     "name": "sb",
+     "center": [
+      960,
+      520
+     ],
+     "width": 1080,
+     "query": "kiểm tra website này có lừa đảo không",
+     "button": "Tìm kiếm",
+     "size": 28
+    }
+   ],
+   "animations": [
+    {
+     "target": "kicker",
+     "effect": "fade",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "decode",
+   "background": "$bg",
+   "transition": {
+    "type": "morph",
+    "duration": 1.6
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "halo",
+     "shape": "circle",
+     "box": [
+      -160,
+      -520,
+      2240,
+      2240
+     ],
+     "fill": "$blue",
+     "alpha": 0.12,
+     "soft_edge": 160
+    },
+    {
+     "type": "orbits",
+     "name": "orb",
+     "center": [
+      1400,
+      560
+     ],
+     "radii": [
+      150,
+      240,
+      330
+     ],
+     "dots": [
+      1,
+      2,
+      3
+     ],
+     "spin": [
+      12,
+      18,
+      26
+     ],
+     "dot": 26,
+     "ring_color": "$teal",
+     "dot_glow": {
+      "color": "$teal",
+      "radius": 12,
+      "alpha": 0.6
+     },
+     "hub": {
+      "text": "AN TOÀN",
+      "fill": "$teal",
+      "size": 170
+     }
+    },
+    {
+     "type": "decode",
+     "name": "ttl",
+     "text": "PHÁT HIỆN\nLỪA ĐẢO",
+     "box": [
+      128,
+      330,
+      1000,
+      280
+     ],
+     "size": 76,
+     "bold": true,
+     "font": "display",
+     "color": "$text",
+     "frames": 6,
+     "step": 0.09,
+     "scramble_color": "$teal"
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": "Ba giây kiểm tra trước khi chuyển tiền",
+     "box": [
+      128,
+      700,
+      1000,
+      60
+     ],
+     "size": 26,
+     "color": "$muted"
+    }
+   ],
+   "animations": [
+    {
+     "target": "sub",
+     "effect": "rise",
+     "start": "after",
+     "duration": 0.5
+    }
+   ]
+  },
+  {
+   "id": "chat",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "h",
+     "text": "Một tin nhắn\nquen thuộc",
+     "box": [
+      128,
+      120,
+      720,
+      230
+     ],
+     "size": 44,
+     "bold": true,
+     "font": "display"
+    },
+    {
+     "type": "text",
+     "name": "tip",
+     "paragraphs": [
+      {
+       "text": "Dấu hiệu:",
+       "bold": true,
+       "color": "$orange"
+      },
+      {
+       "text": "Trúng thưởng bất ngờ",
+       "bullet": "•"
+      },
+      {
+       "text": "Đường link lạ",
+       "bullet": "•"
+      },
+      {
+       "text": "Đòi phí để nhận quà",
+       "bullet": "•"
+      }
+     ],
+     "box": [
+      128,
+      400,
+      720,
+      380
+     ],
+     "size": 26,
+     "color": "$text",
+     "line_spacing": 1.2
+    },
+    {
+     "type": "chat",
+     "name": "c",
+     "area": [
+      900,
+      110,
+      880,
+      880
+     ],
+     "header": "Shop Quà Tặng (giả mạo)",
+     "avatar_text": "Q",
+     "size": 22,
+     "them_fill": "$card",
+     "me_fill": "$blue",
+     "bubble_width": 0.8,
+     "messages": [
+      {
+       "from": "them",
+       "text": "Chúc mừng! Bạn vừa trúng một chiếc điện thoại 🎁"
+      },
+      {
+       "from": "them",
+       "text": "Bấm link để nhận: qua-tang-online.xyz"
+      },
+      {
+       "from": "me",
+       "text": "Sao tôi phải đóng phí?"
+      },
+      {
+       "from": "them",
+       "text": "Chỉ 99.000đ phí vận chuyển thôi ạ"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "puzzle",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "h",
+     "text": "Bốn bước khi nghi ngờ",
+     "box": [
+      128,
+      110,
+      1664,
+      140
+     ],
+     "size": 50,
+     "bold": true,
+     "font": "display",
+     "align": "center"
+    },
+    {
+     "type": "puzzle",
+     "name": "pz",
+     "area": [
+      240,
+      360,
+      1440,
+      380
+     ],
+     "cols": 4,
+     "rows": 1,
+     "fills": [
+      "$pink",
+      "$orange",
+      "$teal",
+      "$purple"
+     ],
+     "texts": [
+      "DỪNG\nLẠI",
+      "KIỂM\nTRA",
+      "HỎI\nNGƯỜI THÂN",
+      "BÁO\nCÁO"
+     ],
+     "text_size": 26,
+     "text_color": "FFFFFF",
+     "shadow": {
+      "blur": 24,
+      "dist": 10,
+      "angle": 90,
+      "color": "000000",
+      "alpha": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "id": "bento1",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "bento",
+     "name": "bn",
+     "area": [
+      128,
+      128,
+      1664,
+      824
+     ],
+     "cols": 4,
+     "rows": 3,
+     "items": [
+      {
+       "title": "Lừa đảo đầu tư",
+       "text": "Lãi cao, rút được lần đầu",
+       "fill": "$blue"
+      },
+      {
+       "title": "Giả danh",
+       "text": "Công an, ngân hàng",
+       "fill": "$card"
+      },
+      {
+       "title": "Việc nhẹ lương cao",
+       "text": "Làm nhiệm vụ",
+       "fill": "$purple"
+      },
+      {
+       "title": "Trúng thưởng",
+       "fill": "$card"
+      },
+      {
+       "title": "Tình cảm",
+       "fill": "$pink"
+      },
+      {
+       "src": "art/props/photo_dusk.jpg"
+      },
+      {
+       "title": "Mua hàng trên mạng",
+       "fill": "$card"
+      },
+      {
+       "title": "Vay nhanh",
+       "fill": "$orange"
+      },
+      {
+       "title": "Tài khoản bị khoá",
+       "fill": "$card"
+      }
+     ],
+     "active": 0,
+     "layout": "hero_left",
+     "gap": 22
+    }
+   ]
+  },
+  {
+   "id": "bento2",
+   "background": "$bg",
+   "transition": {
+    "type": "morph",
+    "duration": 1.4
+   },
+   "elements": [
+    {
+     "type": "bento",
+     "name": "bn",
+     "area": [
+      128,
+      128,
+      1664,
+      824
+     ],
+     "cols": 4,
+     "rows": 3,
+     "items": [
+      {
+       "title": "Lừa đảo đầu tư",
+       "text": "Lãi cao, rút được lần đầu",
+       "fill": "$blue"
+      },
+      {
+       "title": "Giả danh",
+       "text": "Công an, ngân hàng",
+       "fill": "$card"
+      },
+      {
+       "title": "Việc nhẹ lương cao",
+       "text": "Làm nhiệm vụ",
+       "fill": "$purple"
+      },
+      {
+       "title": "Trúng thưởng",
+       "fill": "$card"
+      },
+      {
+       "title": "Tình cảm",
+       "fill": "$pink"
+      },
+      {
+       "src": "art/props/photo_dusk.jpg"
+      },
+      {
+       "title": "Mua hàng trên mạng",
+       "fill": "$card"
+      },
+      {
+       "title": "Vay nhanh",
+       "fill": "$orange"
+      },
+      {
+       "title": "Tài khoản bị khoá",
+       "fill": "$card"
+      }
+     ],
+     "active": 2,
+     "layout": "hero_right",
+     "gap": 22
+    }
+   ]
+  },
+  {
+   "id": "bars",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "h",
+     "text": "Cảnh báo theo tháng",
+     "box": [
+      128,
+      100,
+      1100,
+      130
+     ],
+     "size": 46,
+     "bold": true,
+     "font": "display"
+    },
+    {
+     "type": "text",
+     "name": "note",
+     "text": "Số liệu minh họa [số liệu]",
+     "box": [
+      1240,
+      120,
+      552,
+      60
+     ],
+     "size": 18,
+     "color": "$muted",
+     "align": "right"
+    },
+    {
+     "type": "bars",
+     "name": "b",
+     "area": [
+      200,
+      240,
+      1520,
+      700
+     ],
+     "values": [
+      42,
+      58,
+      51,
+      76,
+      88,
+      64
+     ],
+     "labels": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6"
+     ],
+     "gradient": [
+      "$purple",
+      "$blue"
+     ],
+     "shape": "pill",
+     "value_color": "$text",
+     "format": "{:g}"
+    }
+   ]
+  },
+  {
+   "id": "pivot",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "dial",
+     "shape": "circle",
+     "box": [
+      320,
+      260,
+      600,
+      600
+     ],
+     "fill": "$card",
+     "line": "$line",
+     "line_width": 4
+    },
+    {
+     "type": "shape",
+     "name": "minutes",
+     "shape": "circle",
+     "box": [
+      370,
+      310,
+      500,
+      500
+     ],
+     "fill": "none",
+     "line": "$muted",
+     "line_width": 6,
+     "dash": "sysDot",
+     "line_alpha": 0.7
+    },
+    {
+     "type": "shape",
+     "name": "tick0",
+     "shape": "rect",
+     "box": [
+      616.0,
+      272.0,
+      8,
+      36
+     ],
+     "fill": "$muted",
+     "rotation": 0
+    },
+    {
+     "type": "shape",
+     "name": "tick3",
+     "shape": "rect",
+     "box": [
+      886.0,
+      542.0,
+      8,
+      36
+     ],
+     "fill": "$muted",
+     "rotation": 90
+    },
+    {
+     "type": "shape",
+     "name": "tick6",
+     "shape": "rect",
+     "box": [
+      616.0,
+      812.0,
+      8,
+      36
+     ],
+     "fill": "$muted",
+     "rotation": 180
+    },
+    {
+     "type": "shape",
+     "name": "tick9",
+     "shape": "rect",
+     "box": [
+      346.0,
+      542.0,
+      8,
+      36
+     ],
+     "fill": "$muted",
+     "rotation": 270
+    },
+    {
+     "type": "shape",
+     "name": "hour",
+     "shape": "pill",
+     "box": [
+      606,
+      400,
+      28,
+      175
+     ],
+     "fill": "$text",
+     "pivot": [
+      620,
+      560
+     ],
+     "rotation": 300
+    },
+    {
+     "type": "shape",
+     "name": "minute",
+     "shape": "pill",
+     "box": [
+      612,
+      300,
+      16,
+      275
+     ],
+     "fill": "$orange",
+     "pivot": [
+      620,
+      560
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "hub",
+     "shape": "circle",
+     "box": [
+      600,
+      540,
+      40,
+      40
+     ],
+     "fill": "$orange"
+    },
+    {
+     "type": "group",
+     "name": "lamp",
+     "pivot": [
+      1420,
+      0
+     ],
+     "elements": [
+      {
+       "type": "shape",
+       "name": "cord",
+       "shape": "rect",
+       "box": [
+        1417,
+        0,
+        6,
+        400
+       ],
+       "fill": "$muted"
+      },
+      {
+       "type": "path",
+       "name": "shade",
+       "box": [
+        1320,
+        390,
+        200,
+        120
+       ],
+       "commands": [
+        [
+         "M",
+         70,
+         0
+        ],
+        [
+         "L",
+         130,
+         0
+        ],
+        [
+         "L",
+         200,
+         120
+        ],
+        [
+         "L",
+         0,
+         120
+        ],
+        [
+         "Z"
+        ]
+       ],
+       "fill": "$teal"
+      },
+      {
+       "type": "shape",
+       "name": "bulb",
+       "shape": "circle",
+       "box": [
+        1390,
+        480,
+        60,
+        60
+       ],
+       "fill": "FFF3C4",
+       "glow": {
+        "color": "FFE08A",
+        "radius": 40,
+        "alpha": 0.6
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "name": "cap",
+     "text": "pivot: kim quay quanh tâm, đèn đung đưa từ móc treo",
+     "box": [
+      1000,
+      760,
+      820,
+      150
+     ],
+     "size": 26,
+     "color": "$muted"
+    }
+   ],
+   "animations": [
+    {
+     "target": "minute",
+     "effect": "spin",
+     "degrees": 360,
+     "duration": 8,
+     "loop": true,
+     "ease": "none",
+     "start": "with"
+    },
+    {
+     "target": "lamp",
+     "effect": "pendulum",
+     "degrees": 14,
+     "duration": 2.4,
+     "start": "with"
+    }
+   ]
+  },
+  {
+   "id": "glass",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "blob1",
+     "shape": "circle",
+     "box": [
+      160,
+      60,
+      820,
+      820
+     ],
+     "fill": "$purple",
+     "soft_edge": 120
+    },
+    {
+     "type": "shape",
+     "name": "blob2",
+     "shape": "circle",
+     "box": [
+      960,
+      280,
+      860,
+      860
+     ],
+     "fill": "$blue",
+     "soft_edge": 130
+    },
+    {
+     "type": "shape",
+     "name": "blob3",
+     "shape": "circle",
+     "box": [
+      700,
+      -220,
+      680,
+      680
+     ],
+     "fill": "$pink",
+     "soft_edge": 110
+    },
+    {
+     "type": "glass",
+     "name": "card",
+     "box": [
+      460,
+      300,
+      1000,
+      480
+     ],
+     "alpha": 0.14,
+     "radius": 0.12,
+     "paragraphs": [
+      {
+       "text": "Liquid Glass",
+       "size": 64,
+       "bold": true,
+       "font": "display"
+      },
+      {
+       "text": "Thẻ kính mờ trên nền gradient",
+       "size": 28,
+       "color": "E5E5EA"
+      }
+     ],
+     "color": "$text",
+     "align": "center",
+     "valign": "middle"
+    }
+   ],
+   "animations": [
+    {
+     "target": "blob1",
+     "effect": "hover",
+     "duration": 3.0,
+     "start": "with"
+    },
+    {
+     "target": "blob2",
+     "effect": "drift",
+     "dx": -80,
+     "dy": -40,
+     "duration": 5,
+     "loop": true,
+     "autorev": true,
+     "ease": "in_out",
+     "start": "with"
+    }
+   ]
+  },
+  {
+   "id": "retro",
+   "background": "F2E6CC",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "shape",
+     "name": "paper",
+     "shape": "rect",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ],
+     "texture": {
+      "src": "art/fx/paper.jpg",
+      "scale": 0.6
+     }
+    },
+    {
+     "type": "shape",
+     "name": "band",
+     "shape": "rect",
+     "box": [
+      0,
+      760,
+      1920,
+      320
+     ],
+     "texture": {
+      "src": "art/fx/memphis.png",
+      "scale": 0.35
+     }
+    },
+    {
+     "type": "shape",
+     "name": "badge",
+     "shape": "circle",
+     "box": [
+      180,
+      170,
+      420,
+      420
+     ],
+     "fill": "E3A531",
+     "line": "1F2F4A",
+     "line_width": 6,
+     "sketch": "scribble"
+    },
+    {
+     "type": "text",
+     "name": "hello",
+     "text": "XIN CHÀO",
+     "box": [
+      680,
+      200,
+      1160,
+      240
+     ],
+     "size": 92,
+     "font": "Alfa Slab One",
+     "color": "C4452E",
+     "long_shadow": {
+      "color": "1F2F4A",
+      "length": 300,
+      "direction": "br"
+     }
+    },
+    {
+     "type": "text",
+     "name": "sub",
+     "text": "Phong cách retro · bóng đổ dài · nét vẽ tay",
+     "box": [
+      680,
+      470,
+      1160,
+      80
+     ],
+     "size": 24,
+     "font": "Chonburi",
+     "color": "1F2F4A"
+    },
+    {
+     "type": "text",
+     "name": "ring",
+     "text": "• CHONGLUADAO • AN TOÀN MẠNG • CHONGLUADAO • AN TOÀN MẠNG ",
+     "box": [
+      230,
+      220,
+      320,
+      320
+     ],
+     "size": 20,
+     "bold": true,
+     "color": "1F2F4A",
+     "text_warp": "circle",
+     "align": "center"
+    }
+   ],
+   "animations": [
+    {
+     "target": "ring",
+     "effect": "spin",
+     "degrees": 360,
+     "duration": 14,
+     "loop": true,
+     "ease": "none",
+     "start": "with"
+    }
+   ]
+  },
+  {
+   "id": "loading",
+   "background": "0B1A2E",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "snow",
+     "src": "art/fx/snow.gif",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "track",
+     "shape": "donut",
+     "box": [
+      760,
+      260,
+      400,
+      400
+     ],
+     "fill": "$line",
+     "adj": [
+      9000
+     ]
+    },
+    {
+     "type": "shape",
+     "name": "ring",
+     "shape": "donut",
+     "box": [
+      760,
+      260,
+      400,
+      400
+     ],
+     "fill": "$teal",
+     "adj": [
+      9000
+     ],
+     "glow": {
+      "color": "$teal",
+      "radius": 18,
+      "alpha": 0.5
+     }
+    },
+    {
+     "type": "text",
+     "name": "pct",
+     "text": "Đang quét…",
+     "box": [
+      760,
+      260,
+      400,
+      400
+     ],
+     "size": 30,
+     "color": "$text",
+     "align": "center",
+     "valign": "middle"
+    },
+    {
+     "type": "shape",
+     "name": "bar",
+     "shape": "pill",
+     "box": [
+      660,
+      760,
+      600,
+      26
+     ],
+     "fill": "$orange"
+    }
+   ],
+   "animations": [
+    {
+     "target": "ring",
+     "effect": "wheel",
+     "duration": 2.0,
+     "start": "after",
+     "ease": "none"
+    },
+    {
+     "target": "bar",
+     "effect": "stretch",
+     "duration": 0.8,
+     "start": "after"
+    }
+   ]
+  },
+  {
+   "id": "thanks",
+   "background": "7A0F14",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "image",
+     "name": "mandala",
+     "src": "art/fx/mandala.png",
+     "box": [
+      460,
+      -40,
+      1000,
+      1000
+     ],
+     "opacity": 0.55
+    },
+    {
+     "type": "image",
+     "name": "coins",
+     "src": "art/fx/coins.gif",
+     "box": [
+      0,
+      0,
+      1920,
+      1080
+     ]
+    },
+    {
+     "type": "text",
+     "name": "gold",
+     "text": "CẢM ƠN\nĐÃ LẮNG NGHE",
+     "box": [
+      160,
+      300,
+      1600,
+      460
+     ],
+     "size": 84,
+     "bold": true,
+     "font": "display",
+     "align": "center",
+     "valign": "middle",
+     "text_texture": {
+      "src": "art/fx/gold.jpg",
+      "scale": 0.5
+     },
+     "text_shadow": {
+      "blur": 14,
+      "dist": 6,
+      "angle": 90,
+      "color": "000000",
+      "alpha": 0.45
+     }
+    },
+    {
+     "type": "shape",
+     "name": "spark1",
+     "shape": "star4",
+     "box": [
+      330,
+      250,
+      70,
+      70
+     ],
+     "fill": "FFE7A3"
+    },
+    {
+     "type": "shape",
+     "name": "spark2",
+     "shape": "star4",
+     "box": [
+      1530,
+      680,
+      90,
+      90
+     ],
+     "fill": "FFE7A3"
+    },
+    {
+     "type": "firework",
+     "name": "fw",
+     "area": [
+      200,
+      80,
+      1520,
+      320
+     ],
+     "count": 4,
+     "colors": [
+      "FFD166",
+      "FF8FA3",
+      "FFF3C4"
+     ]
+    }
+   ],
+   "animations": [
+    {
+     "target": "mandala",
+     "effect": "spin",
+     "degrees": 360,
+     "duration": 40,
+     "loop": true,
+     "ease": "none",
+     "start": "with"
+    },
+    {
+     "target": "spark1",
+     "effect": "twinkle",
+     "duration": 0.9,
+     "start": "with"
+    },
+    {
+     "target": "spark2",
+     "effect": "twinkle",
+     "duration": 1.1,
+     "start": "with",
+     "delay": 0.4
+    }
+   ]
+  },
+  {
+   "id": "mark",
+   "background": "$bg",
+   "transition": {
+    "type": "fade",
+    "duration": 0.6
+   },
+   "elements": [
+    {
+     "type": "text",
+     "name": "h",
+     "text": "Sai một ký tự",
+     "box": [
+      128,
+      110,
+      1200,
+      110
+     ],
+     "size": 46,
+     "bold": true,
+     "font": "display"
+    },
+    {
+     "type": "shape",
+     "name": "ba",
+     "shape": "circle",
+     "box": [
+      128,
+      300,
+      96,
+      96
+     ],
+     "fill": "$green",
+     "text": "A",
+     "size": 30,
+     "bold": true,
+     "color": "FFFFFF",
+     "inset": 0
+    },
+    {
+     "type": "shape",
+     "name": "bar_a",
+     "shape": "pill",
+     "box": [
+      256,
+      288,
+      1180,
+      120
+     ],
+     "fill": "$card",
+     "line": "$green",
+     "line_width": 3
+    },
+    {
+     "type": "mark",
+     "name": "url_a",
+     "text": "https://accounts.goog[[l]]e.com",
+     "box": [
+      256,
+      288,
+      1180,
+      120
+     ],
+     "pad": 48,
+     "font": "body",
+     "size": 30,
+     "color": "$text",
+     "ring": "none",
+     "join_after": true
+    },
+    {
+     "type": "shape",
+     "name": "bb",
+     "shape": "circle",
+     "box": [
+      128,
+      540,
+      96,
+      96
+     ],
+     "fill": "$pink",
+     "text": "B",
+     "size": 30,
+     "bold": true,
+     "color": "FFFFFF",
+     "inset": 0
+    },
+    {
+     "type": "shape",
+     "name": "bar_b",
+     "shape": "pill",
+     "box": [
+      256,
+      528,
+      1180,
+      120
+     ],
+     "fill": "2A0F16",
+     "line": "$pink",
+     "line_width": 3
+    },
+    {
+     "type": "mark",
+     "name": "url_b",
+     "text": "https://accounts.goog[[1]]e.com",
+     "box": [
+      256,
+      528,
+      1180,
+      120
+     ],
+     "pad": 48,
+     "font": "body",
+     "size": 30,
+     "color": "$text",
+     "mark_color": "$pink",
+     "ring": "reticle",
+     "ring_color": "$pink",
+     "radius": 50,
+     "rotate": 45,
+     "width": 5,
+     "tick": 18,
+     "lock": true,
+     "join_after": true
+    },
+    {
+     "type": "text",
+     "name": "note",
+     "text": "“goog1e”: số 1 đội lốt chữ l. Vòng ngắm vẫn trúng dù máy chiếu thiếu font",
+     "box": [
+      256,
+      680,
+      1500,
+      100
+     ],
+     "size": 19,
+     "color": "$pink"
+    }
+   ]
+  }
+ ]
+}

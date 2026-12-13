@@ -1,0 +1,7 @@
+interface:
+  display_name: "Cinematic Slides"
+  short_description: "Animated PowerPoint decks with Morph, video clips and bilingual storyboards"
+  brand_color: "#22B36C"
+  default_prompt: "Make a cinematic, animated PowerPoint deck with Morph transitions about: "
+policy:
+  allow_implicit_invocation: true

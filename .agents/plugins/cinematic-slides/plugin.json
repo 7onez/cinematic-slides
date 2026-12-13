@@ -1,0 +1,48 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "cinematic-slides",
+  "version": "1.6.0",
+  "description": "Builds cinematic, animated PowerPoint (.pptx) decks with native Morph transitions and animations, in Vietnamese, English or both. Also animates decks you already have.",
+  "author": {
+    "name": "Hieu Minh Ngo (Hieupc)",
+    "url": "https://github.com/7onez"
+  },
+  "homepage": "https://github.com/7onez/cinematic-slides",
+  "repository": "https://github.com/7onez/cinematic-slides",
+  "license": "MIT",
+  "keywords": [
+    "powerpoint",
+    "pptx",
+    "slides",
+    "presentation",
+    "morph",
+    "animation",
+    "cinematic",
+    "vietnamese"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Cinematic Slides",
+        "shortDescription": "Animated PowerPoint decks",
+        "longDescription": "Describe your talk and get a real, editable PowerPoint file whose motion plays in PowerPoint itself: Morph fly-throughs, door openings, ink wipes, photo wheels, rolling numbers, timelines, quizzes, menus and video clips. Styles include ink painting, heritage, editorial, cyber, education, retro, keynote or your own brand, in Vietnamese, English or both.\n\nIt plans a slide-by-slide storyboard for you to approve, builds the deck, renders the slides to check its own work, and can add Morph and staggered entrances to a deck you already have or cut a 9:16 promo clip.\n\nLimits: Morph plays in PowerPoint 2019, 2021 and 365; Keynote, Google Slides and older versions show a simple fade. The scripts need Python with python-pptx, lxml, Pillow and numpy, and LibreOffice and ffmpeg for the render check and promo clips. Downloading the open-licence fonts needs internet access for code. Numbers come from your sources or are marked as placeholders.",
+        "developerName": "Hieu Minh Ngo (Hieupc)",
+        "category": "Productivity",
+        "capabilities": [
+          "Build animated .pptx decks",
+          "Add motion to an existing deck",
+          "Make a 9:16 promo clip"
+        ],
+        "websiteURL": "https://github.com/7onez/cinematic-slides",
+        "defaultPrompt": [
+          "Make a 10-minute cinematic deck about phishing for high-school students, with a quiz at the end.",
+          "Làm slide hiệu ứng Morph 15 phút giới thiệu tổ chức của tôi, tiếng Việt và tiếng Anh.",
+          "Add Morph transitions and staggered entrances to the deck I attached."
+        ],
+        "brandColor": "#22B36C",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "cinematic-slides",
+  "interface": {
+    "displayName": "Cinematic Slides"
+  },
+  "plugins": [
+    {
+      "name": "cinematic-slides",
+      "source": {
+        "source": "local",
+        "path": "./.agents/plugins/cinematic-slides"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
